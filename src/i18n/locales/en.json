@@ -1,0 +1,577 @@
+{
+  "navbar": {
+    "home": "HOME",
+    "about": "ABOUT",
+    "photo": "PHOTO",
+    "nightlife": "NIGHTLIFE",
+    "event": "EVENT & CORPORATE",
+    "wedding": "WEDDING",
+    "contact": "CONTACT",
+    "bookCta": "Book a Session",
+    "homeLabel": "Home",
+    "toggleMenu": "Toggle menu"
+  },
+  "aboutPage": {
+    "valuesEyebrow": "Why us",
+    "valuesTitle": "How we work",
+    "value1Title": "Real moments",
+    "value1Body": "We photograph what happens. No posed shots.",
+    "value2Title": "Edited photos",
+    "value2Body": "You get edited, high-resolution photos in an online gallery.",
+    "value3Title": "One point of contact",
+    "value3Body": "You talk directly to the photographer at your event.",
+    "btsEyebrow": "Behind the scenes",
+    "btsBody": "A small team that knows how events work.",
+    "testimonialsTitle": "What clients say",
+    "faqEyebrow": "Questions",
+    "btsTitle": "In action",
+    "cta": {
+      "intro": "Get in touch",
+      "values": "Plan your shoot",
+      "testimonials": "Your story next?",
+      "faq": "Ask your question"
+    },
+    "btsCaption1": "During nightlife",
+    "btsAlt1": "Photographer at work during a party",
+    "btsCaption2": "At festivals",
+    "btsAlt2": "Mirco with a camera on a guest's shoulders, in the middle of the crowd",
+    "btsCaption3": "In production",
+    "btsAlt3": "The crew filming on a rocky coastline",
+    "btsCaption4": "With clients",
+    "btsAlt4": "Mirco with guests at an après-ski party in the mountains",
+    "btsCaption5": "With production houses",
+    "btsAlt5": "Large group photo of crew and guests with cameras at night"
+  },
+  "team": {
+    "eyebrow": "The team",
+    "title": "The crew for season '26-'27",
+    "subtitle": "The photographers and videographers behind Mirco Photo.",
+    "mircoRole": "Owner & Photographer",
+    "hendrikRole": "Freelance Photographer",
+    "matteoRole": "Freelance Videographer",
+    "membersLabel": "Team members"
+  },
+  "home": {
+    "about": {
+      "title": "MIRCO BUYLS",
+      "subtitle": "Event & Nightlife Photographer",
+      "descriptionParagraph1": "Mirco Buyls is the photographer behind Mirco Photo, a studio from Ghent founded in 2019. He graduated from Ghent University (UGent). He photographs club nights, company events and weddings.",
+      "descriptionParagraph2": "He focuses on nightlife and events. He shoots from inside the crowd, not from the side. He also does travel, sport and drone photography."
+    }
+  },
+  "portfolio": {
+    "eventDescription": "Photos of company events and private parties.",
+    "nightlifeDescription": "Photos of clubs, festivals and parties.",
+    "weddingDescription": "Wedding photos, from getting ready to the party.",
+    "nightlifeHero": {
+      "eyebrowPrefix": "We're a",
+      "eyebrowAccent": "nightlife photography crew",
+      "headline1": "The night,",
+      "headline2": "captured.",
+      "badge": "Nightlife"
+    },
+    "introStats": {
+      "photos": "Photos",
+      "events": "Events",
+      "years": "Years of experience",
+      "clients": "Happy clients"
+    },
+    "nightlifeIntro": {
+      "eyebrow": "For clubs, parties & festivals",
+      "title": "Photos of your night",
+      "lead2": "In our unique style.",
+      "copy": "Club nights, parties and festivals — shot from inside the crowd. Images for your socials, aftermovies and promotion. We have worked with Tomorrowland, Pukkelpop, IKON Antwerp, Kokorico and Charlatan, among others.",
+      "photoAlt": "Crowd at a nightlife event",
+      "photo2Alt": "Artist on stage at a nightlife event",
+      "clientsTitle": "Our clients"
+    },
+    "corporateIntro": {
+      "eyebrow": "For companies & events",
+      "title": "Photos for your brand",
+      "lead2": "In our unique style.",
+      "copy": "Conferences, award nights, team buildings and portraits — shot in our unique style. Images that strengthen your marketing and brand. We have worked with Brussels Airlines, PwC and DPG Media, among others.",
+      "photoAlt": "Group portrait of executives outside a corporate venue",
+      "photo2Alt": "Guests networking at a corporate reception",
+      "clientsTitle": "Our clients"
+    },
+    "corporateServices": {
+      "eyebrow": "Services",
+      "title": "What do we offer?",
+      "s1Title": "Event coverage",
+      "s1Copy": "Photos of your conference, gala or company event.",
+      "s2Title": "Conferences & keynotes",
+      "s2Copy": "Photos of speakers, panels and the audience.",
+      "s3Title": "Headshots & portraits",
+      "s3Copy": "Portraits on location for your website, LinkedIn or press kit.",
+      "s4Title": "Team & group photos",
+      "s4Copy": "Photos of teams, departments or the whole company.",
+      "s5Title": "Promotional content",
+      "s5Copy": "Photos and short videos for social media.",
+      "s6Title": "Photobooth",
+      "s6Copy": "Rent a professional setup, with or without a photographer."
+    },
+    "philosophy": {
+      "eyebrow": "On social media",
+      "quote": "Posted by the biggest names",
+      "likes": "likes",
+      "p1Copy": "Setting the tone for the new uni year in Gent & Leuven 🥵📚🕺💕",
+      "p2Copy": "Het weer kon de pret op @tdbtomorrow niet bederven! 😛🔥",
+      "p3Copy": "Mijn zaterdag in 20 foto’s, door de lens van @mirco_buyls 🌟📸"
+    },
+    "weddingProcess": {
+      "eyebrow": "The process",
+      "title": "Your day in five parts",
+      "s1Time": "Morning",
+      "s1Title": "First look",
+      "s1Short": "Getting ready and the first look",
+      "s1Copy": "Getting ready, the details and the first look.",
+      "s2Time": "Late morning",
+      "s2Title": "Couple shoot",
+      "s2Short": "A shoot with just the two of you",
+      "s2Copy": "A shoot for the two of you, away from the guests.",
+      "s3Time": "Midday",
+      "s3Title": "Ceremony",
+      "s3Short": "Vows and rings",
+      "s3Copy": "The vows, the rings and the family photos.",
+      "s4Time": "Afternoon",
+      "s4Title": "Reception",
+      "s4Short": "Speeches, cake and the first dance",
+      "s4Copy": "Speeches, cake, the first dance and the guests.",
+      "s5Time": "Golden hour",
+      "s5Title": "One last shoot",
+      "s5Short": "A last shoot at sunset",
+      "s5Copy": "A short shoot at sunset."
+    },
+    "services": {
+      "eyebrow": "Services",
+      "title": "What do we offer?",
+      "s1Title": "Event coverage",
+      "s1Copy": "Photos of your event, club night or festival, from the crowd to the artists.",
+      "s2Title": "Promotional content",
+      "s2Copy": "Photos and short videos for social media and marketing.",
+      "s3Title": "Photobooth",
+      "s3Copy": "A photobooth at your event gets guests to break the ice, have fun together and share their photos.",
+      "s4Title": "Artist portraits",
+      "s4Copy": "Portraits of artists and DJs on location, for Instagram and booking pages."
+    },
+    "testimonials": {
+      "eyebrow": "Reviews",
+      "weddingTitle": "What couples say",
+      "wedding": {
+        "t1Quote": "We barely noticed them for most of the day, but somehow they caught every moment that mattered. Looking through the gallery felt like reliving the whole wedding.",
+        "t1Name": "Marc & Nora",
+        "t1Detail": "Married in Ghent",
+        "t2Quote": "Professional, warm, and so easy to work with - even our shyest guests relaxed in front of the camera. The photos are exactly the honest, unposed style we hoped for.",
+        "t2Name": "Bart & Liesbeth",
+        "t2Detail": "Married in Deinze",
+        "t3Quote": "Worth every cent. They understood what we wanted without us explaining it twice, and delivered a gallery we still send to friends planning their own wedding.",
+        "t3Name": "Els & Thomas",
+        "t3Detail": "Married in Sint-Niklaas"
+      }
+    },
+    "video": {
+      "showcase": {
+        "eyebrow": "Videography",
+        "quote": "Our aftermovies of your events.",
+        "sub": "Three events, three aftermovies",
+        "i1Title": "Openingsfuif",
+        "i1Label": "Aftermovie",
+        "i2Title": "Galabal",
+        "i2Label": "Aftermovie",
+        "i3Title": "Street Soccer",
+        "i3Label": "Aftermovie",
+        "soundOn": "Turn sound on",
+        "soundOff": "Mute sound",
+        "fullscreen": "Watch fullscreen",
+        "close": "Close",
+        "nowPlaying": "Now playing"
+      },
+      "eventShowcase": {
+        "eyebrow": "Videography",
+        "title": "Aftermovies and recaps",
+        "i1Title": "Openingsfuif",
+        "i1Label": "Aftermovie",
+        "i2Title": "Galabal",
+        "i2Label": "Aftermovie",
+        "i3Title": "Street Soccer",
+        "i3Label": "Aftermovie"
+      }
+    },
+    "whyUs": {
+      "eyebrow": "Why us",
+      "weddingTitle": "How we work",
+      "wedding": {
+        "r1Title": "Real moments",
+        "r1Copy": "We work in the background. You don't have to pose.",
+        "r2Title": "Online gallery",
+        "r2Copy": "You get the edited photos in a private online gallery.",
+        "r3Title": "Based in Ghent",
+        "r3Copy": "We're based in Ghent and photograph weddings across Belgium.",
+        "r4Title": "Edited photos",
+        "r4Copy": "We select and edit the best photos."
+      }
+    },
+    "eventHero": {
+      "eyebrowPrefix": "We're an",
+      "eyebrowAccent": "event & corporate photography crew",
+      "headline1": "Every event,",
+      "headline2Accent": "professionally",
+      "headline2": "captured.",
+      "badge": "Event & Corporate"
+    },
+    "weddingHero": {
+      "eyebrowPrefix": "We're a",
+      "eyebrowAccent": "wedding photography crew",
+      "headline1": "Your day,",
+      "headline2": "told honestly.",
+      "ctaButton1": "Ceremony",
+      "ctaButton2": "Reception",
+      "badge": "Wedding"
+    },
+    "work": {
+      "eyebrow": "Portfolio",
+      "eventTitle1": "Event photography",
+      "eventTitle2": "Corporate photography",
+      "nightTitle1": "Festival photography",
+      "nightTitle2": "Nightlife photography",
+      "weddingEyebrow1": "Ceremony",
+      "weddingTitle1": "Marc & Nora",
+      "weddingEyebrow2": "Reception",
+      "weddingTitle2": "Bart & Liesbeth"
+    },
+    "nightlifeCta": {
+      "intro": "Plan your night",
+      "socials": "Boost your socials",
+      "services": "Get a quote",
+      "video": "Request an aftermovie"
+    },
+    "corporateCta": {
+      "intro": "Plan your shoot",
+      "services": "Get a quote",
+      "video": "Request your production"
+    },
+    "weddingCta": {
+      "process": "Plan your day",
+      "whyUs": "Capture your wedding",
+      "testimonials": "Your story next?"
+    }
+  },
+  "contact": {
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "booking": {
+        "question": "How far in advance should I book a photographer?",
+        "answer": "Book as early as you can, especially for weddings and large events. Last-minute is possible if we are available."
+      },
+      "packages": {
+        "question": "What is included in your photography packages?",
+        "answer": "Edited, high-resolution photos in a private online gallery. What else is included depends on the package."
+      },
+      "delivery": {
+        "question": "When will we receive the photos?",
+        "answer": "It depends on the job. We agree on delivery with you beforehand."
+      },
+      "travel": {
+        "question": "Do you travel for assignments?",
+        "answer": "Yes. We are based in Ghent and work across Belgium. Further travel is possible on request."
+      }
+    }
+  },
+  "contactform": {
+    "title": "Contact Form",
+    "subtitle": "Do you have a question?",
+    "firstName": "First Name",
+    "surname": "Last Name",
+    "email": "Email Address",
+    "location": "Location",
+    "dayStart": "Start date & time",
+    "dayEnd": "End date & time",
+    "submitTime": "Done",
+    "submit": "Send Message",
+    "submitting": "Sending...",
+    "success": "Thanks! Your message has been sent. You will receive a confirmation in your inbox.",
+    "submitError": "Something went wrong sending your message. Please try again.",
+    "addDay": "Add another date",
+    "errors": {
+      "firstNameRequired": "Please enter your first name.",
+      "surnameRequired": "Please enter your last name.",
+      "emailInvalid": "Please enter a valid email address.",
+      "phoneRequired": "Please enter your phone number.",
+      "phoneInvalid": "Please enter a valid phone number.",
+      "locationRequired": "Please enter a location for your event",
+      "atLeastOneDayRequired": "Add at least one date.",
+      "startRequired": "Please select a start date and time.",
+      "endRequired": "Please select an end date and time.",
+      "endAfterStart": "End must be after the start.",
+      "messageTooShort": "Please tell us a bit more (at least 10 characters).",
+      "companyNameRequired": "Please enter your company name.",
+      "vatInvalid": "Please enter a valid VAT number, e.g. BE0123.456.789."
+    },
+    "removeDay": "Remove day",
+    "phone": "Phone number",
+    "message": "Your message: what can we help you with?",
+    "company": {
+      "toggle": "Add company details",
+      "toggleHint": "For invoicing: company name, VAT number and address",
+      "name": "Company name",
+      "vat": "VAT number (e.g. BE0123.456.789)",
+      "address": "Billing address (optional)"
+    },
+    "dates": {
+      "toggle": "Add date & location",
+      "toggleHint": "Booking a shoot? Tell us when and where."
+    }
+  },
+  "footer": {
+    "contact": "Contact",
+    "mail": "Mail",
+    "region": "Region",
+    "regionValue": "Ghent & East Flanders",
+    "vat": "VAT",
+    "ctaTitle": "Ready to book your session?",
+    "ctaSubtitle": "Feel free to get in touch.",
+    "referencesTitle": "Brands we've worked with",
+    "newsletterTitle": "Stay in the loop",
+    "newsletterPlaceholder": "Your email address",
+    "newsletterButton": "Subscribe",
+    "newsletterSuccess": "Thanks! You're subscribed.",
+    "newsletterError": "Subscription failed. Please try again later.",
+    "sitemap": "Sitemap",
+    "legal": "Legal",
+    "privacyPolicy": "Privacy Policy",
+    "disclaimer": "Disclaimer",
+    "cookiePolicy": "Cookie Policy"
+  },
+  "landing": {
+    "contactDescription": "Planning a shoot? Get in touch.",
+    "cta": "View portfolio",
+    "contactCta": "Get in touch",
+    "aboutTitle": "About us",
+    "aboutCta": "Learn more",
+    "footerLabel": "Footer",
+    "swipeDown": "Swipe down"
+  },
+  "legal": {
+    "eyebrow": "Legal",
+    "privacyPolicy": {
+      "title": "Privacy Policy",
+      "version": "Version 1.0",
+      "lastUpdated": "This page was last updated on 04/09/2026.",
+      "intro": "Mirco Photo, located at Kortrijksesteenweg 703 bus 201, 9000 Ghent – Belgium, is responsible for the processing of personal data as explained in this privacy policy.",
+      "contact": {
+        "heading": "Contact details",
+        "lines": [
+          "Kortrijksesteenweg 703, bus 201",
+          "9000 Ghent, Belgium",
+          "mirco.buyls@gmail.com"
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Personal data processed by Mirco Photo",
+          "body": "Mirco Photo processes your personal information because you use our services and/or because you provide it to us yourself. Below is an overview of the types of data we process:",
+          "list": [
+            "First and last name",
+            "Phone number",
+            "Email address",
+            "IP address",
+            "Location data, limited to your region (such as country), for analytical purposes",
+            "Data regarding your browsing behaviour on this website",
+            "Internet browser and device type"
+          ]
+        },
+        {
+          "heading": "Special and/or sensitive personal data",
+          "body": "Our website does not intend to collect data about website visitors under the age of 16, unless they have permission from a parent or guardian. However, we cannot verify whether a visitor is older than 16. We therefore recommend that parents be involved in their children's online activities, to prevent data about children from being collected without parental consent."
+        },
+        {
+          "heading": "Purposes of processing personal data",
+          "body": "Mirco Photo processes your data for the following purposes:",
+          "list": [
+            "To be able to call or email you if this is necessary to carry out our services",
+            "To analyse your behaviour on the website, in order to improve the website and tailor our range of services to your preferences"
+          ]
+        },
+        {
+          "heading": "Automated decision-making",
+          "body": "Mirco Photo does not make decisions based on automated processing regarding matters that could have (significant) consequences for individuals. This concerns decisions made by computer programs or systems, without human involvement."
+        },
+        {
+          "heading": "Data retention period",
+          "body": "Mirco Photo does not retain your personal data for longer than strictly necessary to achieve the purposes for which your data is collected:",
+          "list": [
+            "Data provided via contact forms is retained indefinitely, as it is necessary for internal accountability of our services and to be able to carry out our services.",
+            "Data provided via cookies or for analytical purposes is collected and stored anonymously, according to the lifespan of the cookie. Analytical data (such as via Google Analytics) is retained indefinitely, as it is used in statistical comparisons and reports across different periods."
+          ]
+        },
+        {
+          "heading": "Sharing data with third parties",
+          "body": "Mirco Photo only shares your personal data with Google Analytics. We have entered into a data processing agreement with this company to ensure the same level of security and confidentiality of your data."
+        },
+        {
+          "heading": "Rights regarding your data",
+          "list": [
+            "You have the right to view, correct, or delete your personal data.",
+            "You have the right to withdraw your consent to data processing or to object to the processing of your personal data by Mirco Photo.",
+            "You have the right to data portability. This means you can submit a request to us to send the personal data we hold about you in a computer file to you or another organisation named by you.",
+            "You can send a request for access, correction, deletion, or transfer of your personal data, or a request to withdraw your consent or object to the processing of your personal data, to mirco.buyls@gmail.com. To ensure the access request was made by you, we ask you to include a copy of your ID with the request. Please black out your photo, MRZ (the strip with numbers at the bottom of your passport or ID card), and ID/passport number in this copy, to protect your privacy. We will respond to your request as quickly as possible, and in any case within four weeks.",
+            "Mirco Photo also wants to point out that you have the option to file a complaint with the national supervisory authority, the Belgian Data Protection Authority, via https://www.gegevensbeschermingsautoriteit.be/"
+          ]
+        },
+        {
+          "heading": "How do we secure your data?",
+          "body": "Mirco Photo takes the protection of your data seriously and takes appropriate measures to prevent misuse, loss, unauthorised access, unwanted disclosure, and unauthorised alteration. If you feel that your data is not properly secured, or there are indications of misuse, please contact us at mirco.buyls@gmail.com."
+        },
+        {
+          "heading": "Changes",
+          "body": "If the content of this policy changes, the updated version will be published here."
+        }
+      ]
+    },
+    "cookiePolicy": {
+      "title": "Cookie Policy",
+      "version": "Version 1.0",
+      "lastUpdated": "This page was last updated on 04/09/2026.",
+      "intro": "Mirco Photo, located at Kortrijksesteenweg 703 bus 201, 9000 Ghent – Belgium, is responsible for the use of cookies as explained in this cookie policy.",
+      "contact": {
+        "heading": "Contact details",
+        "lines": [
+          "Kortrijksesteenweg 703, bus 201",
+          "9000 Ghent, Belgium",
+          "mirco.buyls@gmail.com"
+        ]
+      },
+      "sections": [
+        {
+          "heading": "What are cookies?",
+          "body": "As is common practice with almost all professional websites, this site uses cookies, which are small files downloaded to your computer to improve your online experience. This page describes what information they gather, how we use it, and why we sometimes need to store these cookies. We will also share how you can prevent these cookies from being stored, although this may downgrade or 'break' certain elements of the site's functionality.\n\nFor more general information on cookies, see the Wikipedia article on HTTP Cookies."
+        },
+        {
+          "heading": "How do we use cookies?",
+          "body": "We use cookies for a variety of reasons detailed below. Unfortunately, in most cases there are no industry standard options for disabling cookies without completely disabling the functionality they add to this site. It is recommended that you leave all cookies enabled if you are not sure whether you need them, in case they are used to provide a service that you use."
+        },
+        {
+          "heading": "Disabling cookies",
+          "body": "You can prevent the setting of cookies by adjusting the settings on your browser (see your browser's Help function for how to do this). Be aware that disabling cookies will affect the functionality of this and many other websites you visit. Disabling cookies will usually also disable certain functionality and features of this site. Therefore, it is recommended that you do not disable cookies."
+        },
+        {
+          "heading": "Third party cookies",
+          "body": "In some special cases we also use cookies provided by trusted third parties. The following section details which third-party cookies you might encounter through this site.",
+          "list": [
+            "This site uses Google Analytics, one of the most widespread and trusted analytics solutions on the web, to help us understand how you use the site and how we can improve your experience. These cookies may track things such as how long you spend on the site and the pages that you visit.",
+            "Third-party analytics are used to track and measure usage of this site, so that we can continue producing engaging content."
+          ]
+        },
+        {
+          "heading": "The cookies we use",
+          "body": "A detailed overview of the cookies set on this website is available on request via mirco.buyls@gmail.com."
+        },
+        {
+          "heading": "Changes",
+          "body": "If the content of this policy changes, the updated version will be published here."
+        }
+      ]
+    },
+    "disclaimer": {
+      "title": "Disclaimer",
+      "version": "Version 1.0",
+      "lastUpdated": "This page was last updated on 04/09/2026.",
+      "intro": "Mirco Photo, located at Kortrijksesteenweg 703 bus 201, 9000 Ghent – Belgium, is not responsible for any actions taken by users based on the information on this website, as explained in this disclaimer.",
+      "contact": {
+        "heading": "Contact details",
+        "lines": [
+          "Kortrijksesteenweg 703, bus 201",
+          "9000 Ghent, Belgium",
+          "mirco.buyls@gmail.com"
+        ]
+      },
+      "sections": [
+        {
+          "heading": "General",
+          "body": "All information on this website – https://www.mircophoto.com/ – is published in good faith and for general information purposes only. Mirco Photo does not make any absolute warranties regarding the completeness, reliability, and accuracy of the information on its website. Any action you take based on the information found on this website is strictly at your own risk. Prices and services on the Mirco Photo website may differ from reality. Mirco Photo cannot be held liable for any losses and/or damages in connection with the use of our website."
+        },
+        {
+          "heading": "Intellectual property rights",
+          "body": "The intellectual property rights to the website, information, interactive applications, photos, etc. belong to Mirco Photo and are protected by copyright. Copying part or all of this site, in any form or manner, in form or content, without the express written permission of Mirco Photo, will be prosecuted under civil and criminal law."
+        },
+        {
+          "heading": "Links to external websites",
+          "body": "Our website may contain hyperlinks to external websites. While Mirco Photo strives to only link to quality websites, we have no control over the (nature of the) content of these websites. Links to external websites cannot be considered an endorsement of the content of those websites. The owner(s) and/or content of these websites may change without notice before Mirco Photo has the opportunity to remove a link that has gone bad.\n\nPlease also be aware that once you leave the Mirco Photo website, other websites have their own privacy policies and terms, which are beyond our control. It is recommended that you review the terms and privacy policy of such sites before entering into an agreement or providing information."
+        },
+        {
+          "heading": "Consent",
+          "body": "By using our website, you confirm that you have read and accepted this disclaimer."
+        }
+      ]
+    }
+  },
+  "timepicker": {
+    "hour": "Hour",
+    "minute": "Minute",
+    "period": "AM/PM"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "copy": "The page you are looking for does not exist or may have moved.",
+    "backHome": "Back home",
+    "cta": "Book a session"
+  },
+  "common": {
+    "fiveStars": "5 out of 5 stars",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "seo": {
+    "home": {
+      "description": "Photo and video team from Ghent for company events, conferences, nightlife, festivals and weddings across Belgium.",
+      "name": "Home",
+      "h1": "Mirco Photo — event, nightlife and wedding photography in Ghent",
+      "title": "Mirco Photo | Event, nightlife & wedding photographer in Ghent"
+    },
+    "contact": {
+      "title": "Contact & bookings | Mirco Photo",
+      "description": "Request a quote or check our availability for your event, company party, club night or wedding. Based in Ghent, working across Belgium.",
+      "name": "Contact"
+    },
+    "galleryAlt": "{{title}} by Mirco Photo, photo {{n}}",
+    "event": {
+      "title": "Event & corporate photography in Ghent | Mirco Photo",
+      "description": "Photos of conferences, award shows, team days and headshots. Event photography for companies across Belgium.",
+      "name": "Event & corporate photography"
+    },
+    "nightlife": {
+      "title": "Nightlife & festival photography | Mirco Photo",
+      "description": "Photos of club nights, parties and festivals. Event coverage, artist portraits, aftermovies and photobooth in Ghent and Belgium.",
+      "name": "Nightlife & festival photography"
+    },
+    "wedding": {
+      "title": "Wedding photography in Ghent & Belgium | Mirco Photo",
+      "description": "Wedding photography in Ghent and across Belgium, from the first look to the last dance.",
+      "name": "Wedding photography"
+    },
+    "about": {
+      "title": "About us | Mirco Photo",
+      "description": "Meet Mirco Buyls and the team behind Mirco Photo: Ghent photographers for events, nightlife and weddings across Belgium.",
+      "name": "About us"
+    },
+    "privacyPolicy": {
+      "title": "Privacy policy | Mirco Photo",
+      "description": "How Mirco Photo collects, uses and protects your personal data.",
+      "name": "Privacy policy"
+    },
+    "disclaimer": {
+      "title": "Disclaimer | Mirco Photo",
+      "description": "Terms for using the Mirco Photo website and its content.",
+      "name": "Disclaimer"
+    },
+    "cookiePolicy": {
+      "title": "Cookie policy | Mirco Photo",
+      "description": "Which cookies the Mirco Photo website uses and why.",
+      "name": "Cookie policy"
+    },
+    "notFound": {
+      "title": "Page not found | Mirco Photo"
+    }
+  }
+}

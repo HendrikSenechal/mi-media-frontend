@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /send_email.php
+
+Sitemap: https://www.mircophoto.com/sitemap.xml

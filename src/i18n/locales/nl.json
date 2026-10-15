@@ -1,0 +1,577 @@
+{
+  "navbar": {
+    "home": "HOME",
+    "about": "OVER ONS",
+    "photo": "FOTO",
+    "nightlife": "NACHTLEVEN",
+    "event": "EVENT & CORPORATE",
+    "wedding": "HUWELIJK",
+    "contact": "CONTACT",
+    "bookCta": "Boek een sessie",
+    "homeLabel": "Home",
+    "toggleMenu": "Menu openen of sluiten"
+  },
+  "aboutPage": {
+    "valuesEyebrow": "Waarom wij",
+    "valuesTitle": "Zo werken wij",
+    "value1Title": "Echte momenten",
+    "value1Body": "We fotograferen wat er gebeurt. Geen geposeerde foto's.",
+    "value2Title": "Bewerkte foto's",
+    "value2Body": "Je krijgt bewerkte foto's in hoge resolutie via een online galerij.",
+    "value3Title": "Eén aanspreekpunt",
+    "value3Body": "Je spreekt rechtstreeks met de fotograaf van je event.",
+    "btsEyebrow": "Achter de schermen",
+    "btsBody": "Een klein team dat weet hoe een event loopt.",
+    "testimonialsTitle": "Wat klanten zeggen",
+    "faqEyebrow": "Vragen",
+    "btsTitle": "In actie",
+    "cta": {
+      "intro": "Neem contact op",
+      "values": "Plan je shoot",
+      "testimonials": "Jouw verhaal als volgende?",
+      "faq": "Stel je vraag"
+    },
+    "btsCaption1": "Tijdens nightlife",
+    "btsAlt1": "Fotograaf aan het werk tijdens een feest",
+    "btsCaption2": "Op festival",
+    "btsAlt2": "Mirco met camera op de schouders van een gast, midden in het publiek",
+    "btsCaption3": "In productie",
+    "btsAlt3": "De crew aan het filmen aan een rotsachtige kust",
+    "btsCaption4": "Met klanten",
+    "btsAlt4": "Mirco met gasten op een après-ski-feest in de bergen",
+    "btsCaption5": "Met productiehuizen",
+    "btsAlt5": "Grote groepsfoto van crew en gasten met camera's, 's avonds"
+  },
+  "team": {
+    "eyebrow": "Het team",
+    "title": "De crew voor seizoen '26-'27",
+    "subtitle": "De fotografen en videografen achter Mirco Photo.",
+    "mircoRole": "Eigenaar & Fotograaf",
+    "hendrikRole": "Freelance Fotograaf",
+    "matteoRole": "Freelance Videograaf",
+    "membersLabel": "Teamleden"
+  },
+  "home": {
+    "about": {
+      "title": "MIRCO BUYLS",
+      "subtitle": "Event- & Nachtlevenfotograaf",
+      "descriptionParagraph1": "Mirco Buyls is de fotograaf achter Mirco Photo, een studio uit Gent, opgericht in 2019. Hij studeerde af aan de UGent. Hij fotografeert clubnachten, bedrijfsevents en huwelijken.",
+      "descriptionParagraph2": "Zijn focus ligt op nachtleven en events. Hij fotografeert tussen het publiek, niet vanaf de zijkant. Daarnaast doet hij ook reis-, sport- en dronefotografie."
+    }
+  },
+  "portfolio": {
+    "eventDescription": "Foto's van bedrijfsevents en privéfeesten.",
+    "nightlifeDescription": "Foto's van clubs, festivals en feesten.",
+    "weddingDescription": "Huwelijksfoto's, van de voorbereiding tot het feest.",
+    "nightlifeHero": {
+      "eyebrowPrefix": "Wij zijn een",
+      "eyebrowAccent": "nachtleven fotografieteam",
+      "headline1": "De nacht,",
+      "headline2": "in beeld gebracht.",
+      "badge": "Nachtleven"
+    },
+    "introStats": {
+      "photos": "Foto's",
+      "events": "Events",
+      "years": "Jaren ervaring",
+      "clients": "Tevreden klanten"
+    },
+    "nightlifeIntro": {
+      "eyebrow": "Voor clubs, fuiven & festivals",
+      "title": "Foto's van je nacht",
+      "lead2": "In onze unieke stijl.",
+      "copy": "Clubnachten, fuiven en festivals — gefotografeerd tussen het publiek. Beelden voor je socials, aftermovies en promotie. We werkten al met onder andere Tomorrowland, Pukkelpop, IKON Antwerp, Kokorico en Charlatan.",
+      "photoAlt": "Publiek op een nachtleven-event",
+      "photo2Alt": "Artiest op het podium tijdens een nachtleven-event",
+      "clientsTitle": "Onze klanten"
+    },
+    "corporateIntro": {
+      "eyebrow": "Voor bedrijven & evenementen",
+      "title": "Foto's voor je merk",
+      "lead2": "In onze unieke stijl.",
+      "copy": "Congressen, awardshows, teambuildings en portretten — gefotografeerd in onze unieke stijl. Beelden die je marketing en merk versterken. We werkten al met onder andere Brussels Airlines, PwC en DPG Media.",
+      "photoAlt": "Groepsportret van leidinggevenden buiten een bedrijfslocatie",
+      "photo2Alt": "Gasten aan het netwerken op een bedrijfsreceptie",
+      "clientsTitle": "Onze klanten"
+    },
+    "corporateServices": {
+      "eyebrow": "Diensten",
+      "title": "Wat bieden we aan?",
+      "s1Title": "Eventfotografie",
+      "s1Copy": "Foto's van je congres, gala of bedrijfsevent.",
+      "s2Title": "Congressen & keynotes",
+      "s2Copy": "Foto's van sprekers, panels en het publiek.",
+      "s3Title": "Headshots & portretten",
+      "s3Copy": "Portretten op locatie voor je website, LinkedIn of perskit.",
+      "s4Title": "Team- & groepsfoto's",
+      "s4Copy": "Foto's van teams, afdelingen of het hele bedrijf.",
+      "s5Title": "Promotiecontent",
+      "s5Copy": "Foto's en korte video's voor social media.",
+      "s6Title": "Photobooth",
+      "s6Copy": "Huur een professionele opstelling, met of zonder fotograaf."
+    },
+    "philosophy": {
+      "eyebrow": "Op social media",
+      "quote": "Gepost door de grootste namen",
+      "likes": "likes",
+      "p1Copy": "Setting the tone for the new uni year in Gent & Leuven 🥵📚🕺💕",
+      "p2Copy": "Het weer kon de pret op @tdbtomorrow niet bederven! 😛🔥",
+      "p3Copy": "Mijn zaterdag in 20 foto’s, door de lens van @mirco_buyls 🌟📸"
+    },
+    "weddingProcess": {
+      "eyebrow": "Het verloop",
+      "title": "Jullie dag in vijf delen",
+      "s1Time": "Ochtend",
+      "s1Title": "First look",
+      "s1Short": "Klaarmaken en de first look",
+      "s1Copy": "Het klaarmaken, de details en de first look.",
+      "s2Time": "Voormiddag",
+      "s2Title": "Koppelshoot",
+      "s2Short": "Een shoot met jullie twee",
+      "s2Copy": "Een shoot met z'n tweeën, weg van de gasten.",
+      "s3Time": "Middag",
+      "s3Title": "Ceremonie",
+      "s3Short": "Geloften en ringen",
+      "s3Copy": "De geloften, de ringen en de familiefoto's.",
+      "s4Time": "Namiddag",
+      "s4Title": "Trouwfeest",
+      "s4Short": "Speeches, taart en de openingsdans",
+      "s4Copy": "Speeches, taart, de openingsdans en de gasten.",
+      "s5Time": "Golden hour",
+      "s5Title": "Nog één shoot",
+      "s5Short": "Een laatste shoot bij zonsondergang",
+      "s5Copy": "Een korte shoot bij zonsondergang."
+    },
+    "services": {
+      "eyebrow": "Diensten",
+      "title": "Wat bieden we aan?",
+      "s1Title": "Eventfotografie",
+      "s1Copy": "Foto's van je event, clubavond of festival, van het publiek tot de artiesten.",
+      "s2Title": "Promotiecontent",
+      "s2Copy": "Foto's en korte video's voor sociale media en marketing.",
+      "s3Title": "Photobooth",
+      "s3Copy": "Een photobooth op je event activeert gasten om samen het ijs te breken, plezier te maken en hun foto's te delen.",
+      "s4Title": "Artiestenportretten",
+      "s4Copy": "Portretten van artiesten en DJ's op locatie, voor Instagram en bookingpagina's."
+    },
+    "testimonials": {
+      "eyebrow": "Ervaringen",
+      "weddingTitle": "Wat koppels zeggen",
+      "wedding": {
+        "t1Quote": "We merkten ze de hele dag nauwelijks op, maar toch hebben ze elk belangrijk moment vastgelegd. Door de galerij bladeren voelde alsof we ons huwelijk opnieuw beleefden.",
+        "t1Name": "Marc & Nora",
+        "t1Detail": "Getrouwd in Gent",
+        "t2Quote": "Professioneel, warm en zo makkelijk om mee samen te werken - zelfs onze meest verlegen gasten ontspanden voor de camera. De foto's zijn precies de eerlijke, ongeposeerde stijl waarop we hoopten.",
+        "t2Name": "Bart & Liesbeth",
+        "t2Detail": "Getrouwd in Deinze",
+        "t3Quote": "Elke cent waard. Ze begrepen wat we wilden zonder dat we het twee keer moesten uitleggen, en leverden een galerij die we nog altijd doorsturen naar vrienden die zelf gaan trouwen.",
+        "t3Name": "Els & Thomas",
+        "t3Detail": "Getrouwd in Sint-Niklaas"
+      }
+    },
+    "video": {
+      "showcase": {
+        "eyebrow": "Videografie",
+        "quote": "Onze aftermovies van jullie events.",
+        "sub": "Drie events, drie aftermovies",
+        "i1Title": "Openingsfuif",
+        "i1Label": "Aftermovie",
+        "i2Title": "Galabal",
+        "i2Label": "Aftermovie",
+        "i3Title": "Street Soccer",
+        "i3Label": "Aftermovie",
+        "soundOn": "Geluid aanzetten",
+        "soundOff": "Geluid dempen",
+        "fullscreen": "Volledig scherm bekijken",
+        "close": "Sluiten",
+        "nowPlaying": "Nu aan het spelen"
+      },
+      "eventShowcase": {
+        "eyebrow": "Videografie",
+        "title": "Aftermovies en recaps",
+        "i1Title": "Openingsfuif",
+        "i1Label": "Aftermovie",
+        "i2Title": "Galabal",
+        "i2Label": "Aftermovie",
+        "i3Title": "Street Soccer",
+        "i3Label": "Aftermovie"
+      }
+    },
+    "whyUs": {
+      "eyebrow": "Waarom wij",
+      "weddingTitle": "Zo werken wij",
+      "wedding": {
+        "r1Title": "Echte momenten",
+        "r1Copy": "We werken op de achtergrond. Jullie hoeven niet te poseren.",
+        "r2Title": "Online galerij",
+        "r2Copy": "Jullie krijgen de bewerkte foto's in een privé online galerij.",
+        "r3Title": "Uit Gent",
+        "r3Copy": "We zijn gevestigd in Gent en fotograferen huwelijken in heel België.",
+        "r4Title": "Bewerkte foto's",
+        "r4Copy": "We selecteren en bewerken de beste foto's."
+      }
+    },
+    "eventHero": {
+      "eyebrowPrefix": "Wij zijn een",
+      "eyebrowAccent": "event- & bedrijfsfotografieteam",
+      "headline1": "Elk event,",
+      "headline2Accent": "professioneel",
+      "headline2": "in beeld.",
+      "badge": "Event & Corporate"
+    },
+    "weddingHero": {
+      "eyebrowPrefix": "Wij zijn een",
+      "eyebrowAccent": "huwelijksfotografieteam",
+      "headline1": "Jullie dag,",
+      "headline2": "eerlijk verteld.",
+      "ctaButton1": "Ceremonie",
+      "ctaButton2": "Trouwfeest",
+      "badge": "Huwelijk"
+    },
+    "work": {
+      "eyebrow": "Portfolio",
+      "eventTitle1": "Eventfotografie",
+      "eventTitle2": "Bedrijfsfotografie",
+      "nightTitle1": "Festivalfotografie",
+      "nightTitle2": "Nightlifefotografie",
+      "weddingEyebrow1": "Ceremonie",
+      "weddingTitle1": "Marc & Nora",
+      "weddingEyebrow2": "Trouwfeest",
+      "weddingTitle2": "Bart & Liesbeth"
+    },
+    "nightlifeCta": {
+      "intro": "Plan je nacht",
+      "socials": "Boost je socials",
+      "services": "Vraag een offerte",
+      "video": "Aftermovie aanvragen"
+    },
+    "corporateCta": {
+      "intro": "Plan je shoot",
+      "services": "Vraag een offerte",
+      "video": "Vraag jouw productie aan"
+    },
+    "weddingCta": {
+      "process": "Plan jullie dag",
+      "whyUs": "Leg jullie trouw vast",
+      "testimonials": "Jullie verhaal als volgende?"
+    }
+  },
+  "contact": {
+    "faq": {
+      "title": "Veelgestelde vragen",
+      "booking": {
+        "question": "Hoe lang op voorhand boek ik best een fotograaf?",
+        "answer": "Boek best zo vroeg mogelijk, zeker voor huwelijken en grote events. Last-minute kan als we beschikbaar zijn."
+      },
+      "packages": {
+        "question": "Wat is inbegrepen in jullie fotografiepakketten?",
+        "answer": "Bewerkte foto's in hoge resolutie, geleverd via een privé online galerij. Wat er verder inbegrepen is, hangt af van het pakket."
+      },
+      "delivery": {
+        "question": "Wanneer ontvangen we de foto's?",
+        "answer": "Dat hangt af van de opdracht. We spreken de levering vooraf met je af."
+      },
+      "travel": {
+        "question": "Reizen jullie voor opdrachten?",
+        "answer": "Ja. We zijn gevestigd in Gent en werken in heel België. Verder reizen kan op aanvraag."
+      }
+    }
+  },
+  "contactform": {
+    "title": "Contactformulier",
+    "subtitle": "Heb je een vraag?",
+    "firstName": "Voornaam",
+    "surname": "Achternaam",
+    "email": "E-mail adres",
+    "location": "Locatie",
+    "dayStart": "Startdatum en -tijd",
+    "dayEnd": "Einddatum en -tijd",
+    "submitTime": "Klaar",
+    "submit": "Verstuur bericht",
+    "submitting": "Bezig met versturen...",
+    "success": "Bedankt! Je bericht is verstuurd. Je krijgt een bevestiging in je mailbox.",
+    "submitError": "Er ging iets mis bij het versturen van je bericht. Probeer het opnieuw.",
+    "addDay": "Nog een datum toevoegen",
+    "errors": {
+      "firstNameRequired": "Vul je voornaam in.",
+      "surnameRequired": "Vul je achternaam in.",
+      "emailInvalid": "Vul een geldig e-mailadres in.",
+      "phoneRequired": "Vul je telefoonnummer in.",
+      "phoneInvalid": "Vul een geldig telefoonnummer in.",
+      "locationRequired": "Vul een locatie in voor je evenement",
+      "atLeastOneDayRequired": "Voeg minstens één datum toe.",
+      "startRequired": "Selecteer een startdatum en -tijd.",
+      "endRequired": "Selecteer een einddatum en -tijd.",
+      "endAfterStart": "Einde moet na de start liggen.",
+      "messageTooShort": "Vertel ons iets meer (minstens 10 tekens).",
+      "companyNameRequired": "Vul je bedrijfsnaam in.",
+      "vatInvalid": "Vul een geldig btw-nummer in, bv. BE0123.456.789."
+    },
+    "removeDay": "Datum verwijderen",
+    "phone": "Telefoonnummer",
+    "message": "Je bericht: waarmee kunnen we je helpen?",
+    "company": {
+      "toggle": "Bedrijfsgegevens toevoegen",
+      "toggleHint": "Voor de facturatie: bedrijfsnaam, btw-nummer en adres",
+      "name": "Bedrijfsnaam",
+      "vat": "Btw-nummer (bv. BE0123.456.789)",
+      "address": "Facturatieadres (optioneel)"
+    },
+    "dates": {
+      "toggle": "Datum & locatie toevoegen",
+      "toggleHint": "Shoot boeken? Laat ons weten wanneer en waar."
+    }
+  },
+  "footer": {
+    "contact": "Contact",
+    "mail": "Mail",
+    "region": "Regio",
+    "regionValue": "Gent & Oost-Vlaanderen",
+    "vat": "BTW",
+    "ctaTitle": "Klaar om je sessie te boeken?",
+    "ctaSubtitle": "Neem gerust contact met ons op.",
+    "referencesTitle": "Merken waarvoor we al werkten",
+    "newsletterTitle": "Blijf op de hoogte",
+    "newsletterPlaceholder": "Jouw e-mailadres",
+    "newsletterButton": "Inschrijven",
+    "newsletterSuccess": "Bedankt! Je bent ingeschreven.",
+    "newsletterError": "Inschrijven mislukt. Probeer het later opnieuw.",
+    "sitemap": "Sitemap",
+    "legal": "Juridisch",
+    "privacyPolicy": "Privacybeleid",
+    "disclaimer": "Disclaimer",
+    "cookiePolicy": "Cookiebeleid"
+  },
+  "landing": {
+    "contactDescription": "Heb je een shoot in gedachten? Neem contact op.",
+    "cta": "Bekijk portfolio",
+    "contactCta": "Neem contact op",
+    "aboutTitle": "Over ons",
+    "aboutCta": "Meer weten",
+    "footerLabel": "Footer",
+    "swipeDown": "Swipe omlaag"
+  },
+  "legal": {
+    "eyebrow": "Juridisch",
+    "privacyPolicy": {
+      "title": "Privacybeleid",
+      "version": "Versie 1.0",
+      "lastUpdated": "Deze pagina werd het laatst bijgewerkt op 04/09/2026.",
+      "intro": "Mirco Photo, gevestigd te Kortrijksesteenweg 703 bus 201, 9000 Gent – België, is verantwoordelijk voor de verwerking van persoonsgegevens zoals toegelicht in dit privacybeleid.",
+      "contact": {
+        "heading": "Contactgegevens",
+        "lines": [
+          "Kortrijksesteenweg 703, bus 201",
+          "9000 Gent, België",
+          "mirco.buyls@gmail.com"
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Persoonsgegevens verwerkt door Mirco Photo",
+          "body": "Mirco Photo verwerkt uw persoonlijke informatie omdat u gebruik maakt van onze diensten en/of omdat u deze zelf aan ons bezorgt. Hieronder vindt u een overzicht van het type gegevens dat door ons wordt verwerkt:",
+          "list": [
+            "Naam en voornaam",
+            "Telefoonnummer",
+            "E-mailadres",
+            "IP-adres",
+            "Locatiegegevens, beperkt tot uw regio (zoals land), voor analytische doeleinden",
+            "Gegevens over uw surfgedrag op deze website",
+            "Internetbrowser en toesteltype"
+          ]
+        },
+        {
+          "heading": "Speciale en/of gevoelige persoonsgegevens",
+          "body": "Onze website heeft niet de intentie gegevens te verzamelen over websitebezoekers jonger dan 16 jaar, tenzij ze toestemming hebben van hun ouders of voogd. We kunnen echter niet controleren of een bezoeker ouder dan 16 jaar is. We raden ouders daarom aan betrokken te zijn bij de online activiteiten van hun kinderen, om te voorkomen dat er gegevens over kinderen worden verzameld zonder ouderlijke toestemming."
+        },
+        {
+          "heading": "Verwerkingsdoelen van persoonsgegevens",
+          "body": "Mirco Photo verwerkt uw gegevens met het oog op de volgende doeleinden:",
+          "list": [
+            "Om u te kunnen bellen of e-mailen indien dit nodig is om onze diensten te kunnen uitvoeren",
+            "Om uw gedrag op de website te analyseren, teneinde de website te verbeteren en ons aanbod van diensten af te stemmen op uw voorkeuren"
+          ]
+        },
+        {
+          "heading": "Geautomatiseerde besluitvorming",
+          "body": "Mirco Photo neemt geen beslissingen op basis van geautomatiseerde besluitvorming over zaken die (aanzienlijke) gevolgen kunnen hebben voor personen. Dit betreft beslissingen die worden genomen door computerprogramma's of -systemen, zonder tussenkomst van een mens."
+        },
+        {
+          "heading": "Bewaartermijn van persoonsgegevens",
+          "body": "Mirco Photo bewaart uw persoonsgegevens niet langer dan strikt noodzakelijk is om de doelen te realiseren waarvoor uw gegevens worden verzameld:",
+          "list": [
+            "Gegevens verstrekt via contactformulieren worden voor onbepaalde duur bewaard, omdat deze noodzakelijk zijn voor de interne verantwoording van onze diensten en om deze diensten te kunnen uitvoeren.",
+            "Gegevens verstrekt via cookies of voor analytische doeleinden worden op anonieme wijze verzameld en bewaard volgens de levensduur van de cookie. Analytische gegevens (zoals via Google Analytics) worden voor onbepaalde tijd bewaard, omdat ze worden gebruikt in statistische vergelijkingen en rapporten over verschillende periodes."
+          ]
+        },
+        {
+          "heading": "Delen van gegevens met derden",
+          "body": "Mirco Photo deelt uw persoonlijke gegevens enkel met Google Analytics. We sluiten een verwerkersovereenkomst met dit bedrijf om eenzelfde niveau van beveiliging en vertrouwelijkheid van uw gegevens te waarborgen."
+        },
+        {
+          "heading": "Rechten met betrekking tot uw gegevens",
+          "list": [
+            "U hebt het recht om uw persoonlijke gegevens in te zien, te corrigeren of te verwijderen.",
+            "U hebt het recht om uw toestemming voor gegevensverwerking in te trekken of bezwaar te maken tegen de verwerking van uw persoonlijke gegevens door Mirco Photo.",
+            "U hebt recht op gegevensportabiliteit. Dit betekent dat u ons kunt verzoeken om de persoonlijke gegevens die we over u bewaren in een computerbestand naar u of een door u genoemde organisatie te sturen.",
+            "U kunt een verzoek tot inzage, correctie, verwijdering of overdracht van uw persoonlijke gegevens, of een verzoek tot intrekking van uw toestemming of bezwaar tegen de verwerking van uw gegevens, sturen naar mirco.buyls@gmail.com. Om er zeker van te zijn dat het verzoek tot inzage door uzelf is gedaan, vragen we u een kopie van uw identiteitsbewijs met het verzoek mee te sturen. Maak in deze kopie uw pasfoto, MRZ (de strook met nummers onderaan het paspoort of de identiteitskaart) en identiteitskaart-/paspoortnummer onherkenbaar, ter bescherming van uw privacy. We reageren zo snel mogelijk, en in elk geval binnen vier weken, op uw verzoek.",
+            "Mirco Photo wijst u er ook op dat u de mogelijkheid hebt om een klacht in te dienen bij de nationale toezichthouder, de Gegevensbeschermingsautoriteit, via https://www.gegevensbeschermingsautoriteit.be/"
+          ]
+        },
+        {
+          "heading": "Hoe beveiligen we uw gegevens?",
+          "body": "Mirco Photo neemt de bescherming van uw gegevens ernstig en neemt passende maatregelen om misbruik, verlies, onbevoegde toegang, ongewenste openbaarmaking en ongeoorloofde wijzigingen tegen te gaan. Als u de indruk heeft dat uw gegevens niet goed beveiligd zijn, of er aanwijzingen zijn van misbruik, neem dan contact met ons op via mirco.buyls@gmail.com."
+        },
+        {
+          "heading": "Wijzigingen",
+          "body": "Als de inhoud van dit beleid verandert, wordt de aangepaste versie hier gepubliceerd."
+        }
+      ]
+    },
+    "cookiePolicy": {
+      "title": "Cookiebeleid",
+      "version": "Versie 1.0",
+      "lastUpdated": "Deze pagina werd het laatst bijgewerkt op 04/09/2026.",
+      "intro": "Mirco Photo, gevestigd te Kortrijksesteenweg 703 bus 201, 9000 Gent – België, is verantwoordelijk voor het gebruik van cookies zoals toegelicht in dit cookiebeleid.",
+      "contact": {
+        "heading": "Contactgegevens",
+        "lines": [
+          "Kortrijksesteenweg 703, bus 201",
+          "9000 Gent, België",
+          "mirco.buyls@gmail.com"
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Wat zijn cookies?",
+          "body": "Zoals gebruikelijk is bij bijna alle professionele websites, maakt deze site gebruik van cookies. Cookies zijn kleine bestanden die naar uw computer worden gedownload om uw online surfervaring te verbeteren. Deze pagina beschrijft welke informatie ze verzamelen, hoe we deze gebruiken en waarom we deze cookies soms moeten opslaan. We delen ook hoe u kunt voorkomen dat deze cookies worden opgeslagen, al kan dit bepaalde elementen van de sitefunctionaliteit downgraden of laten uitvallen.\n\nRaadpleeg het Wikipedia-artikel over HTTP-cookies voor meer algemene informatie over cookies."
+        },
+        {
+          "heading": "Hoe gebruiken we cookies?",
+          "body": "We gebruiken cookies om verschillende redenen, hieronder beschreven. Helaas zijn er in de meeste gevallen geen industriestandaardopties om cookies uit te schakelen zonder de functionaliteit die ze aan deze website toevoegen volledig te blokkeren. Het wordt aanbevolen om alle cookies toe te staan als u niet zeker weet of u ze nodig heeft, voor het geval ze worden gebruikt om een dienst te leveren die u gebruikt."
+        },
+        {
+          "heading": "Cookies uitschakelen",
+          "body": "U kunt het plaatsen van cookies voorkomen door de instellingen van uw browser aan te passen (raadpleeg de Help-functie van uw browser voor meer informatie). Houd er rekening mee dat het uitschakelen van cookies invloed heeft op de functionaliteit van deze en veel andere websites die u bezoekt. Het uitschakelen van cookies schakelt doorgaans ook bepaalde functies van deze site uit. Daarom wordt aangeraden cookies niet uit te schakelen."
+        },
+        {
+          "heading": "Cookies van derden",
+          "body": "In sommige specifieke gevallen gebruiken we ook cookies van vertrouwde derde partijen. Hieronder leest u welke cookies van derden u via deze site kunt tegenkomen:",
+          "list": [
+            "Deze site maakt gebruik van Google Analytics, een van de meest gebruikte en vertrouwde analyseoplossingen op het web, die ons helpt te begrijpen hoe u de site gebruikt en hoe we uw ervaring kunnen verbeteren. Deze cookies kunnen zaken bijhouden zoals de tijd die op de site wordt doorgebracht en de pagina's die u bezoekt.",
+            "Analytics van derden worden gebruikt om het gebruik van deze site te volgen en te meten, zodat we relevante inhoud kunnen blijven aanbieden."
+          ]
+        },
+        {
+          "heading": "De cookies die we gebruiken",
+          "body": "Een gedetailleerd overzicht van de cookies die op deze website worden geplaatst, is op aanvraag beschikbaar via mirco.buyls@gmail.com."
+        },
+        {
+          "heading": "Wijzigingen",
+          "body": "Als de inhoud van dit beleid verandert, wordt de aangepaste versie hier gepubliceerd."
+        }
+      ]
+    },
+    "disclaimer": {
+      "title": "Disclaimer",
+      "version": "Versie 1.0",
+      "lastUpdated": "Deze pagina werd het laatst bijgewerkt op 04/09/2026.",
+      "intro": "Mirco Photo, gevestigd te Kortrijksesteenweg 703 bus 201, 9000 Gent – België, is niet verantwoordelijk voor acties van gebruikers op basis van de informatie op deze website, zoals toegelicht in deze disclaimer.",
+      "contact": {
+        "heading": "Contactgegevens",
+        "lines": [
+          "Kortrijksesteenweg 703, bus 201",
+          "9000 Gent, België",
+          "mirco.buyls@gmail.com"
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Algemeen",
+          "body": "Alle informatie op deze website – https://www.mircophoto.com/ – is te goeder trouw gepubliceerd en is uitsluitend bedoeld ter informatie. Mirco Photo biedt geen absolute garanties met betrekking tot de volledigheid, betrouwbaarheid en nauwkeurigheid van de gegevens vermeld op haar website. Elke actie die u als bezoeker onderneemt op basis van de informatie op deze website, gebeurt op eigen risico. Prijzen en diensten op de website van Mirco Photo kunnen verschillen van de werkelijkheid. Mirco Photo kan niet aansprakelijk worden gesteld voor mogelijke verliezen en/of schade in verband met het gebruik van onze website."
+        },
+        {
+          "heading": "Intellectuele eigendomsrechten",
+          "body": "De intellectuele eigendomsrechten op de website, informatie, toepassingen van interactieve aard, foto's, ... behoren toe aan Mirco Photo en zijn auteursrechtelijk beschermd. Het kopiëren van een deel of het geheel van deze site, onder welke vorm en op welke wijze dan ook, naar vorm of inhoud, zonder uitdrukkelijke schriftelijke toelating van Mirco Photo, zal burgerlijk en strafrechtelijk worden vervolgd."
+        },
+        {
+          "heading": "Links naar externe websites",
+          "body": "U kunt via onze website andere websites bezoeken door hyperlinks naar externe websites te volgen. Hoewel Mirco Photo ernaar streeft haar website uitsluitend van kwalitatieve links te voorzien, hebben wij geen controle over de (aard van de) inhoud van deze websites. Links naar externe websites kunnen niet worden beschouwd als een aanbeveling voor de inhoud van deze websites. De eigenaar(s) en/of inhoud van deze websites kunnen onaangekondigd veranderen voordat Mirco Photo de mogelijkheid heeft om de betreffende (slechte) link te verwijderen.\n\nHoud er rekening mee dat zodra u de website van Mirco Photo verlaat, andere websites hun eigen privacybeleid en voorwaarden hanteren. Mirco Photo heeft hier geen controle over. Het wordt aanbevolen om de algemene voorwaarden en het privacybeleid van dergelijke sites te bekijken voordat u een overeenkomst sluit of informatie beschikbaar stelt."
+        },
+        {
+          "heading": "Toestemming",
+          "body": "Door onze website te gebruiken, geeft u aan deze disclaimer te hebben gelezen en aanvaard."
+        }
+      ]
+    }
+  },
+  "timepicker": {
+    "hour": "Uur",
+    "minute": "Minuut",
+    "period": "AM/PM"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "copy": "De pagina die je zoekt bestaat niet of is verplaatst.",
+    "backHome": "Terug naar home",
+    "cta": "Boek een shoot"
+  },
+  "common": {
+    "fiveStars": "5 op 5 sterren",
+    "close": "Sluiten",
+    "previous": "Vorige",
+    "next": "Volgende"
+  },
+  "seo": {
+    "home": {
+      "description": "Foto- en videoteam uit Gent voor bedrijfsevents, congressen, nightlife, festivals en huwelijken in heel België.",
+      "name": "Home",
+      "h1": "Mirco Photo — event-, nightlife- en huwelijksfotografie in Gent",
+      "title": "Mirco Photo | Event-, nightlife- & huwelijksfotograaf in Gent"
+    },
+    "contact": {
+      "title": "Contact & boekingen | Mirco Photo",
+      "description": "Vraag een offerte aan of check onze beschikbaarheid voor je event, bedrijfsfeest, fuif of huwelijk. Gevestigd in Gent, actief in heel België.",
+      "name": "Contact"
+    },
+    "galleryAlt": "{{title}} door Mirco Photo, foto {{n}}",
+    "event": {
+      "title": "Event- & bedrijfsfotografie in Gent | Mirco Photo",
+      "description": "Foto's van congressen, awardshows, teamdagen en headshots. Eventfotografie voor bedrijven in heel België.",
+      "name": "Event- & bedrijfsfotografie"
+    },
+    "nightlife": {
+      "title": "Nightlife- & festivalfotografie | Mirco Photo",
+      "description": "Foto's van clubnachten, fuiven en festivals. Eventfotografie, artiestenportretten, aftermovies en photobooth in Gent en België.",
+      "name": "Nightlife- & festivalfotografie"
+    },
+    "wedding": {
+      "title": "Huwelijksfotografie in Gent & België | Mirco Photo",
+      "description": "Huwelijksfotografie in Gent en heel België, van de first look tot de laatste dans.",
+      "name": "Huwelijksfotografie"
+    },
+    "about": {
+      "title": "Over ons | Mirco Photo",
+      "description": "Maak kennis met Mirco Buyls en het team achter Mirco Photo: fotografen uit Gent voor events, nightlife en huwelijken in heel België.",
+      "name": "Over ons"
+    },
+    "privacyPolicy": {
+      "title": "Privacybeleid | Mirco Photo",
+      "description": "Hoe Mirco Photo je persoonsgegevens verzamelt, gebruikt en beschermt.",
+      "name": "Privacybeleid"
+    },
+    "disclaimer": {
+      "title": "Disclaimer | Mirco Photo",
+      "description": "Voorwaarden voor het gebruik van de website van Mirco Photo en haar inhoud.",
+      "name": "Disclaimer"
+    },
+    "cookiePolicy": {
+      "title": "Cookiebeleid | Mirco Photo",
+      "description": "Welke cookies de website van Mirco Photo gebruikt en waarom.",
+      "name": "Cookiebeleid"
+    },
+    "notFound": {
+      "title": "Pagina niet gevonden | Mirco Photo"
+    }
+  }
+}
