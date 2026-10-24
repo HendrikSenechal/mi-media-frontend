@@ -1,5 +1,5 @@
 import axiosRoot from 'axios';
-import { JWT_TOKEN_KEY } from '../contexts/auth.js';
+import { readToken } from '../contexts/auth.js';
 
 const baseUrl = import.meta.env.VITE_API_URL;
 
@@ -12,7 +12,7 @@ export const axios = axiosRoot.create({
 
 // Every request carries the token of the signed-in user
 axios.interceptors.request.use((config) => {
-  const token = localStorage.getItem(JWT_TOKEN_KEY);
+  const token = readToken();
 
   if (token) {
     config.headers['Authorization'] = `Bearer ${token}`;

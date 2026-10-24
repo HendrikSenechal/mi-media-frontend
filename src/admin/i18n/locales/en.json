@@ -39,7 +39,9 @@
     "passwordRequired": "Password is required",
     "submit": "Log in",
     "submitting": "Logging in...",
-    "failed": "Invalid email address or password."
+    "failed": "Invalid email address or password.",
+    "remember": "Stay signed in on this device",
+    "rememberHint": "You stay signed in for 30 days. Don't tick this on a shared computer."
   },
   "dashboard": {
     "welcome": "Welcome, ",

@@ -39,7 +39,9 @@
     "passwordRequired": "Wachtwoord is verplicht",
     "submit": "Inloggen",
     "submitting": "Aan het inloggen...",
-    "failed": "Ongeldig e-mailadres of wachtwoord."
+    "failed": "Ongeldig e-mailadres of wachtwoord.",
+    "remember": "Ingelogd blijven op dit apparaat",
+    "rememberHint": "Je blijft 30 dagen ingelogd. Niet aanvinken op een gedeelde computer."
   },
   "dashboard": {
     "welcome": "Welkom, ",

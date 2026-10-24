@@ -2,10 +2,10 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import useSWR from 'swr';
 import useSWRMutation from 'swr/mutation';
 import * as api from '../api/index.js';
-import { JWT_TOKEN_KEY, AuthContext } from './auth.js';
+import { AuthContext, clearToken, readToken, storeToken } from './auth.js';
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(localStorage.getItem(JWT_TOKEN_KEY));
+  const [token, setToken] = useState(readToken);
 
   // The signed-in user's profile (name, role...), loaded once there's a token
   const {
@@ -20,14 +20,14 @@ export function AuthProvider({ children }) {
     error: loginError,
   } = useSWRMutation('sessions', api.post);
 
-  const setSession = useCallback((newToken) => {
+  const setSession = useCallback((newToken, remember) => {
     setToken(newToken);
-    localStorage.setItem(JWT_TOKEN_KEY, newToken);
+    storeToken(newToken, remember);
   }, []);
 
   const logout = useCallback(() => {
     setToken(null);
-    localStorage.removeItem(JWT_TOKEN_KEY);
+    clearToken();
   }, []);
 
   // A token the backend rejects (expired, other secret...) means signed out
@@ -38,10 +38,11 @@ export function AuthProvider({ children }) {
   }, [userError, logout]);
 
   const login = useCallback(
-    async (email, password) => {
+    // `remember`: stay signed in on this device
+    async (email, password, remember = false) => {
       try {
-        const { token: newToken } = await doLogin({ email, password });
-        setSession(newToken);
+        const { token: newToken } = await doLogin({ email, password, remember });
+        setSession(newToken, remember);
         return true;
       } catch (error) {
         console.error(error);
