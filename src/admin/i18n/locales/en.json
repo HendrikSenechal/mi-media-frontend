@@ -592,5 +592,18 @@
       "error": "Something went wrong. Hover over this text for the error.",
       "off": "No API key is set on the server."
     }
+  },
+  "aiStyle": {
+    "title": "AI helper's writing style",
+    "subtitle": "Administrators only. The AI helper writes and translates alt texts in this style: it follows the style notes and imitates the tone and sentence structure of the examples, not their content. The SEO rules (length, one keyword, names as typed) always come first.",
+    "notes": "Style notes",
+    "examples": "Example alt texts (one per line)",
+    "examplesHint": "{{count}} of at most {{max}} examples. Use texts you wrote yourself.",
+    "tooMany": "At most {{count}} examples.",
+    "tooLong": "An example can be at most {{count}} characters long.",
+    "default": "Default",
+    "save": "Save",
+    "reset": "Restore default",
+    "resetConfirm": "Restore the default style for this language? Your own notes and examples will be removed."
   }
 }

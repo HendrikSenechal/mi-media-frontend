@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/auth.js';
 import ErrorMessage from '../components/error-message.jsx';
 import AccountSettings from '../components/account-settings.jsx';
 import ApiStatusCard from '../components/api-status-card.jsx';
+import AiStyleCard from '../components/ai-style-card.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { MODES, THEMES, applyMode, applyTheme, readCachedMode, readCachedTheme } from '../theme.js';
 
@@ -152,7 +153,8 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {/* Administrators only (the card checks) */}
+      {/* Administrators only (the cards check) */}
+      <AiStyleCard />
       <ApiStatusCard />
     </div>
   );

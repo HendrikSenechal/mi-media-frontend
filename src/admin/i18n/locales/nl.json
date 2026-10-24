@@ -592,5 +592,18 @@
       "error": "Er ging iets mis. Beweeg over deze tekst voor de foutmelding.",
       "off": "Er is geen API-sleutel ingesteld op de server."
     }
+  },
+  "aiStyle": {
+    "title": "Schrijfstijl van de AI-hulp",
+    "subtitle": "Alleen voor beheerders. De AI-hulp schrijft en vertaalt alt-teksten in deze stijl: hij volgt de stijlnotities en imiteert de toon en zinsbouw van de voorbeelden, niet hun inhoud. De SEO-regels (lengte, één zoekwoord, namen zoals getypt) gaan altijd voor.",
+    "notes": "Stijlnotities",
+    "examples": "Voorbeeld-alt-teksten (één per regel)",
+    "examplesHint": "{{count}} van maximaal {{max}} voorbeelden. Gebruik teksten die je zelf schreef.",
+    "tooMany": "Maximaal {{count}} voorbeelden.",
+    "tooLong": "Een voorbeeld mag maximaal {{count}} tekens lang zijn.",
+    "default": "Standaard",
+    "save": "Opslaan",
+    "reset": "Standaard herstellen",
+    "resetConfirm": "De standaardstijl voor deze taal herstellen? Je eigen notities en voorbeelden worden verwijderd."
   }
 }
