@@ -26,7 +26,7 @@ function AltField({ id, label, value, onChange, disabled, children }) {
       </div>
       <textarea
         id={id}
-        rows={2}
+        rows={5}
         maxLength={MAX_LENGTH}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -180,7 +180,7 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
         role="dialog"
         aria-modal="true"
         aria-labelledby="image-dialog-title"
-        className="admin-menu-in flex max-h-full w-full max-w-2xl flex-col overflow-y-auto rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-xl"
+        className="admin-menu-in flex max-h-full w-full max-w-2xl lg:max-w-6xl flex-col overflow-y-auto rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-xl"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
@@ -198,7 +198,7 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
           </button>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           {/* The photo, its file details, replace and remove */}
           <div className="flex flex-col gap-3">
             <div className="relative overflow-hidden rounded-xl bg-neutral-100 admin-dark:bg-neutral-900">
@@ -237,12 +237,15 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
           {/* Alt text */}
           <div className="flex flex-col gap-4">
             <h3 className="font-semibold">{t('pages.alt.title')}</h3>
-            <AltField id="alt-nl" label={t('pages.alt.nl')} value={alt} onChange={edit('nl')} disabled={busy || aiBusy !== null}>
-              {aiButtons('nl')}
-            </AltField>
-            <AltField id="alt-en" label={t('pages.alt.en')} value={altEn} onChange={edit('en')} disabled={busy || aiBusy !== null}>
-              {aiButtons('en')}
-            </AltField>
+            {/* Next to each other on desktop */}
+            <div className="grid gap-4 lg:grid-cols-2">
+              <AltField id="alt-nl" label={t('pages.alt.nl')} value={alt} onChange={edit('nl')} disabled={busy || aiBusy !== null}>
+                {aiButtons('nl')}
+              </AltField>
+              <AltField id="alt-en" label={t('pages.alt.en')} value={altEn} onChange={edit('en')} disabled={busy || aiBusy !== null}>
+                {aiButtons('en')}
+              </AltField>
+            </div>
             {isImage && <p className="text-xs text-neutral-500 admin-dark:text-neutral-400">{t('pages.alt.ai.tip')}</p>}
             {aiError && <ErrorMessage error={aiError} />}
           </div>
