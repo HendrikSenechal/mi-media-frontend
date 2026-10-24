@@ -555,5 +555,42 @@
     "managerAdmin": "Managers can't change administrators",
     "managerDelete": "Managers can't delete managers or administrators",
     "managerActive": "Managers can't deactivate other managers."
+  },
+  "status": {
+    "title": "Service status",
+    "subtitle": "Only visible to administrators. Checked again at most once a minute.",
+    "checkedAt": "Checked at {{time}}.",
+    "refresh": "Refresh",
+    "checking": "Checking…",
+    "checkingHint": "Each service gets a short test request; this can take up to 10 seconds.",
+    "ms": "{{ms}} ms",
+    "lastUse": "Last real request: {{state}} at {{time}}",
+    "kinds": {
+      "database": "Database",
+      "storage": "Photo storage"
+    },
+    "jobs": {
+      "write": "writes alt texts",
+      "translate": "translates (and stands in)"
+    },
+    "states": {
+      "ok": "Working",
+      "overloaded": "Overloaded",
+      "limit": "Limit reached",
+      "key": "Invalid key",
+      "model": "Unknown model",
+      "slow": "Too slow",
+      "error": "Error",
+      "off": "Not set up"
+    },
+    "hints": {
+      "overloaded": "The service is too busy right now; the AI helper then uses the next model.",
+      "limit": "The free limit (or credit) is used up. Try again later or check the account.",
+      "key": "The API key is wrong or has no access. Check the server's environment variables.",
+      "model": "This model doesn't exist (any more). Pick another model in the server settings.",
+      "slow": "No answer within 10 seconds; the AI helper then uses the next model.",
+      "error": "Something went wrong. Hover over this text for the error.",
+      "off": "No API key is set on the server."
+    }
   }
 }

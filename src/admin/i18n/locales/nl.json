@@ -555,5 +555,42 @@
     "managerAdmin": "Managers kunnen beheerders niet wijzigen",
     "managerDelete": "Managers kunnen geen managers of beheerders verwijderen",
     "managerActive": "Managers kunnen andere managers niet deactiveren."
+  },
+  "status": {
+    "title": "Status van de diensten",
+    "subtitle": "Alleen zichtbaar voor beheerders. Wordt hoogstens elke minuut opnieuw gecontroleerd.",
+    "checkedAt": "Gecontroleerd om {{time}}.",
+    "refresh": "Vernieuwen",
+    "checking": "Controleren…",
+    "checkingHint": "Elke dienst krijgt een korte testaanvraag; dat kan tot 10 seconden duren.",
+    "ms": "{{ms}} ms",
+    "lastUse": "Laatste echte aanvraag: {{state}} om {{time}}",
+    "kinds": {
+      "database": "Database",
+      "storage": "Foto-opslag"
+    },
+    "jobs": {
+      "write": "schrijft alt-teksten",
+      "translate": "vertaalt (en vangt op)"
+    },
+    "states": {
+      "ok": "Werkt",
+      "overloaded": "Overbelast",
+      "limit": "Limiet bereikt",
+      "key": "Sleutel ongeldig",
+      "model": "Model onbekend",
+      "slow": "Te traag",
+      "error": "Fout",
+      "off": "Niet ingesteld"
+    },
+    "hints": {
+      "overloaded": "De dienst is nu te druk; de AI-hulp gebruikt dan het volgende model.",
+      "limit": "Het gratis limiet (of tegoed) is op. Probeer het later opnieuw of kijk het account na.",
+      "key": "De API-sleutel klopt niet of heeft geen toegang. Kijk de omgevingsvariabelen van de server na.",
+      "model": "Dit model bestaat niet (meer). Kies een ander model in de instellingen van de server.",
+      "slow": "Geen antwoord binnen 10 seconden; de AI-hulp gebruikt dan het volgende model.",
+      "error": "Er ging iets mis. Beweeg over deze tekst voor de foutmelding.",
+      "off": "Er is geen API-sleutel ingesteld op de server."
+    }
   }
 }
