@@ -14,6 +14,11 @@ const MIN_PASSWORD = 8;
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900';
+// A solid background, not the inputs' transparent one: otherwise Chrome
+// shows the option list white with white text in dark mode
+const selectClass =
+  'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300 disabled:cursor-not-allowed disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900';
+const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 const buttonClass =
   'cursor-pointer rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200 disabled:cursor-wait disabled:opacity-70';
 const secondaryClass =
@@ -128,9 +133,9 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
         <input id="user-email" type="email" value={values.email} onChange={set('email')} autoComplete="off" className={inputClass} />
       </Field>
       <Field id="user-role" label={t('users.role')}>
-        <select id="user-role" value={values.role} onChange={set('role')} disabled={self} className={inputClass}>
+        <select id="user-role" value={values.role} onChange={set('role')} disabled={self} className={selectClass}>
           {roles.map((role) => (
-            <option key={role} value={role}>{t(`roles.${role}`)}</option>
+            <option key={role} value={role} className={optionClass}>{t(`roles.${role}`)}</option>
           ))}
         </select>
         {self && <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{t('users.selfRole')}</p>}
