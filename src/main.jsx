@@ -12,6 +12,15 @@ import LegacyAdminRedirect from './admin/legacy-redirect.jsx';
 
 // Pages are split into their own chunks, so a visitor only downloads the
 // code (and imported images) for the page they actually open.
+// The webapp's role guard (admin/roles.js), loaded with the webapp code
+const roleGuard = async (check) => {
+  const [{ default: RequireRole }, roles] = await Promise.all([
+    import('./admin/components/require-role.jsx'),
+    import('./admin/roles.js'),
+  ]);
+  return <RequireRole allow={roles[check]} />;
+};
+
 const Home = lazy(() => import('./pages/home.jsx'));
 const Event = lazy(() => import('./pages/portfolio/event.jsx'));
 const Nightlife = lazy(() => import('./pages/portfolio/nightlife.jsx'));
@@ -56,16 +65,27 @@ const router = createBrowserRouter([
                 lazy: async () => ({ Component: (await import('./admin/pages/dashboard-page.jsx')).default }),
               },
               {
-                path: 'paginas/:page?',
-                lazy: async () => ({ Component: (await import('./admin/pages/pages-page.jsx')).default }),
+                // Not for employees and clients (admin/roles.js)
+                lazy: async () => ({ element: await roleGuard('canEditSite') }),
+                children: [
+                  {
+                    path: 'paginas/:page?',
+                    lazy: async () => ({ Component: (await import('./admin/pages/pages-page.jsx')).default }),
+                  },
+                  {
+                    path: 'lijst',
+                    lazy: async () => ({ Component: (await import('./admin/pages/list-page.jsx')).default }),
+                  },
+                ],
               },
               {
-                path: 'lijst',
-                lazy: async () => ({ Component: (await import('./admin/pages/list-page.jsx')).default }),
-              },
-              {
-                path: 'gebruikers',
-                lazy: async () => ({ Component: (await import('./admin/pages/users-page.jsx')).default }),
+                lazy: async () => ({ element: await roleGuard('canManageUsers') }),
+                children: [
+                  {
+                    path: 'gebruikers',
+                    lazy: async () => ({ Component: (await import('./admin/pages/users-page.jsx')).default }),
+                  },
+                ],
               },
               {
                 path: 'instellingen',

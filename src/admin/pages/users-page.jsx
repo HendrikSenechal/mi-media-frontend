@@ -8,8 +8,8 @@ import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import UserAvatar from '../components/user-avatar.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
+import { ROLES, canManageUsers } from '../roles.js';
 
-const ROLES = ['ADMINISTRATOR', 'EDITOR'];
 const MIN_PASSWORD = 8;
 
 const inputClass =
@@ -74,7 +74,7 @@ function Dialog({ title, onClose, busy, onSubmit, children }) {
 }
 
 // New account, or the details, role and status of an existing one
-function UserDialog({ user, self, onClose, onSaved }) {
+function UserDialog({ user, self, manager, onClose, onSaved }) {
   const { t } = useTranslation(ADMIN_NS);
   const creating = !user;
   const [values, setValues] = useState({
@@ -87,6 +87,8 @@ function UserDialog({ user, self, onClose, onSaved }) {
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const roles = manager ? ROLES.filter((role) => role !== 'ADMINISTRATOR') : ROLES;
+  const lockActive = self || (manager && user?.role === 'MANAGER');
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   const missing = !values.name.trim() || !values.lastname.trim() || !values.email.trim();
@@ -127,7 +129,7 @@ function UserDialog({ user, self, onClose, onSaved }) {
       </Field>
       <Field id="user-role" label={t('users.role')}>
         <select id="user-role" value={values.role} onChange={set('role')} disabled={self} className={inputClass}>
-          {ROLES.map((role) => (
+          {roles.map((role) => (
             <option key={role} value={role}>{t(`roles.${role}`)}</option>
           ))}
         </select>
@@ -139,10 +141,13 @@ function UserDialog({ user, self, onClose, onSaved }) {
           <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{t('users.passwordHint', { count: MIN_PASSWORD })}</p>
         </Field>
       ) : (
-        <label className={`flex items-center gap-2 text-sm ${self ? 'opacity-60' : 'cursor-pointer'}`}>
-          <input type="checkbox" checked={values.active} onChange={set('active')} disabled={self} className="size-4 accent-gold-300" />
-          {t('users.activeLabel')}
-        </label>
+        <div>
+          <label className={`flex items-center gap-2 text-sm ${lockActive ? 'opacity-60' : 'cursor-pointer'}`}>
+            <input type="checkbox" checked={values.active} onChange={set('active')} disabled={lockActive} className="size-4 accent-gold-300" />
+            {t('users.activeLabel')}
+          </label>
+          {!self && lockActive && <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{t('users.managerActive')}</p>}
+        </div>
       )}
 
       {error && <ErrorMessage error={error} />}
@@ -198,18 +203,21 @@ function PasswordDialog({ user, onClose }) {
 }
 
 /**
- * Users: every account of the webapp, for administrators. Add an account,
- * change its details, role or status (an inactive account can't sign in),
- * set its password, or delete it. Your own account can't be deactivated,
- * demoted or deleted here, and the backend keeps at least one active
- * administrator.
+ * Users: every account of the webapp, for administrators and managers. Add
+ * an account, change its details, role or status (an inactive account can't
+ * sign in), set its password, or delete it. Your own account can't be
+ * deactivated, demoted or deleted here, and the backend keeps at least one
+ * active administrator. Managers can't change administrators, make anyone
+ * an administrator, or delete or deactivate other managers (the backend
+ * checks the same).
  */
 export default function UsersPage() {
   const { t } = useTranslation(ADMIN_NS);
   const { user: me } = useAuth();
-  const isAdmin = me?.role === 'ADMINISTRATOR';
+  const manager = me?.role === 'MANAGER';
+  const isAdmin = canManageUsers(me?.role);
   const { mutate: mutateKey } = useSWRConfig();
-  // Only administrators can see the accounts
+  // Only administrators and managers can see the accounts
   const { data: users, error, mutate } = useSWR(isAdmin ? 'users' : null, api.getAll);
   // { type: 'create' | 'edit' | 'password', user }
   const [dialog, setDialog] = useState(null);
@@ -268,6 +276,9 @@ export default function UsersPage() {
         <ul className="flex flex-col gap-2 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
           {(users ?? []).map((user) => {
             const self = user.id === me?.id;
+            // What a manager can't do to this account
+            const lockedAdmin = manager && user.role === 'ADMINISTRATOR';
+            const noDelete = manager && (user.role === 'ADMINISTRATOR' || user.role === 'MANAGER');
             return (
               <li key={user.id} className="flex flex-wrap items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
                 <UserAvatar user={user} className={`size-11 text-sm ${user.active ? '' : 'opacity-50 grayscale'}`} />
@@ -289,19 +300,31 @@ export default function UsersPage() {
                   {t(user.active ? 'users.active' : 'users.inactive')}
                 </span>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => setDialog({ type: 'edit', user })} className={actionClass}>
+                  <button
+                    type="button"
+                    onClick={() => setDialog({ type: 'edit', user })}
+                    disabled={lockedAdmin}
+                    title={lockedAdmin ? t('users.managerAdmin') : undefined}
+                    className={actionClass}
+                  >
                     <Pencil className="size-3.5" />
                     {t('users.edit')}
                   </button>
-                  <button type="button" onClick={() => setDialog({ type: 'password', user })} className={actionClass}>
+                  <button
+                    type="button"
+                    onClick={() => setDialog({ type: 'password', user })}
+                    disabled={lockedAdmin}
+                    title={lockedAdmin ? t('users.managerAdmin') : undefined}
+                    className={actionClass}
+                  >
                     <KeyRound className="size-3.5" />
                     {t('users.passwordAction')}
                   </button>
                   <button
                     type="button"
                     onClick={() => remove(user)}
-                    disabled={self || deleting === user.id}
-                    title={self ? t('users.selfDelete') : undefined}
+                    disabled={self || noDelete || deleting === user.id}
+                    title={self ? t('users.selfDelete') : noDelete ? t('users.managerDelete') : undefined}
                     className={`${actionClass} hover:bg-red-50! hover:text-red-600! admin-dark:hover:bg-red-950/40! admin-dark:hover:text-red-400!`}
                   >
                     <Trash2 className="size-3.5" />
@@ -315,7 +338,7 @@ export default function UsersPage() {
       )}
 
       {(dialog?.type === 'create' || dialog?.type === 'edit') && (
-        <UserDialog user={dialog.user} self={dialog.user?.id === me?.id} onClose={() => setDialog(null)} onSaved={() => saved(dialog.user)} />
+        <UserDialog user={dialog.user} self={dialog.user?.id === me?.id} manager={manager} onClose={() => setDialog(null)} onSaved={() => saved(dialog.user)} />
       )}
       {dialog?.type === 'password' && <PasswordDialog user={dialog.user} onClose={() => setDialog(null)} />}
     </div>

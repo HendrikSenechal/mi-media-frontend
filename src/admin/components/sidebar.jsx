@@ -7,16 +7,17 @@ import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { useAdminPath } from '../paths.js';
+import { canEditSite, canManageUsers } from '../roles.js';
 import AltLogo from './alt-logo.jsx';
 
 // Add new admin pages here (labels live in the admin locales under "nav").
 // `pages`: a menu of the website pages instead of a link of its own.
-// `adminOnly`: only shown to administrators.
+// `allow`: only shown to the roles it lets in (admin/roles.js).
 const links = [
   { to: '/dashboard', labelKey: 'nav.dashboard', Icon: LayoutDashboard },
-  { to: '/paginas', labelKey: 'nav.pages', Icon: Images, pages: true },
-  { to: '/lijst', labelKey: 'nav.list', Icon: ListChecks },
-  { to: '/gebruikers', labelKey: 'nav.users', Icon: UsersRound, adminOnly: true },
+  { to: '/paginas', labelKey: 'nav.pages', Icon: Images, pages: true, allow: canEditSite },
+  { to: '/lijst', labelKey: 'nav.list', Icon: ListChecks, allow: canEditSite },
+  { to: '/gebruikers', labelKey: 'nav.users', Icon: UsersRound, allow: canManageUsers },
   { to: '/instellingen', labelKey: 'nav.settings', Icon: Settings },
 ];
 
@@ -131,11 +132,9 @@ export function NavItems({ collapsed = false, onNavigate }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { user } = useAuth();
-  const isAdmin = user?.role === 'ADMINISTRATOR';
-
   return (
     <ul className="flex flex-1 flex-col gap-1">
-      {links.filter((link) => !link.adminOnly || isAdmin).map(({ to, labelKey, Icon, pages }) =>
+      {links.filter((link) => !link.allow || link.allow(user?.role)).map(({ to, labelKey, Icon, pages }) =>
         pages ? (
           <PagesNavItem key={to} to={to} labelKey={labelKey} Icon={Icon} collapsed={collapsed} onNavigate={onNavigate} />
         ) : (

@@ -10,6 +10,9 @@
   },
   "roles": {
     "ADMINISTRATOR": "Beheerder",
+    "MANAGER": "Manager",
+    "EMPLOYEE": "Medewerker",
+    "CLIENT": "Klant",
     "EDITOR": "Gebruiker"
   },
   "nav": {
@@ -193,7 +196,18 @@
       "missing": "Alt-tekst ontbreekt (NL of EN)",
       "badge": "Alt",
       "missingCount_one": "{{count}} foto zonder alt-tekst",
-      "missingCount_other": "{{count}} foto's zonder alt-tekst"
+      "missingCount_other": "{{count}} foto's zonder alt-tekst",
+      "ai": {
+        "generate": "Genereer",
+        "generateHint": "Schrijft een alt-tekst op basis van de foto en wat je in het veld typte",
+        "translateToEn": "Vertaal naar EN",
+        "translateToNl": "Vertaal naar NL",
+        "undo": "Ongedaan maken",
+        "tip": "Tip: typ in het veld wie er op de foto staat, waar het is en wie de foto nam, en klik dan op Genereer. Controleer de tekst voor je opslaat.",
+        "limit": "De AI-hulp heeft zijn gratis limiet bereikt. Probeer het over een minuutje opnieuw.",
+        "unavailable": "De AI-hulp is niet beschikbaar (nog niet ingesteld of geeft geen antwoord).",
+        "error": "De AI-hulp kon geen tekst maken. Probeer het opnieuw."
+      }
     },
     "edit": {
       "title": "Foto bewerken",
@@ -537,6 +551,9 @@
       "passwordLength": "Het wachtwoord moet minstens {{count}} tekens lang zijn.",
       "passwordMatch": "De wachtwoorden zijn niet gelijk."
     },
-    "adminOnly": "Alleen beheerders kunnen gebruikers beheren."
+    "adminOnly": "Alleen beheerders en managers kunnen gebruikers beheren.",
+    "managerAdmin": "Managers kunnen beheerders niet wijzigen",
+    "managerDelete": "Managers kunnen geen managers of beheerders verwijderen",
+    "managerActive": "Managers kunnen andere managers niet deactiveren."
   }
 }

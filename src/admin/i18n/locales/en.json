@@ -10,6 +10,9 @@
   },
   "roles": {
     "ADMINISTRATOR": "Administrator",
+    "MANAGER": "Manager",
+    "EMPLOYEE": "Employee",
+    "CLIENT": "Client",
     "EDITOR": "User"
   },
   "nav": {
@@ -193,7 +196,18 @@
       "missing": "Alt text missing (NL or EN)",
       "badge": "Alt",
       "missingCount_one": "{{count}} photo without alt text",
-      "missingCount_other": "{{count}} photos without alt text"
+      "missingCount_other": "{{count}} photos without alt text",
+      "ai": {
+        "generate": "Generate",
+        "generateHint": "Writes an alt text from the photo and what you typed in the field",
+        "translateToEn": "Translate to EN",
+        "translateToNl": "Translate to NL",
+        "undo": "Undo",
+        "tip": "Tip: type who is in the photo, where it was taken and who took it in the field, then click Generate. Check the text before saving.",
+        "limit": "The AI helper has reached its free limit. Try again in a minute.",
+        "unavailable": "The AI helper isn't available (not set up yet or not answering).",
+        "error": "The AI helper couldn't write a text. Try again."
+      }
     },
     "edit": {
       "title": "Edit photo",
@@ -537,6 +551,9 @@
       "passwordLength": "The password needs at least {{count}} characters.",
       "passwordMatch": "The passwords don't match."
     },
-    "adminOnly": "Only administrators can manage users."
+    "adminOnly": "Only administrators and managers can manage users.",
+    "managerAdmin": "Managers can't change administrators",
+    "managerDelete": "Managers can't delete managers or administrators",
+    "managerActive": "Managers can't deactivate other managers."
   }
 }

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { RefreshCw, Trash2, X } from 'lucide-react';
+import { Languages, LoaderCircle, RefreshCw, Sparkles, Trash2, Undo2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
 import ErrorMessage from './error-message.jsx';
+import { axios } from '../api/index.js';
 
 // Screen readers read long alt texts in one go; around 125 characters is the
 // usual advice, the database allows 255
@@ -11,7 +12,7 @@ const MAX_LENGTH = 255;
 
 const formatSize = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`);
 
-function AltField({ id, label, value, onChange, disabled }) {
+function AltField({ id, label, value, onChange, disabled, children }) {
   const { t } = useTranslation(ADMIN_NS);
   const tooLong = value.length > ADVISED_LENGTH;
 
@@ -33,9 +34,28 @@ function AltField({ id, label, value, onChange, disabled }) {
         className="w-full resize-none rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900"
       />
       {tooLong && <p className="mt-1 text-xs text-amber-600 admin-dark:text-amber-400">{t('pages.alt.tooLong', { count: ADVISED_LENGTH })}</p>}
+      {children && <div className="mt-2 flex flex-wrap gap-2">{children}</div>}
     </div>
   );
 }
+
+// A small button of the alt text helper, with a spinner while it works
+function AiButton({ icon: Icon, label, title, busy, disabled, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      className="flex cursor-pointer items-center gap-1.5 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-3 py-1 text-xs font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {busy ? <LoaderCircle className="size-3.5 animate-spin" /> : <Icon className="size-3.5" />}
+      {label}
+    </button>
+  );
+}
+
+const OTHER = { nl: 'en', en: 'nl' };
 
 /**
  * Everything about one photo of a page in one place: replace or remove it,
@@ -50,8 +70,16 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
   const [altEn, setAltEn] = useState(media.altEn ?? '');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
+  // Alt text helper: which button is working ('generate-nl', 'translate-en'
+  // ...), its error, and each field's text from before the helper filled it
+  const [aiBusy, setAiBusy] = useState(null);
+  const [aiError, setAiError] = useState(null);
+  const [before, setBefore] = useState({});
   const uploading = progress !== undefined;
   const busy = saving || uploading;
+  const values = { nl: alt, en: altEn };
+  const setters = { nl: setAlt, en: setAltEn };
+  const isImage = media.contentType?.startsWith('image/') ?? true;
   const preview = media.variants?.find((v) => v.width >= 960)?.url ?? media.variants?.at(-1)?.url ?? media.url;
 
   useEffect(() => {
@@ -79,6 +107,68 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
       setSaving(false);
     }
   };
+
+  // Typing in a field drops its undo
+  const edit = (language) => (value) => {
+    setters[language](value);
+    setBefore((prev) => ({ ...prev, [language]: undefined }));
+  };
+
+  const runAi = async (key, target, request) => {
+    setAiBusy(key);
+    setAiError(null);
+    try {
+      const { data } = await request();
+      setBefore((prev) => ({ ...prev, [target]: values[target] }));
+      setters[target](data.text);
+    } catch (err) {
+      const status = err?.response?.status;
+      setAiError(status === 429 ? t('pages.alt.ai.limit') : status === 503 ? t('pages.alt.ai.unavailable') : t('pages.alt.ai.error'));
+    } finally {
+      setAiBusy(null);
+    }
+  };
+
+  // A new alt text from the photo, what's in the field now (names, place,
+  // photographer or a draft) and the other field
+  const generate = (language) =>
+    runAi(`generate-${language}`, language, () =>
+      axios.post('/ai/alt-text', { mediaId: media.id, language, notes: values[language], otherText: values[OTHER[language]] }),
+    );
+
+  // This field's text into the other language, in the other field
+  const translate = (from) =>
+    runAi(`translate-${from}`, OTHER[from], () => axios.post('/ai/alt-text/translate', { language: OTHER[from], text: values[from] }));
+
+  const undo = (language) => {
+    setters[language](before[language]);
+    setBefore((prev) => ({ ...prev, [language]: undefined }));
+  };
+
+  const aiButtons = (language) => (
+    <>
+      {isImage && (
+        <AiButton
+          icon={Sparkles}
+          label={t('pages.alt.ai.generate')}
+          title={t('pages.alt.ai.generateHint')}
+          busy={aiBusy === `generate-${language}`}
+          disabled={busy || aiBusy !== null}
+          onClick={() => generate(language)}
+        />
+      )}
+      <AiButton
+        icon={Languages}
+        label={t(OTHER[language] === 'en' ? 'pages.alt.ai.translateToEn' : 'pages.alt.ai.translateToNl')}
+        busy={aiBusy === `translate-${language}`}
+        disabled={busy || aiBusy !== null || !values[language].trim()}
+        onClick={() => translate(language)}
+      />
+      {before[language] !== undefined && (
+        <AiButton icon={Undo2} label={t('pages.alt.ai.undo')} disabled={busy || aiBusy !== null} onClick={() => undo(language)} />
+      )}
+    </>
+  );
 
   const secondary =
     'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60';
@@ -147,8 +237,14 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
           {/* Alt text */}
           <div className="flex flex-col gap-4">
             <h3 className="font-semibold">{t('pages.alt.title')}</h3>
-            <AltField id="alt-nl" label={t('pages.alt.nl')} value={alt} onChange={setAlt} disabled={busy} />
-            <AltField id="alt-en" label={t('pages.alt.en')} value={altEn} onChange={setAltEn} disabled={busy} />
+            <AltField id="alt-nl" label={t('pages.alt.nl')} value={alt} onChange={edit('nl')} disabled={busy || aiBusy !== null}>
+              {aiButtons('nl')}
+            </AltField>
+            <AltField id="alt-en" label={t('pages.alt.en')} value={altEn} onChange={edit('en')} disabled={busy || aiBusy !== null}>
+              {aiButtons('en')}
+            </AltField>
+            {isImage && <p className="text-xs text-neutral-500 admin-dark:text-neutral-400">{t('pages.alt.ai.tip')}</p>}
+            {aiError && <ErrorMessage error={aiError} />}
           </div>
         </div>
 
