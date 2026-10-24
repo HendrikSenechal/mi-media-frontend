@@ -1,32 +1,47 @@
 // Builds a page's <head> tags and JSON-LD from plain data. The <Seo>
 // component turns the result into React elements; scripts/prerender.mjs
 // serialises the same result into static HTML, so both always agree.
-import { business, DEFAULT_LANG, LANGUAGES, OG_LOCALES, SITE_NAME, SITE_URL } from './site-info.js';
+import { ALTERNATE_NAMES, business, DEFAULT_LANG, LANGUAGES, OG_LOCALES, SERVICE_AREA, SITE_NAME, SITE_URL, team } from './site-info.js';
 import { pages } from './pages.js';
-import { faqs } from '../api/faq.js';
+import { DEFAULT_LISTS } from '../api/page-list-defaults.js';
 
 export const pageUrl = (lang, path) => `${SITE_URL}/${lang}${path ? `/${path}` : ''}`;
 
-const businessSchema = (lang, t) => ({
+// Ghent and the larger East Flemish towns, then the province and the country
+const areaServed = (lang) => [
+  ...SERVICE_AREA.cities.map((city) => ({ '@type': 'City', name: SERVICE_AREA.localNames[lang]?.[city] ?? city })),
+  { '@type': 'AdministrativeArea', name: SERVICE_AREA.region[lang] },
+  { '@type': 'Country', name: SERVICE_AREA.country[lang] },
+];
+
+// Every service offered on the site (pages.js), for the business' knowsAbout
+const allServices = (lang) => [...new Set(Object.values(pages).flatMap((p) => p.service?.[lang] ?? []))];
+
+// `contact`: { email, vat, socials } as edited in the admin (the defaults
+// from site-info.js when prerendering)
+const businessSchema = (lang, t, contact) => ({
   '@type': 'ProfessionalService',
   '@id': `${SITE_URL}/#business`,
   name: SITE_NAME,
+  alternateName: ALTERNATE_NAMES,
   url: pageUrl(lang, ''),
   logo: `${SITE_URL}/logo.png`,
   image: `${SITE_URL}/og/home.jpg`,
   description: t('seo.home.description'),
-  email: business.email,
-  vatID: business.vat.replace(/\./g, ''),
-  founder: { '@type': 'Person', name: business.founder },
+  email: contact.email,
+  vatID: contact.vat.replace(/\./g, ''),
+  founder: { '@type': 'Person', name: business.founder, jobTitle: business.founderJobTitle[lang] },
+  employee: team.map((p) => ({ '@type': 'Person', name: p.name, jobTitle: p.jobTitle[lang] })),
   address: {
     '@type': 'PostalAddress',
     addressLocality: business.locality,
     addressRegion: business.region,
     addressCountry: business.country,
   },
-  areaServed: { '@type': 'Country', name: 'Belgium' },
+  areaServed: areaServed(lang),
+  knowsAbout: allServices(lang),
   knowsLanguage: ['nl', 'en'],
-  sameAs: [business.socials.instagram, business.socials.facebook],
+  sameAs: [contact.socials.instagram, contact.socials.facebook, contact.socials.linkedin],
 });
 
 const websiteSchema = (lang, t) => ({
@@ -50,19 +65,21 @@ const breadcrumbSchema = (lang, t, key) => ({
 const serviceSchema = (lang, t, key) => ({
   '@type': 'Service',
   name: t(`seo.${key}.name`),
-  serviceType: t(`seo.${key}.name`),
+  serviceType: pages[key].service[lang] ?? t(`seo.${key}.name`),
   description: t(`seo.${key}.description`),
   url: pageUrl(lang, pages[key].path),
   provider: { '@id': `${SITE_URL}/#business` },
-  areaServed: { '@type': 'Country', name: 'Belgium' },
+  areaServed: areaServed(lang),
 });
 
+// The FAQ the site ships with (questions edited in the admin aren't known
+// when the pages are prerendered)
 const faqSchema = (t) => ({
   '@type': 'FAQPage',
-  mainEntity: faqs.map((f) => ({
+  mainEntity: DEFAULT_LISTS.about.faq.map((f) => ({
     '@type': 'Question',
-    name: t(f.question),
-    acceptedAnswer: { '@type': 'Answer', text: t(f.answer) },
+    name: t(f.keys.question),
+    acceptedAnswer: { '@type': 'Answer', text: t(f.keys.answer) },
   })),
 });
 
@@ -70,9 +87,10 @@ const faqSchema = (t) => ({
  * @param {string} key   page key from pages.js, or 'notFound'
  * @param {string} lang  'nl' | 'en'
  * @param {(key: string) => string} t  translation lookup for `lang`
+ * @param {{ email: string, vat: string, socials: object }} [contact]  contact details (default: site-info.js)
  * @returns {{ title: string, tags: {tag: string, attrs: object}[], jsonLd: object|null }}
  */
-export function buildHead(key, lang, t) {
+export function buildHead(key, lang, t, contact = business) {
   const page = pages[key];
   const title = t(`seo.${key}.title`);
 
@@ -106,7 +124,7 @@ export function buildHead(key, lang, t) {
   ];
 
   const graph = [];
-  if (key === 'home' || key === 'contact') graph.push(businessSchema(lang, t));
+  if (page.business) graph.push(businessSchema(lang, t, contact));
   if (key === 'home') graph.push(websiteSchema(lang, t));
   if (page.breadcrumb) graph.push(breadcrumbSchema(lang, t, key));
   if (page.service) graph.push(serviceSchema(lang, t, key));

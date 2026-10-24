@@ -5,11 +5,12 @@ import { ArrowRight } from 'lucide-react';
 import ReferencesCarousel from './home/references-carousel.jsx';
 import LanguageSwitcher from './general/language-switcher.jsx';
 import SocialLinks from './general/social-links.jsx';
-import { contact } from '../api/site.js';
+import { useContact } from '../api/site.js';
 
 export default function Footer() {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
+  const contact = useContact();
   const [newsletterStatus, setNewsletterStatus] = useState(null); // null | 'sending' | 'success' | 'error'
   const { lang } = useParams();
 
@@ -20,6 +21,8 @@ export default function Footer() {
     { label: t('navbar.wedding'), href: `/${lang}/foto/wedding` },
     { label: t('navbar.about'), href: `/${lang}/about` },
     { label: t('navbar.contact'), href: `/${lang}/contact` },
+    // Admin login; nofollow keeps crawlers off it
+    { label: t('footer.login'), href: `/${lang}/login`, rel: 'nofollow' },
   ];
 
   const legalLinks = [
@@ -48,7 +51,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="bg-neutral-900 text-gray-300">
+    <footer id="footer" className="bg-neutral-900 text-gray-300">
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="mb-10 text-left">
           <p className="text-2xl font-black uppercase tracking-tight text-white sm:text-3xl">
@@ -69,6 +72,7 @@ export default function Footer() {
               <a
                 key={link.label}
                 href={link.href}
+                rel={link.rel}
                 className="nav-link w-fit uppercase text-white/60 transition-colors duration-200 hover:text-white"
               >
                 {link.label}

@@ -7,7 +7,7 @@ import 'swiper/css/pagination';
 
 import EditorialHeader from './general/editorial-header.jsx';
 import ContactLink from './general/contact-link.jsx';
-import { getTestimonials } from '../api/testimonials.js';
+import { getTestimonials, STAR_SLOTS } from '../api/testimonials.js';
 
 /**
  * TestimonialCarousel
@@ -16,10 +16,10 @@ import { getTestimonials } from '../api/testimonials.js';
  */
 export default function TestimonialCarousel() {
   const { t } = useTranslation();
-  const testimonials = getTestimonials(t);
+  const testimonials = getTestimonials(t, 'about');
 
   return (
-    <section className="bg-[#ededed] text-neutral-900 py-20 md:py-28">
+    <section id="reviews" className="bg-[#ededed] text-neutral-900 py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <EditorialHeader
           eyebrow={t('portfolio.testimonials.eyebrow', 'Reviews')}
@@ -48,9 +48,10 @@ export default function TestimonialCarousel() {
                   &ldquo;
                 </span>
 
-                <div className="mt-1 mb-4 flex gap-1" aria-label={t('common.fiveStars', '5 out of 5 stars')}>
-                  {Array.from({ length: 5 }).map((_, s) => (
-                    <Star key={s} className="h-3.5 w-3.5 fill-current text-gold-200" aria-hidden="true" />
+                <div className="mt-1 mb-4 flex gap-1" aria-label={t('common.starsOutOfFive', { count: item.stars, defaultValue: '{{count}} out of 5 stars' })}>
+                  {STAR_SLOTS.map((s) => (
+                    // The review's own count filled, the rest of the five faded
+                    <Star key={s} className={`h-3.5 w-3.5 ${s < item.stars ? 'fill-current text-gold-200' : 'text-gold-200 opacity-30'}`} aria-hidden="true" />
                   ))}
                 </div>
 

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { buildHead } from '../../seo/head.js';
+import { useBusinessContact } from '../../api/site.js';
 
 /**
  * Seo
@@ -14,7 +15,8 @@ import { buildHead } from '../../seo/head.js';
 export default function Seo({ page }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage ?? 'nl';
-  const { title, tags, jsonLd } = buildHead(page, lang, (key) => t(key));
+  const contact = useBusinessContact();
+  const { title, tags, jsonLd } = buildHead(page, lang, (key) => t(key), contact);
 
   return (
     <>

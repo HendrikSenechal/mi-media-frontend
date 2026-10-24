@@ -21,6 +21,7 @@ export default function WorkSection({
   eyebrowClassName = '',
   bgClassName = '',
   dark = true,
+  photos,
 }) {
   // When eyebrowClassName sets a color, the accent lines pick it up too via
   // currentColor instead of staying gold-bg — same mechanism as SectionHeader.
@@ -28,30 +29,31 @@ export default function WorkSection({
 
   return (
     <div className={`px-4 pt-20 pb-20 md:pt-28 md:pb-28 ${bgClassName || (dark ? 'bg-black' : 'bg-transparent')}`}>
-      <div className="mb-14 lg:mx-54">
+      {/* Eyebrow and heading slide in together from the left, as one block */}
+      <div className="mb-8 px-2 sm:mb-14 sm:px-0 lg:mx-54" data-aos="fade-right" data-aos-duration="500">
         <div
-          data-aos="fade-up"
-          data-aos-duration="500"
           className={`inline-flex items-center gap-3 text-xs font-black uppercase tracking-[0.45em] ${eyebrowClassName || 'gold-text'}`}
         >
           <span className={accentLineClassName} />
           <p>{eyebrow}</p>
           <span className={accentLineClassName} />
         </div>
+        {/* Long single words (FESTIVALFOTOGRAFIE) hyphenate on phones
+            instead of running off the screen */}
         <h2
-          className={
+          className={`hyphens-auto wrap-break-word ${
             titleClassName
               ? `mt-4 ${dark ? 'text-white' : 'text-neutral-900'} ${titleClassName}`
-              : `mt-4 text-4xl md:text-5xl font-black uppercase tracking-tight leading-tight ${
+              : `mt-4 text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-tight ${
                 dark ? 'text-white' : 'text-neutral-900'
               }`
-          }
+          }`}
         >
           {title}
         </h2>
       </div>
 
-      <Gallery prtfTitle={prtfTitle} count={count} limit={limit} altTitle={title} />
+      <Gallery prtfTitle={prtfTitle} count={count} limit={limit} altTitle={title} photos={photos} />
     </div>
   );
 }

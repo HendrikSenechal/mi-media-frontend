@@ -2,18 +2,21 @@ import { useTranslation } from 'react-i18next';
 import Section from '../general/section.jsx';
 import SectionHeader from '../general/section-header.jsx';
 import Seo from '../general/seo.jsx';
+import { useContact } from '../../api/site.js';
 
 export default function LegalPage({ translationKey }) {
   const { t } = useTranslation();
+  // The texts write the e-mail address as {{email}}: the one from the admin
+  const { email } = useContact();
   const base = `legal.${translationKey}`;
 
   const title = t(`${base}.title`, '');
   const version = t(`${base}.version`, '');
   const lastUpdated = t(`${base}.lastUpdated`, '');
-  const intro = t(`${base}.intro`, '');
+  const intro = t(`${base}.intro`, { defaultValue: '', email });
   const contactHeading = t(`${base}.contact.heading`, '');
-  const contactLines = t(`${base}.contact.lines`, { returnObjects: true, defaultValue: [] });
-  const sections = t(`${base}.sections`, { returnObjects: true, defaultValue: [] });
+  const contactLines = t(`${base}.contact.lines`, { returnObjects: true, defaultValue: [], email });
+  const sections = t(`${base}.sections`, { returnObjects: true, defaultValue: [], email });
   const comingSoon = t(`${base}.comingSoon`, '');
 
   const meta = [version, lastUpdated].filter(Boolean).join(' — ');

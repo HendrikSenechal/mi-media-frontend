@@ -1,22 +1,28 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/auth.js';
 import ErrorMessage from '../components/error-message.jsx';
-import logo from '../../assets/logo-dark.png';
-import background from '../../assets/landing/event.jpg';
+import Navbar from '../../components/navbar.jsx';
+import { ADMIN_NS } from '../i18n/index.js';
+import { useAdminPath } from '../paths.js';
+import background from '../../assets/login.jpg';
 
 const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 
 export default function LoginPage() {
   const { isAuthed, login } = useAuth();
+  const { t } = useTranslation(ADMIN_NS);
+  // Errors are kept as translation keys, so they follow a language switch
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
-  // Only follow redirects inside this site
+  const adminPath = useAdminPath();
+  // Only follow redirects inside this site, in the language chosen here
   const redirectParam = searchParams.get('redirect');
-  const redirect = redirectParam?.startsWith('/') && !redirectParam.startsWith('//') ? redirectParam : '/dashboard';
+  const redirect = adminPath(redirectParam?.startsWith('/') && !redirectParam.startsWith('//') ? redirectParam : '/dashboard');
 
   const {
     register,
@@ -32,7 +38,7 @@ export default function LoginPage() {
     if (loggedIn) {
       navigate(redirect, { replace: true });
     } else {
-      setSubmitError('Ongeldig e-mailadres of wachtwoord.');
+      setSubmitError('login.failed');
     }
   };
 
@@ -43,58 +49,60 @@ export default function LoginPage() {
 
   return (
     <div
-      className="relative flex min-h-screen items-center justify-center bg-cover bg-center px-4"
+      className="relative flex min-h-screen items-center justify-center bg-cover bg-center px-4 text-neutral-900 admin-dark:text-neutral-100"
       style={{ backgroundImage: `url(${background})` }}
     >
       <div className="absolute inset-0 bg-neutral-950/60" />
 
-      <div className="relative w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl md:p-10">
+      {/* The site's own navbar (logo, menu and its language choice) */}
+      <Navbar />
+
+      <div className="relative w-full max-w-md rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 shadow-2xl md:p-10">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
           <div className="mb-2 text-center">
-            <img src={logo} alt="Mirco Photo" className="mx-auto mb-2 h-24 w-auto" draggable="false" />
-            <h1 className="text-2xl font-bold">Welkom terug</h1>
-            <p className="text-sm text-neutral-500">Log in om toegang te krijgen tot je account</p>
+            <h1 className="text-2xl font-bold">{t('login.title')}</h1>
+            <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('login.subtitle')}</p>
           </div>
 
-          <ErrorMessage error={submitError} />
+          <ErrorMessage error={submitError && t(submitError)} />
 
           <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-semibold">E-mail</label>
+            <label htmlFor="email" className="mb-1 block text-sm font-semibold">{t('login.email')}</label>
             <input
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="jouw@email.be"
+              placeholder={t('login.emailPlaceholder')}
               disabled={isSubmitting}
               {...register('email', {
-                required: 'E-mail is verplicht',
-                pattern: { value: EMAIL_PATTERN, message: 'Ongeldig e-mailadres' },
+                required: 'login.emailRequired',
+                pattern: { value: EMAIL_PATTERN, message: 'login.emailInvalid' },
               })}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 outline-none transition focus:border-gold-300 focus:ring-2 focus:ring-gold-300/25 disabled:bg-neutral-100"
+              className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 px-3 py-2 outline-none transition focus:border-gold-300 disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900"
             />
-            {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>}
+            {errors.email && <p className="mt-1 text-sm text-red-600 admin-dark:text-red-400">{t(errors.email.message)}</p>}
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-1 block text-sm font-semibold">Wachtwoord</label>
+            <label htmlFor="password" className="mb-1 block text-sm font-semibold">{t('login.password')}</label>
             <input
               id="password"
               type="password"
               autoComplete="current-password"
-              placeholder="Voer je wachtwoord in"
+              placeholder={t('login.passwordPlaceholder')}
               disabled={isSubmitting}
-              {...register('password', { required: 'Wachtwoord is verplicht' })}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 outline-none transition focus:border-gold-300 focus:ring-2 focus:ring-gold-300/25 disabled:bg-neutral-100"
+              {...register('password', { required: 'login.passwordRequired' })}
+              className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 px-3 py-2 outline-none transition focus:border-gold-300 disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900"
             />
-            {errors.password && <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>}
+            {errors.password && <p className="mt-1 text-sm text-red-600 admin-dark:text-red-400">{t(errors.password.message)}</p>}
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-2 cursor-pointer rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2.5 font-bold text-white shadow-lg shadow-gold-300/20 transition hover:from-gold-500 hover:to-gold-200 disabled:cursor-wait disabled:opacity-70"
+            className="mt-2 cursor-pointer rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2.5 font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200 disabled:cursor-wait disabled:opacity-70"
           >
-            {isSubmitting ? 'Aan het inloggen...' : 'Inloggen'}
+            {isSubmitting ? t('login.submitting') : t('login.submit')}
           </button>
         </form>
       </div>

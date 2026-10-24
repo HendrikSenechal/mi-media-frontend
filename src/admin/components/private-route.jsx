@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/auth.js';
 import Loader from './loader.jsx';
+import { useAdminPath } from '../paths.js';
 
 function getTokenExpiration(token) {
   try {
@@ -15,6 +16,7 @@ function getTokenExpiration(token) {
 export default function PrivateRoute() {
   const { ready, isAuthed, token, logout } = useAuth();
   const { pathname } = useLocation();
+  const adminPath = useAdminPath();
 
   // Sign out as soon as the token expires
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function PrivateRoute() {
   }, [token, logout]);
 
   if (!isAuthed) {
-    return <Navigate replace to={`/login?redirect=${encodeURIComponent(pathname)}`} />;
+    return <Navigate replace to={`${adminPath('/login')}?redirect=${encodeURIComponent(pathname)}`} />;
   }
 
   if (!ready) {

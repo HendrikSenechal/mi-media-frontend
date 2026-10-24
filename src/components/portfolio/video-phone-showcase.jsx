@@ -5,6 +5,7 @@ import ContactLink from '../general/contact-link.jsx';
 import { FullscreenButton, SoundButton, VideoViewer } from '../general/video-controls.jsx';
 import useInViewSound from '../../lib/use-in-view-sound.js';
 import { assetUrl } from '../../lib/assets.js';
+import { imageSrc } from '../../api/page-images.js';
 
 /**
  * VideoPhoneShowcase
@@ -19,6 +20,8 @@ import { assetUrl } from '../../lib/assets.js';
  * needed repositioning. The queue - previously a sidebar next to the
  * phone - now sits in a 3-up row underneath it, matching the phone's own
  * width, since a landscape frame no longer leaves room beside it.
+ * Below sm the phone stands upright instead (a landscape frame would be
+ * too short on a phone screen), with the same row of buttons under it.
  *
  * Each clip plays through in full: progress is read from the video's own
  * currentTime/duration, and the next clip starts on `ended` (no timer, no
@@ -59,7 +62,9 @@ function useClock() {
   return time;
 }
 
-export default function VideoPhoneShowcase({ prtfTitle = 'night' }) {
+// `posters` / `videos`: the 3 video covers and clips from the backend, in
+// video order; fall back to the files in the portfolio's video/ folder
+export default function VideoPhoneShowcase({ prtfTitle = 'night', posters = [], videos = [] }) {
   const { t } = useTranslation();
   const time = useClock();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -72,27 +77,31 @@ export default function VideoPhoneShowcase({ prtfTitle = 'night' }) {
 
   const videoFile = (name) => assetUrl(`prtf-${prtfTitle}/video/${name}`);
 
+  // The account shown in the phone above each video (editable in the
+  // admin; the @ is added here)
+  const handle = `@${t('portfolio.video.showcase.handle', 'mirco_photo').replace(/^@/, '').trim() || 'mirco_photo'}`;
+
   const items = [
     {
-      handle: '@mirco_photo',
+      handle,
       title: t('portfolio.video.showcase.i1Title', 'Openingsfuif'),
       label: t('portfolio.video.showcase.i1Label', 'Aftermovie'),
-      poster: videoFile('aftermovie-cover.jpg'),
-      video: videoFile('aftermovie.mp4'),
+      poster: imageSrc(posters[0], videoFile('aftermovie-cover.jpg')),
+      video: imageSrc(videos[0], videoFile('aftermovie.mp4')),
     },
     {
-      handle: '@mirco_photo',
+      handle,
       title: t('portfolio.video.showcase.i2Title', 'Galabal'),
       label: t('portfolio.video.showcase.i2Label', 'Aftermovie'),
-      poster: videoFile('artist-promo-cover.jpg'),
-      video: videoFile('artist-promo.mp4'),
+      poster: imageSrc(posters[1], videoFile('artist-promo-cover.jpg')),
+      video: imageSrc(videos[1], videoFile('artist-promo.mp4')),
     },
     {
-      handle: '@mirco_photo',
+      handle,
       title: t('portfolio.video.showcase.i3Title', 'Street Soccer'),
       label: t('portfolio.video.showcase.i3Label', 'Aftermovie'),
-      poster: videoFile('social-cuts-cover.jpg'),
-      video: videoFile('social-cuts.mp4'),
+      poster: imageSrc(posters[2], videoFile('social-cuts-cover.jpg')),
+      video: imageSrc(videos[2], videoFile('social-cuts.mp4')),
     },
   ];
 
@@ -118,7 +127,7 @@ export default function VideoPhoneShowcase({ prtfTitle = 'night' }) {
   const active = items[activeIndex];
 
   return (
-    <Section bg="" className="text-white relative overflow-hidden">
+    <Section id="video" bg="" className="text-white relative overflow-hidden">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-[-10%] top-1/3 h-136 w-136 rounded-full opacity-20 blur-[110px] z-0"
@@ -128,7 +137,7 @@ export default function VideoPhoneShowcase({ prtfTitle = 'night' }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Manifesto - left, sticky */}
           <div
-            className="lg:col-span-5 mb-16"
+            className="lg:col-span-5 mb-6 text-center lg:mb-16 lg:text-left"
             data-aos="fade-right"
             data-aos-duration="600"
           >
@@ -140,45 +149,53 @@ export default function VideoPhoneShowcase({ prtfTitle = 'night' }) {
               <span className="h-px w-8 bg-[#5A7BF0] opacity-50" />
             </div>
 
-            <p className="text-3xl sm:text-4xl lg:text-[2.65rem] font-black uppercase leading-[1.08] tracking-tight text-left">
+            <p className="text-3xl sm:text-4xl lg:text-[2.65rem] font-black uppercase leading-[1.08] tracking-tight">
               {t(
                 'portfolio.video.showcase.quote',
                 'Our aftermovies of your events.',
               )}
             </p>
 
-            <div className="mt-8 flex items-center gap-3">
+            <div className="mt-8 flex items-center justify-center gap-3 lg:justify-start">
               <span className="h-px w-12 bg-[#5A7BF0] opacity-60" />
               <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/40">
                 {t('portfolio.video.showcase.sub', 'Three events, three aftermovies')}
               </span>
+              <span className="h-px w-12 bg-[#5A7BF0] opacity-60 lg:hidden" />
             </div>
 
-            <ContactLink className="mt-8">
-              {t('portfolio.nightlifeCta.video', 'Request an aftermovie')}
-            </ContactLink>
+            {/* Desktop: CTA under the copy; below lg it moves under the video buttons */}
+            <div className="mt-8 hidden lg:block">
+              <ContactLink>
+                {t('portfolio.nightlifeCta.video', 'Request an aftermovie')}
+              </ContactLink>
+            </div>
           </div>
 
           {/* Phone + queue - right, stacked: landscape phone on top, the
               3-up queue underneath it at the same width */}
           <div className="lg:col-span-7">
-            <div className="flex flex-col gap-8 items-center mx-auto lg:mx-0 lg:ml-auto w-fit">
-              {/* Phone - sizing wrapper matches the ROTATED footprint (old
-                  height x old width): the original 608/652px width, with
-                  aspect-2/1 setting a 16:8 height (304/326px).
-                  The frame itself is 8:16 portrait at that height as its
-                  width, centered + turned 90°. */}
+            {/* One column as wide as the phone (right-aligned from lg), so the
+                buttons and CTA below are centred under the phone */}
+            <div className="mx-auto flex w-full max-w-163 flex-col items-center gap-6 sm:gap-8 lg:mr-0 lg:ml-auto">
+              {/* Phone - below sm upright (a portrait 8:16 phone, like a
+                  reel). From sm the sizing wrapper matches the ROTATED
+                  footprint (old height x old width): as wide as the column
+                  allows, up to 652px, with aspect-2/1 setting a 16:8
+                  height; the frame itself is 8:16 portrait with that height
+                  as its width (w-1/2 of this wrapper), centered + turned
+                  90°. */}
               <div
                 ref={phoneRef}
                 data-aos="fade-up"
                 data-aos-duration="500"
-                className="relative w-152 sm:w-163 aspect-2/1 shrink-0"
+                className="relative w-70 aspect-1/2 shrink-0 sm:w-full sm:aspect-2/1"
               >
                 {/* Bezel - the device body only (border, corners, side
                     buttons). Rotated 90° as a rigid shape; its own would-be
                     screen area is left transparent so the upright content
                     layer below shows through instead. */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 w-76 sm:w-81.5 aspect-1/2 rounded-[2.75rem] border-[6px] border-[#1a1a1c] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)]">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full aspect-1/2 rounded-[2.75rem] sm:w-1/2 sm:rotate-90 border-[6px] border-[#1a1a1c] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7)]">
                   {/* Side buttons */}
                   <span className="absolute -left-2 top-24 h-8 w-0.75 rounded-full bg-[#1a1a1c]" />
                   <span className="absolute -left-2 top-36 h-14 w-0.75 rounded-full bg-[#1a1a1c]" />
@@ -257,7 +274,7 @@ export default function VideoPhoneShowcase({ prtfTitle = 'night' }) {
                       onTimeUpdate={handleTimeUpdate}
                       onEnded={() => goTo(activeIndex + 1)}
                     >
-                      <source src={active.video} type="video/mp4" />
+                      <source src={active.video} />
                     </video>
                   )}
 
@@ -314,7 +331,7 @@ export default function VideoPhoneShowcase({ prtfTitle = 'night' }) {
 
               {/* Queue - one button per video, a 3-up row matching the
                   phone's own (rotated) width */}
-              <div className="grid grid-cols-3 gap-2 w-103 sm:w-111 mx-auto">
+              <div className="grid w-full grid-cols-3 gap-2 sm:w-111">
                 {items.map((item, index) => {
                   const isActive = index === activeIndex;
                   return (
@@ -350,15 +367,15 @@ export default function VideoPhoneShowcase({ prtfTitle = 'night' }) {
                           }`}
                         />
 
-                        <div className="relative h-full flex flex-col justify-end p-3">
+                        <div className="relative h-full flex flex-col justify-end p-1.5 sm:p-3">
                           <span
-                            className={`font-mono text-[9px] uppercase tracking-[0.2em] ${
+                            className={`hidden sm:block font-mono text-[9px] uppercase tracking-[0.2em] ${
                               isActive ? 'text-[#5A7BF0]' : 'text-white/50'
                             }`}
                           >
                             {item.label}
                           </span>
-                          <p className="mt-0.5 text-sm font-black uppercase tracking-tight leading-tight truncate">
+                          <p className="mt-0.5 text-[10px] sm:text-sm font-black uppercase tracking-tight leading-tight truncate">
                             {item.title}
                           </p>
 
@@ -376,6 +393,13 @@ export default function VideoPhoneShowcase({ prtfTitle = 'night' }) {
                     </div>
                   );
                 })}
+              </div>
+
+              {/* Below lg: CTA under the video buttons */}
+              <div className="mt-4 lg:hidden" data-aos="fade-up" data-aos-duration="500">
+                <ContactLink>
+                  {t('portfolio.nightlifeCta.video', 'Request an aftermovie')}
+                </ContactLink>
               </div>
             </div>
           </div>

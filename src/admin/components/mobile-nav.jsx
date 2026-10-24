@@ -1,0 +1,54 @@
+import { useEffect } from 'react';
+import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { ADMIN_NS } from '../i18n/index.js';
+import { NavItems } from './sidebar.jsx';
+import AltLogo from './alt-logo.jsx';
+
+// The menu on small screens: slides in from the left over a dimmed page.
+// Always mounted, so it can slide out again instead of just disappearing.
+export default function MobileNav({ open, onClose }) {
+  const { t } = useTranslation(ADMIN_NS);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  return (
+    <div className={`fixed inset-0 z-50 md:hidden ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open} inert={!open}>
+      <div
+        onClick={onClose}
+        className={`absolute inset-0 bg-black/50 transition-opacity duration-300 ${open ? 'opacity-100' : 'opacity-0'}`}
+      />
+
+      <nav
+        aria-label={t('nav.menu')}
+        className={`absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-neutral-950 p-4 text-white shadow-2xl transition-transform duration-300 ease-out ${
+          open ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="mb-6 flex items-start justify-between">
+          <AltLogo className="mt-3 ml-2 h-auto w-24" />
+          <button
+            type="button"
+            onClick={onClose}
+            title={t('nav.closeMenu')}
+            aria-label={t('nav.closeMenu')}
+            className="cursor-pointer rounded-full p-2 text-white/70 transition hover:bg-white/10 hover:text-white"
+          >
+            <X className="size-5" />
+          </button>
+        </div>
+
+        <NavItems onNavigate={onClose} />
+      </nav>
+    </div>
+  );
+}

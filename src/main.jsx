@@ -8,6 +8,7 @@ import 'simplebar-react/dist/simplebar.min.css';
 import Layout from './components/layout.jsx';
 import NotFound from './components/not-found.jsx';
 import LanguageWrapper from './components/language-wrapper.jsx';
+import LegacyAdminRedirect from './admin/legacy-redirect.jsx';
 
 // Pages are split into their own chunks, so a visitor only downloads the
 // code (and imported images) for the page they actually open.
@@ -32,14 +33,16 @@ const router = createBrowserRouter([
     path: '/',
     element: <Navigate to="/nl" replace />,
   },
-  // Admin: only reachable by typing /login, nothing on the site links here.
-  // Static paths outrank /:lang, so /login and /dashboard never hit the
-  // language routes. Loaded lazily, so visitors never download this code.
+  // Admin: reached via /nl/login or /en/login (linked from the footer
+  // sitemap). Same /:lang prefix as the site; these named paths
+  // outrank the site's /:lang/* catch-all. Loaded lazily, so visitors never
+  // download this code.
   {
+    path: '/:lang',
     lazy: async () => ({ Component: (await import('./admin/admin-root.jsx')).default }),
     children: [
       {
-        path: '/login',
+        path: 'login',
         lazy: async () => ({ Component: (await import('./admin/pages/login-page.jsx')).default }),
       },
       {
@@ -49,8 +52,24 @@ const router = createBrowserRouter([
             lazy: async () => ({ Component: (await import('./admin/admin-layout.jsx')).default }),
             children: [
               {
-                path: '/dashboard',
+                path: 'dashboard',
                 lazy: async () => ({ Component: (await import('./admin/pages/dashboard-page.jsx')).default }),
+              },
+              {
+                path: 'paginas/:page?',
+                lazy: async () => ({ Component: (await import('./admin/pages/pages-page.jsx')).default }),
+              },
+              {
+                path: 'lijst',
+                lazy: async () => ({ Component: (await import('./admin/pages/list-page.jsx')).default }),
+              },
+              {
+                path: 'gebruikers',
+                lazy: async () => ({ Component: (await import('./admin/pages/users-page.jsx')).default }),
+              },
+              {
+                path: 'instellingen',
+                lazy: async () => ({ Component: (await import('./admin/pages/settings-page.jsx')).default }),
               },
             ],
           },
@@ -58,6 +77,8 @@ const router = createBrowserRouter([
       },
     ],
   },
+  // Old admin URLs without a language
+  ...['/login', '/dashboard', '/paginas', '/lijst', '/gebruikers', '/instellingen'].map((path) => ({ path, element: <LegacyAdminRedirect /> })),
   {
     path: '/:lang',
     element: <LanguageWrapper />,

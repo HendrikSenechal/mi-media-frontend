@@ -11,6 +11,7 @@ import eventImg from '../../assets/landing/event.jpg';
 import weddingImg from '../../assets/landing/wedding.jpg';
 import aboutImg from '../../assets/landing/about.jpg';
 import contactImg from '../../assets/landing/contact.jpg';
+import FullImage from '../general/full-image.jsx';
 
 /**
  * Landing
@@ -50,9 +51,9 @@ const TILES = [
     number: 1,
     to: '/foto/event',
     image: eventImg,
-    titleKey: 'navbar.event',
-    descKey: 'portfolio.eventDescription',
-    ctaKey: 'landing.cta',
+    titleKey: 'landing.tiles.event.title',
+    descKey: 'landing.tiles.event.description',
+    ctaKey: 'landing.tiles.event.cta',
     area: 'md:col-start-1 md:row-start-1',
     axis: 'row',
     index: 0,
@@ -62,9 +63,9 @@ const TILES = [
     number: 2,
     to: '/foto/wedding',
     image: weddingImg,
-    titleKey: 'navbar.wedding',
-    descKey: 'portfolio.weddingDescription',
-    ctaKey: 'landing.cta',
+    titleKey: 'landing.tiles.wedding.title',
+    descKey: 'landing.tiles.wedding.description',
+    ctaKey: 'landing.tiles.wedding.cta',
     area: 'md:col-start-1 md:row-start-2',
     axis: 'row',
     index: 1,
@@ -74,9 +75,9 @@ const TILES = [
     number: 3,
     to: '/foto/nightlife',
     image: nightlifeImg,
-    titleKey: 'navbar.nightlife',
-    descKey: 'portfolio.nightlifeDescription',
-    ctaKey: 'landing.cta',
+    titleKey: 'landing.tiles.nightlife.title',
+    descKey: 'landing.tiles.nightlife.description',
+    ctaKey: 'landing.tiles.nightlife.cta',
     area: 'md:col-start-1 md:row-start-3',
     axis: 'row',
     index: 2,
@@ -86,9 +87,9 @@ const TILES = [
     number: 4,
     to: '/contact',
     image: contactImg,
-    titleKey: 'navbar.contact',
-    descKey: 'landing.contactDescription',
-    ctaKey: 'landing.contactCta',
+    titleKey: 'landing.tiles.contact.title',
+    descKey: 'landing.tiles.contact.description',
+    ctaKey: 'landing.tiles.contact.cta',
     area: 'md:col-start-1 md:row-start-4',
     axis: 'row',
     index: 3,
@@ -98,9 +99,9 @@ const TILES = [
     number: 5,
     to: '/about',
     image: aboutImg,
-    titleKey: 'landing.aboutTitle',
-    descKey: 'home.about.subtitle',
-    ctaKey: 'landing.aboutCta',
+    titleKey: 'landing.tiles.about.title',
+    descKey: 'landing.tiles.about.description',
+    ctaKey: 'landing.tiles.about.cta',
     area: 'md:col-start-2 md:row-start-1 md:row-span-4',
     axis: 'col',
     index: 1,
@@ -120,16 +121,20 @@ const track = (n) => `minmax(0, ${n}fr)`;
 const tracksFor = (base, hoveredIndex) =>
   base.map((n, i) => track(i === hoveredIndex ? n * GROW : n)).join(' ');
 
-export default function Landing() {
+// `images`: the 5 tile photos from the backend, in TILES order; any missing
+// one falls back to the bundled photo
+export default function Landing({ images = [] }) {
+  const tiles = TILES.map((tile, i) => ({ ...tile, image: images[i], fallback: tile.image }));
+
   return (
     <>
-      <DesktopLanding />
-      <MobileLanding />
+      <DesktopLanding tiles={tiles} />
+      <MobileLanding tiles={tiles} />
     </>
   );
 }
 
-function DesktopLanding() {
+function DesktopLanding({ tiles }) {
   const [hovered, setHovered] = useState(null);
   const { lang } = useParams();
   const { t } = useTranslation();
@@ -143,7 +148,7 @@ function DesktopLanding() {
       style={{ '--cols': cols, '--rows': rows }}
       onMouseLeave={() => setHovered(null)}
     >
-      {TILES.map((tile) => (
+      {tiles.map((tile) => (
         <Tile
           key={tile.key}
           tile={tile}
@@ -172,7 +177,7 @@ const FOOTER_INDEX = TILES.length;
  * on the right edge tracks + lets you jump to the current tile (or the
  * footer, folded in as one final, taller slide after the last tile).
  */
-function MobileLanding() {
+function MobileLanding({ tiles }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef(null);
   const { lang } = useParams();
@@ -211,7 +216,7 @@ function MobileLanding() {
         onScroll={handleScroll}
         className="scrollbar-hidden h-dvh w-full snap-y snap-mandatory overflow-y-auto overflow-x-hidden bg-black"
       >
-        {TILES.map((tile) => (
+        {tiles.map((tile) => (
           <MobileSlide key={tile.key} tile={tile} lang={lang} t={t} />
         ))}
 
@@ -267,16 +272,20 @@ function MobileSlide({ tile, lang, t }) {
   return (
     <Link
       to={`/${lang}${tile.to}`}
+      // Only the mobile reel's tiles have an id: the admin preview scrolls
+      // to them (on desktop the tiles all fit on one screen)
+      id={`landing-${tile.key}`}
       className="relative flex h-dvh w-full snap-start snap-always items-end overflow-hidden"
     >
-      <img
-        src={tile.image}
+      <FullImage
+        image={tile.image}
+        fallbackSrc={tile.fallback}
         alt={t(tile.titleKey)}
         loading="lazy"
         className="absolute inset-0 h-full w-full object-cover"
       />
 
-      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/30 to-black/10" />
+      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/30 to-transparent" />
 
       <div className="relative flex w-full flex-col p-6 pb-20">
         <h2 className="text-3xl font-black uppercase leading-none tracking-tight text-white">
@@ -304,16 +313,17 @@ function Tile({ tile, active, dimmed, lang, t, onEnter }) {
         active ? 'z-10 scale-[1.02] shadow-[0_25px_70px_-20px_rgba(0,0,0,0.65)]' : ''
       } ${dimmed ? 'opacity-70' : 'opacity-100'}`}
     >
-      <img
-        src={tile.image}
+      <FullImage
+        image={tile.image}
+        fallbackSrc={tile.fallback}
         alt={t(tile.titleKey)}
-        loading="lazy"
+        sizes="(min-width: 768px) 50vw, 100vw"
         className={`absolute inset-0 h-full w-full object-cover transition-all duration-1400 ease-out ${
           active ? 'scale-105' : 'scale-100'
         } ${dimmed ? 'grayscale' : ''}`}
       />
 
-      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/25 to-black/10" />
+      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/25 to-transparent" />
 
       <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-8">
         <h2 className="text-2xl font-black uppercase leading-none tracking-tight text-white sm:text-3xl">

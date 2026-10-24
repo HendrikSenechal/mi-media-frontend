@@ -1,0 +1,542 @@
+{
+  "title": "Mirco Photo - Admin",
+  "language": "Language",
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong.",
+    "back": "Back",
+    "logout": "Log out",
+    "cancel": "Cancel"
+  },
+  "roles": {
+    "ADMINISTRATOR": "Administrator",
+    "EDITOR": "User"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "pages": "Pages",
+    "list": "List",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "settings": "Settings",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "users": "Users"
+  },
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Log in to access your account",
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "emailRequired": "Email is required",
+    "emailInvalid": "Invalid email address",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordRequired": "Password is required",
+    "submit": "Log in",
+    "submitting": "Logging in...",
+    "failed": "Invalid email address or password."
+  },
+  "dashboard": {
+    "welcome": "Welcome, ",
+    "intro": "This is the Mirco Photo admin. The management pages will appear here soon."
+  },
+  "list": {
+    "todo": "To do",
+    "openCount": "{{count}} open",
+    "addPlaceholder": "Add a name...",
+    "nameLabel": "Name",
+    "add": "Add",
+    "nothingTodo": "Nothing left to do.",
+    "done": "Done",
+    "nothingDone": "Nothing done yet.",
+    "clearAll": "Clear all",
+    "clearConfirm_one": "Delete {{count}} done item?",
+    "clearConfirm_other": "Delete all {{count}} done items?",
+    "remove": "Delete",
+    "removeItem": "Delete {{name}}",
+    "noResults": "No results for this search.",
+    "filterTitle": "Search & filter",
+    "searchPlaceholder": "Search by name...",
+    "searchLabel": "Search",
+    "status": "Status",
+    "statusAll": "All",
+    "sort": "Sort",
+    "sortOldest": "Oldest first",
+    "sortNewest": "Newest first",
+    "sortAz": "Name A-Z",
+    "sortZa": "Name Z-A",
+    "shown": "{{shown}} of {{total}} shown",
+    "clearFilters": "Clear filters"
+  },
+  "pages": {
+    "title": "Pages",
+    "subtitle": "Replace the photos and edit the texts per section. Changes show on the site right away.",
+    "photoCount_one": "{{count}} photo",
+    "photoCount_other": "{{count}} photos",
+    "photoCountOf_one": "{{count}} / {{size}} photo",
+    "photoCountOf_other": "{{count}} / {{size}} photos",
+    "replace": "Replace",
+    "choosePhoto": "Choose photo",
+    "removePhoto": "Remove photo",
+    "removePhotoNumber": "Remove photo {{position}}",
+    "removeConfirm": "Remove photo {{position}} from \"{{section}}\"? The site will show the default photo again.",
+    "wrongType": "Choose an image (jpg, png, webp, avif or gif).",
+    "tooLarge": "This photo is larger than 10 MB.",
+    "pageNames": {
+      "home": "Home",
+      "about": "About us",
+      "nightlife": "Nightlife",
+      "event": "Corporate & event",
+      "wedding": "Wedding"
+    },
+    "sections": {
+      "hero": {
+        "label": "Hero"
+      },
+      "intro": {
+        "label": "Intro",
+        "description": "Large photo, small photo"
+      },
+      "work-festival": {
+        "label": "Work: festival photography",
+        "description": "Photos 1-20 of the lightbox"
+      },
+      "socials": {
+        "label": "Socials: posts"
+      },
+      "social-avatars": {
+        "label": "Socials: profile pictures",
+        "description": "Same order as the posts"
+      },
+      "services": {
+        "label": "Services"
+      },
+      "work-nightlife": {
+        "label": "Work: nightlife photography",
+        "description": "Photos 21-40 of the lightbox"
+      },
+      "video-covers": {
+        "label": "Video covers"
+      },
+      "work-event": {
+        "label": "Work: event photography",
+        "description": "Photos 1-20 of the lightbox"
+      },
+      "work-corporate": {
+        "label": "Work: corporate photography",
+        "description": "Photos 21-40 of the lightbox"
+      },
+      "process": {
+        "label": "Course of the day",
+        "description": "First look, couple shoot, ceremony, reception, golden hour"
+      },
+      "work-ceremony": {
+        "label": "Work: ceremony",
+        "description": "Photos 1-20 of the lightbox"
+      },
+      "work-reception": {
+        "label": "Work: reception",
+        "description": "Photos 21-40 of the lightbox"
+      },
+      "event": {
+        "services": {
+          "description": "Same order as the services on the page"
+        }
+      },
+      "videos": {
+        "label": "Videos",
+        "description": "Same order as the video covers"
+      },
+      "tiles": {
+        "label": "Tiles",
+        "description": "Event, wedding, nightlife, contact, about"
+      },
+      "about": {
+        "portrait": {
+          "label": "Portrait",
+          "description": "Photo next to the story at the top"
+        },
+        "hendrik": {
+          "label": "Hendrik",
+          "description": "Photo with the shorter piece about Hendrik"
+        },
+        "team": {
+          "label": "Team",
+          "description": "Mirco, Hendrik, Matteo, Noah, Alp"
+        },
+        "bts": {
+          "label": "Behind the scenes",
+          "description": "The first photo is shown wide"
+        }
+      }
+    },
+    "chooseVideo": "Choose video",
+    "videoCount_one": "{{count}} video",
+    "videoCount_other": "{{count}} videos",
+    "videoCountOf_one": "{{count}} / {{size}} video",
+    "videoCountOf_other": "{{count}} / {{size}} videos",
+    "removeVideo": "Remove video",
+    "removeVideoNumber": "Remove video {{position}}",
+    "removeVideoConfirm": "Remove video {{position}} from \"{{section}}\"? The site will show the default video again.",
+    "wrongTypeVideo": "Choose a video (mp4 or webm).",
+    "tooLargeVideo": "This video is larger than 100 MB.",
+    "uploading": "Uploading... {{percent}}%",
+    "photoNumber": "photo {{position}}",
+    "alt": {
+      "title": "Alt text",
+      "nl": "Dutch",
+      "en": "English",
+      "save": "Save",
+      "tooLong": "Preferably shorter than {{count}} characters.",
+      "missing": "Alt text missing (NL or EN)",
+      "badge": "Alt",
+      "missingCount_one": "{{count}} photo without alt text",
+      "missingCount_other": "{{count}} photos without alt text"
+    },
+    "edit": {
+      "title": "Edit photo",
+      "open": "Edit photo {{position}}",
+      "hover": "Edit",
+      "replace": "Change photo",
+      "remove": "Remove"
+    },
+    "texts": {
+      "title": "Texts",
+      "editedCount_one": "{{count}} edited",
+      "editedCount_other": "{{count}} edited",
+      "save": "Save texts",
+      "saved": "Saved",
+      "reset": "Default text",
+      "groups": {
+        "home": {
+          "event": "Tile 1 · Event & corporate",
+          "wedding": "Tile 2 · Wedding",
+          "nightlife": "Tile 3 · Nightlife",
+          "contact": "Tile 4 · Contact",
+          "about": "Tile 5 · About us",
+          "footer": "Footer"
+        },
+        "general": "General",
+        "nightlife": {
+          "hero": "Hero",
+          "intro": "Intro",
+          "workFestival": "Gallery 1 · Festival photography",
+          "philosophy": "On social media",
+          "post1": "Post 1",
+          "post2": "Post 2",
+          "post3": "Post 3",
+          "services": "Services",
+          "service1": "Service 1",
+          "service2": "Service 2",
+          "service3": "Service 3",
+          "service4": "Service 4",
+          "workNightlife": "Gallery 2 · Nightlife photography",
+          "video": "Videography",
+          "video1": "Video 1",
+          "video2": "Video 2",
+          "video3": "Video 3"
+        },
+        "event": {
+          "hero": "Hero",
+          "intro": "Intro",
+          "workEvent": "Gallery 1 · Event photography",
+          "services": "Services",
+          "service1": "Service 1",
+          "service2": "Service 2",
+          "service3": "Service 3",
+          "service4": "Service 4",
+          "service5": "Service 5",
+          "service6": "Service 6",
+          "workCorporate": "Gallery 2 · Corporate photography",
+          "video": "Videography",
+          "video1": "Video 1",
+          "video2": "Video 2",
+          "video3": "Video 3"
+        },
+        "wedding": {
+          "hero": "Hero",
+          "process": "How the day goes",
+          "step1": "Moment 1",
+          "step2": "Moment 2",
+          "step3": "Moment 3",
+          "step4": "Moment 4",
+          "step5": "Moment 5",
+          "workCeremony": "Gallery 1 · Ceremony",
+          "whyUs": "Why us",
+          "reason1": "Reason 1",
+          "reason2": "Reason 2",
+          "reason3": "Reason 3",
+          "reason4": "Reason 4",
+          "workReception": "Gallery 2 · Reception",
+          "testimonials": "Reviews",
+          "review1": "Review 1",
+          "review2": "Review 2",
+          "review3": "Review 3"
+        },
+        "about": {
+          "intro": "About Mirco",
+          "hendrik": "Hendrik",
+          "team": "Team",
+          "values": "Why us",
+          "value1": "Reason 1",
+          "value2": "Reason 2",
+          "value3": "Reason 3",
+          "testimonials": "Reviews",
+          "review1": "Review 1",
+          "review2": "Review 2",
+          "review3": "Review 3",
+          "bts": "Behind the scenes",
+          "photo1": "Photo 1",
+          "photo2": "Photo 2",
+          "photo3": "Photo 3",
+          "photo4": "Photo 4",
+          "photo5": "Photo 5",
+          "faq": "FAQ"
+        }
+      },
+      "fields": {
+        "title": "Title",
+        "description": "Description",
+        "cta": "Button text",
+        "swipeDown": "Swipe hint (mobile)",
+        "eyebrowPrefix": "Line above the headline (start)",
+        "eyebrowAccent": "Line above the headline (accent)",
+        "headline1": "Headline, line 1",
+        "headline2": "Headline, line 2",
+        "headline2Accent": "Headline, line 2 (accent)",
+        "time": "Time of day",
+        "short": "Short text (mobile)",
+        "review": "Review",
+        "name": "Name",
+        "detail": "Detail (e.g. place or type of shoot)",
+        "stars": "Number of stars (1-5)",
+        "button1": "Button 1",
+        "button2": "Button 2",
+        "badge": "Rotating label",
+        "eyebrow": "Label above the title",
+        "eyebrowShort": "Label above the title (mobile)",
+        "lead2": "Title, line 2",
+        "copy": "Text",
+        "stat1Value": "Stat 1: figure",
+        "stat1Name": "Stat 1: name",
+        "stat2Value": "Stat 2: figure",
+        "stat2Name": "Stat 2: name",
+        "stat3Value": "Stat 3: figure",
+        "stat3Name": "Stat 3: name",
+        "stat4Value": "Stat 4: figure",
+        "stat4Name": "Stat 4: name",
+        "handle": "Instagram account (without @)",
+        "clientsTitle": "Title above the client logos",
+        "username": "Username",
+        "likes": "Like count",
+        "caption": "Caption",
+        "quote": "Title",
+        "sub": "Subtitle",
+        "label": "Label",
+        "paragraph1": "Paragraph 1",
+        "paragraph2": "Paragraph 2",
+        "role": "Role",
+        "question": "Question",
+        "answer": "Answer",
+        "region": "Region",
+        "nowPlaying": "Label on the video (\"Now playing\")",
+        "newsletterTitle": "Newsletter title",
+        "email": "E-mail address",
+        "vat": "VAT number",
+        "instagram": "Instagram link",
+        "facebook": "Facebook link",
+        "linkedin": "LinkedIn link",
+        "referencesTitle": "Title above the brands"
+      },
+      "sharedHint": "Same in both languages"
+    },
+    "nav": {
+      "open": "Show sections",
+      "close": "Close sections",
+      "process": "Day",
+      "why-us": "Why us",
+      "testimonials": "Reviews",
+      "label": "Sections",
+      "event": "Event",
+      "wedding": "Wedding",
+      "nightlife": "Nightlife",
+      "contact": "Contact",
+      "about": "About",
+      "general": "General",
+      "portrait": "Mirco",
+      "hendrik": "Hendrik",
+      "team": "Team",
+      "bts": "Backstage",
+      "hero": "Hero",
+      "intro": "Intro",
+      "work-festival": "Festival",
+      "work-nightlife": "Nightlife",
+      "work-event": "Events",
+      "work-corporate": "Corporate",
+      "work-ceremony": "Ceremony",
+      "work-reception": "Party",
+      "socials": "Socials",
+      "services": "Services",
+      "video-covers": "Covers",
+      "videos": "Videos",
+      "values": "Why us",
+      "faq": "FAQ",
+      "footer": "Footer"
+    },
+    "combined": {
+      "post": "Photo",
+      "avatar": "Profile picture",
+      "cover": "Cover",
+      "video": "Video"
+    },
+    "lists": {
+      "team": {
+        "item": "Team member {{number}}",
+        "add": "Add team member"
+      },
+      "faq": {
+        "item": "Question {{number}}",
+        "add": "Add question"
+      },
+      "remove": "Remove",
+      "full": "At most {{max}} items",
+      "unsaved": "The list has changes that are not saved yet."
+    },
+    "visibility": {
+      "shown": "Visible",
+      "hidden": "Hidden",
+      "error": "Saving failed",
+      "help": "Show or hide this section on the site"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Settings for your account.",
+    "account": {
+      "title": "Account",
+      "help": "Your profile picture, name, email address and password.",
+      "profile": "Details",
+      "name": "First name",
+      "lastname": "Last name",
+      "email": "Email address",
+      "saveProfile": "Save details",
+      "profileSaved": "Details saved",
+      "password": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat new password",
+      "savePassword": "Change password",
+      "passwordSaved": "Password changed",
+      "required": "Fill in this field",
+      "emailInvalid": "Not a valid email address",
+      "emailTaken": "This email address is already used by another account",
+      "wrongPassword": "The current password is incorrect",
+      "passwordTooShort": "At least 8 characters",
+      "passwordMismatch": "The passwords do not match",
+      "photo": "Profile picture",
+      "photoChoose": "Choose photo",
+      "photoChange": "Change photo",
+      "photoRemove": "Remove",
+      "cropTitle": "Crop profile picture",
+      "cropHelp": "Drag to move, zoom with the slider or the scroll wheel.",
+      "cropArea": "Crop area: drag or use the arrow keys, + and - to zoom",
+      "cropFailed": "This photo can't be opened. Choose a JPG, PNG or WebP.",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "cropSave": "Save"
+    },
+    "theme": "Theme",
+    "themeHelp": "How the webapp looks. Your choice is saved with your account and only applies to the webapp, not the website.",
+    "saving": "Saving...",
+    "themes": {
+      "mimedia": {
+        "name": "Mi Media",
+        "description": "Black with blue-violet, like the Mi Media site"
+      },
+      "hsstudio": {
+        "name": "HS Studio",
+        "description": "Black with gold, like the HS Studio site"
+      },
+      "red": {
+        "name": "Red",
+        "description": "Black with red"
+      },
+      "green": {
+        "name": "Green",
+        "description": "Black with green"
+      },
+      "orange": {
+        "name": "Orange",
+        "description": "Black with orange"
+      },
+      "purple": {
+        "name": "Purple",
+        "description": "Black with purple"
+      }
+    },
+    "mode": "Appearance",
+    "modeHelp": "Light or dark, for every theme. Also saved with your account.",
+    "modes": {
+      "light": {
+        "name": "Light",
+        "description": "Light background"
+      },
+      "dark": {
+        "name": "Dark",
+        "description": "Dark background"
+      },
+      "system": {
+        "name": "System",
+        "description": "Follows your device"
+      }
+    }
+  },
+  "preview": {
+    "title": "Preview",
+    "show": "Show preview",
+    "hide": "Hide preview",
+    "device": "Screen size",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "resize": "Drag to make the preview wider or narrower (double-click: default width)",
+    "refresh": "Refresh",
+    "openInTab": "Open the page in a new tab"
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "The accounts that can sign in to this webapp.",
+    "add": "Add user",
+    "you": "You",
+    "active": "Active",
+    "inactive": "Inactive",
+    "edit": "Edit",
+    "passwordAction": "Password",
+    "delete": "Delete",
+    "selfDelete": "You can't delete your own account",
+    "deleteConfirm": "Delete {{name}}? This account won't be able to sign in any more. This can't be undone.",
+    "createTitle": "New user",
+    "editTitle": "Edit user",
+    "role": "Role",
+    "selfRole": "You can't change your own role.",
+    "password": "Password",
+    "passwordHint": "At least {{count}} characters. Pass it on to the user; they can change it later in Settings.",
+    "activeLabel": "Active (can sign in)",
+    "cancel": "Cancel",
+    "create": "Create user",
+    "save": "Save",
+    "close": "Close",
+    "passwordTitle": "New password for {{name}}",
+    "newPassword": "New password",
+    "repeatPassword": "Repeat the password",
+    "setPassword": "Set password",
+    "errors": {
+      "required": "Fill in first name, last name and email address.",
+      "passwordLength": "The password needs at least {{count}} characters.",
+      "passwordMatch": "The passwords don't match."
+    },
+    "adminOnly": "Only administrators can manage users."
+  }
+}

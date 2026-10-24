@@ -8,6 +8,8 @@ import WorkSection from '../../components/portfolio/work-section.jsx';
 import WhyChooseUs from '../../components/portfolio/why-choose-us.jsx';
 import Testimonials from '../../components/portfolio/testimonials.jsx';
 import ContactForm from '../../components/contact-form.jsx';
+import { usePageImages, workPhotos as combineWorkPhotos } from '../../api/page-images.js';
+import { useSectionVisibility } from '../../api/section-visibility.js';
 
 // Single source of truth for the contact form's non-text accents — icons,
 // borders, focus rings, the selected-day highlight in the date/time
@@ -104,13 +106,21 @@ const WORK_SECTION_BG = 'bg-transparent backdrop-brightness-90 backdrop-saturate
 
 function Wedding() {
   const { t } = useTranslation();
+  // Images managed in the admin; until they load (or without a backend) every
+  // section shows the photos bundled with the site
+  const images = usePageImages('wedding');
+  const workPhotos = combineWorkPhotos(images, 'work-ceremony', 'work-reception');
+  // Sections can be hidden in the admin
+  const visible = useSectionVisibility('wedding');
 
   return (
     <div className="mx-auto bg-linear-to-b from-indigo-200 via-orange-100 to-rose-200 text-neutral-900 font-elegant">
       <Seo page="wedding" />
       {/* HOOK — the room, at its most characteristic */}
       <PortfolioHero
+        image={images?.hero?.[0]}
         imageSrc={heroImg}
+        imageAlt={t('portfolio.weddingHero.imageAlt', 'Bride and groom on their wedding day, photographed by Mirco Photo')}
         eyebrowPrefix={t('portfolio.weddingHero.eyebrowPrefix', 'We\'re a')}
         eyebrowAccent={t('portfolio.weddingHero.eyebrowAccent', 'wedding photography crew')}
         eyebrowClassName={NORMAL_CASE_EYEBROW}
@@ -125,7 +135,9 @@ function Wedding() {
       />
 
       {/* HOW — the day, walked through beat by beat */}
-      <Process titleClassName={PROCESS_TITLE} labelClassName={PROCESS_LABEL} dark={false} />
+      <div id="process">
+        <Process titleClassName={PROCESS_TITLE} labelClassName={PROCESS_LABEL} dark={false} images={images?.process} />
+      </div>
 
       {/* PROOF — the ceremony */}
       <div id="work-ceremony">
@@ -136,6 +148,7 @@ function Wedding() {
           title={t('portfolio.work.weddingTitle1', 'Marc & Nora')}
           titleClassName={CEREMONY_TITLE}
           eyebrowClassName={CEREMONY_EYEBROW}
+          photos={workPhotos}
           bgClassName={WORK_SECTION_BG}
           dark={true}
         />
@@ -159,19 +172,23 @@ function Wedding() {
           title={t('portfolio.work.weddingTitle2', 'Bart & Liesbeth')}
           titleClassName={RECEPTION_TITLE}
           eyebrowClassName={RECEPTION_EYEBROW}
+          photos={workPhotos}
           bgClassName={WORK_SECTION_BG}
           dark={true}
         />
       </div>
 
       {/* TRUST — their own words, right before asking the reader to reach out */}
-      <div id="testimonials">
-        <Testimonials
-          titleClassName={TESTIMONIALS_TITLE}
-          labelClassName={TESTIMONIALS_EYEBROW}
-          dark={false}
-        />
-      </div>
+      {visible('testimonials') && (
+        <div id="testimonials">
+          <Testimonials
+            eyebrow={t('portfolio.testimonials.weddingEyebrow', 'Reviews')}
+            titleClassName={TESTIMONIALS_TITLE}
+            labelClassName={TESTIMONIALS_EYEBROW}
+            dark={false}
+          />
+        </div>
+      )}
 
       <ContactForm
         variant="pastel"

@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+/* Dark mode of the admin webapp: active only while the webapp has set
+ * data-admin-mode="dark" on <html> (see src/admin/theme.js), so the public
+ * site never changes. */
+@custom-variant admin-dark (&:where(html[data-admin-mode='dark'], html[data-admin-mode='dark'] *));
+
 /* Load-in reveal for above-the-fold content (e.g. full-screen heroes) that's
  * visible the instant the page mounts, so it can't rely on the scroll-driven
  * [data-aos] IntersectionObserver in main.jsx — that observer shrinks its
@@ -55,6 +60,44 @@
   }
 }
 
+/* Progress bar for an auto-advancing list (corporate services, mobile):
+   duration is set inline to match the cycle. */
+@keyframes cycle-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.animate-cycle-progress {
+  animation: cycle-progress linear forwards;
+}
+
+/* Service-card plus hint (nightlife, mobile): each card's plus gets one
+   slow pulse (~1.6s) per cycle; the cycle (cards x 1.5s + 3s rest) and a
+   per-card delay, both set inline, make them take turns. Percentages are
+   tuned for the 4-card / 9s cycle. */
+@keyframes plus-turn {
+  0%, 18%, 100% {
+    transform: scale(1);
+    border-color: rgb(255 255 255 / 0.3);
+    color: rgb(255 255 255 / 0.7);
+  }
+  9% {
+    transform: scale(1.25);
+    border-color: var(--color-gold-300);
+    color: var(--color-gold-100);
+  }
+}
+
+.animate-plus-turn {
+  animation-name: plus-turn;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-plus-turn { animation: none; }
+}
+
 .simplebar-scrollbar:before {
   background-image: var(--background-image-gold-gradient-mid);
   opacity: 0.85;
@@ -66,7 +109,8 @@
 /* Brand-colored native scrollbars (Firefox) */
 :root {
   scrollbar-width: thin;
-  scrollbar-color: #5A7BF0 rgba(0, 0, 0, 0.08);
+  /* gold-300 (#5A7BF0 on the site), so the webapp themes recolour it too */
+  scrollbar-color: var(--color-gold-300) rgba(0, 0, 0, 0.08);
 }
 
 /* Brand-colored native scrollbars (Chromium/WebKit) */

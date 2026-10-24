@@ -1,0 +1,542 @@
+{
+  "title": "Mirco Photo - Beheer",
+  "language": "Taal",
+  "common": {
+    "loading": "Laden...",
+    "error": "Er is een fout opgetreden.",
+    "back": "Terug",
+    "logout": "Log uit",
+    "cancel": "Annuleren"
+  },
+  "roles": {
+    "ADMINISTRATOR": "Beheerder",
+    "EDITOR": "Gebruiker"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "pages": "Pagina's",
+    "list": "Lijst",
+    "collapse": "Menu inklappen",
+    "expand": "Menu uitklappen",
+    "settings": "Instellingen",
+    "menu": "Menu",
+    "openMenu": "Menu openen",
+    "closeMenu": "Menu sluiten",
+    "users": "Gebruikers"
+  },
+  "login": {
+    "title": "Welkom terug",
+    "subtitle": "Log in om toegang te krijgen tot je account",
+    "email": "E-mail",
+    "emailPlaceholder": "jouw@email.be",
+    "emailRequired": "E-mail is verplicht",
+    "emailInvalid": "Ongeldig e-mailadres",
+    "password": "Wachtwoord",
+    "passwordPlaceholder": "Voer je wachtwoord in",
+    "passwordRequired": "Wachtwoord is verplicht",
+    "submit": "Inloggen",
+    "submitting": "Aan het inloggen...",
+    "failed": "Ongeldig e-mailadres of wachtwoord."
+  },
+  "dashboard": {
+    "welcome": "Welkom, ",
+    "intro": "Dit is het beheergedeelte van Mirco Photo. Hier komen binnenkort de beheerpagina's."
+  },
+  "list": {
+    "todo": "Te doen",
+    "openCount": "{{count}} open",
+    "addPlaceholder": "Naam toevoegen...",
+    "nameLabel": "Naam",
+    "add": "Toevoegen",
+    "nothingTodo": "Niets meer te doen.",
+    "done": "Afgewerkt",
+    "nothingDone": "Niets afgewerkt.",
+    "clearAll": "Alles wissen",
+    "clearConfirm_one": "{{count}} afgewerkt item verwijderen?",
+    "clearConfirm_other": "Alle {{count}} afgewerkte items verwijderen?",
+    "remove": "Verwijderen",
+    "removeItem": "{{name}} verwijderen",
+    "noResults": "Geen resultaten voor deze zoekopdracht.",
+    "filterTitle": "Zoeken & filteren",
+    "searchPlaceholder": "Zoek op naam...",
+    "searchLabel": "Zoeken",
+    "status": "Status",
+    "statusAll": "Alles",
+    "sort": "Sorteren",
+    "sortOldest": "Oudste eerst",
+    "sortNewest": "Nieuwste eerst",
+    "sortAz": "Naam A-Z",
+    "sortZa": "Naam Z-A",
+    "shown": "{{shown}} van {{total}} getoond",
+    "clearFilters": "Wis filters"
+  },
+  "pages": {
+    "title": "Pagina's",
+    "subtitle": "Vervang de foto's en pas de teksten aan per sectie. Wijzigingen staan meteen op de site.",
+    "photoCount_one": "{{count}} foto",
+    "photoCount_other": "{{count}} foto's",
+    "photoCountOf_one": "{{count}} / {{size}} foto",
+    "photoCountOf_other": "{{count}} / {{size}} foto's",
+    "replace": "Vervangen",
+    "choosePhoto": "Foto kiezen",
+    "removePhoto": "Foto verwijderen",
+    "removePhotoNumber": "Foto {{position}} verwijderen",
+    "removeConfirm": "Foto {{position}} uit \"{{section}}\" verwijderen? De site toont dan weer de standaardfoto.",
+    "wrongType": "Kies een afbeelding (jpg, png, webp, avif of gif).",
+    "tooLarge": "Deze foto is groter dan 10 MB.",
+    "pageNames": {
+      "home": "Home",
+      "about": "Over ons",
+      "nightlife": "Nightlife",
+      "event": "Corporate & event",
+      "wedding": "Huwelijk"
+    },
+    "sections": {
+      "hero": {
+        "label": "Hero"
+      },
+      "intro": {
+        "label": "Intro",
+        "description": "Grote foto, kleine foto"
+      },
+      "work-festival": {
+        "label": "Werk: festivalfotografie",
+        "description": "Foto 1-20 van de lightbox"
+      },
+      "socials": {
+        "label": "Socials: posts"
+      },
+      "social-avatars": {
+        "label": "Socials: profielfoto's",
+        "description": "Zelfde volgorde als de posts"
+      },
+      "services": {
+        "label": "Diensten"
+      },
+      "work-nightlife": {
+        "label": "Werk: nightlifefotografie",
+        "description": "Foto 21-40 van de lightbox"
+      },
+      "video-covers": {
+        "label": "Videocovers"
+      },
+      "work-event": {
+        "label": "Werk: eventfotografie",
+        "description": "Foto 1-20 van de lightbox"
+      },
+      "work-corporate": {
+        "label": "Werk: corporate fotografie",
+        "description": "Foto 21-40 van de lightbox"
+      },
+      "process": {
+        "label": "Verloop van de dag",
+        "description": "First look, koppelshoot, ceremonie, trouwfeest, golden hour"
+      },
+      "work-ceremony": {
+        "label": "Werk: ceremonie",
+        "description": "Foto 1-20 van de lightbox"
+      },
+      "work-reception": {
+        "label": "Werk: trouwfeest",
+        "description": "Foto 21-40 van de lightbox"
+      },
+      "event": {
+        "services": {
+          "description": "Zelfde volgorde als de diensten op de pagina"
+        }
+      },
+      "videos": {
+        "label": "Video's",
+        "description": "Zelfde volgorde als de videocovers"
+      },
+      "tiles": {
+        "label": "Tegels",
+        "description": "Event, huwelijk, nightlife, contact, over ons"
+      },
+      "about": {
+        "portrait": {
+          "label": "Portret",
+          "description": "Foto naast het verhaal bovenaan"
+        },
+        "hendrik": {
+          "label": "Hendrik",
+          "description": "Foto bij het kortere stuk over Hendrik"
+        },
+        "team": {
+          "label": "Team",
+          "description": "Mirco, Hendrik, Matteo, Noah, Alp"
+        },
+        "bts": {
+          "label": "Achter de schermen",
+          "description": "De eerste foto wordt breed getoond"
+        }
+      }
+    },
+    "chooseVideo": "Video kiezen",
+    "videoCount_one": "{{count}} video",
+    "videoCount_other": "{{count}} video's",
+    "videoCountOf_one": "{{count}} / {{size}} video",
+    "videoCountOf_other": "{{count}} / {{size}} video's",
+    "removeVideo": "Video verwijderen",
+    "removeVideoNumber": "Video {{position}} verwijderen",
+    "removeVideoConfirm": "Video {{position}} uit \"{{section}}\" verwijderen? De site toont dan weer de standaardvideo.",
+    "wrongTypeVideo": "Kies een video (mp4 of webm).",
+    "tooLargeVideo": "Deze video is groter dan 100 MB.",
+    "uploading": "Uploaden... {{percent}}%",
+    "photoNumber": "foto {{position}}",
+    "alt": {
+      "title": "Alt-tekst",
+      "nl": "Nederlands",
+      "en": "Engels",
+      "save": "Opslaan",
+      "tooLong": "Liefst korter dan {{count}} tekens.",
+      "missing": "Alt-tekst ontbreekt (NL of EN)",
+      "badge": "Alt",
+      "missingCount_one": "{{count}} foto zonder alt-tekst",
+      "missingCount_other": "{{count}} foto's zonder alt-tekst"
+    },
+    "edit": {
+      "title": "Foto bewerken",
+      "open": "Foto {{position}} bewerken",
+      "hover": "Bewerken",
+      "replace": "Andere foto",
+      "remove": "Verwijderen"
+    },
+    "texts": {
+      "title": "Teksten",
+      "editedCount_one": "{{count}} aangepast",
+      "editedCount_other": "{{count}} aangepast",
+      "save": "Teksten opslaan",
+      "saved": "Opgeslagen",
+      "reset": "Standaardtekst",
+      "groups": {
+        "home": {
+          "event": "Tegel 1 · Event & corporate",
+          "wedding": "Tegel 2 · Huwelijk",
+          "nightlife": "Tegel 3 · Nachtleven",
+          "contact": "Tegel 4 · Contact",
+          "about": "Tegel 5 · Over ons",
+          "footer": "Footer"
+        },
+        "general": "Algemeen",
+        "nightlife": {
+          "hero": "Hero",
+          "intro": "Intro",
+          "workFestival": "Galerij 1 · Festivalfotografie",
+          "philosophy": "Op social media",
+          "post1": "Post 1",
+          "post2": "Post 2",
+          "post3": "Post 3",
+          "services": "Diensten",
+          "service1": "Dienst 1",
+          "service2": "Dienst 2",
+          "service3": "Dienst 3",
+          "service4": "Dienst 4",
+          "workNightlife": "Galerij 2 · Nightlifefotografie",
+          "video": "Videografie",
+          "video1": "Video 1",
+          "video2": "Video 2",
+          "video3": "Video 3"
+        },
+        "event": {
+          "hero": "Hero",
+          "intro": "Intro",
+          "workEvent": "Galerij 1 · Eventfotografie",
+          "services": "Diensten",
+          "service1": "Dienst 1",
+          "service2": "Dienst 2",
+          "service3": "Dienst 3",
+          "service4": "Dienst 4",
+          "service5": "Dienst 5",
+          "service6": "Dienst 6",
+          "workCorporate": "Galerij 2 · Corporate fotografie",
+          "video": "Videografie",
+          "video1": "Video 1",
+          "video2": "Video 2",
+          "video3": "Video 3"
+        },
+        "wedding": {
+          "hero": "Hero",
+          "process": "Verloop van de dag",
+          "step1": "Moment 1",
+          "step2": "Moment 2",
+          "step3": "Moment 3",
+          "step4": "Moment 4",
+          "step5": "Moment 5",
+          "workCeremony": "Galerij 1 · Ceremonie",
+          "whyUs": "Waarom wij",
+          "reason1": "Reden 1",
+          "reason2": "Reden 2",
+          "reason3": "Reden 3",
+          "reason4": "Reden 4",
+          "workReception": "Galerij 2 · Trouwfeest",
+          "testimonials": "Reviews",
+          "review1": "Review 1",
+          "review2": "Review 2",
+          "review3": "Review 3"
+        },
+        "about": {
+          "intro": "Over Mirco",
+          "hendrik": "Hendrik",
+          "team": "Team",
+          "values": "Waarom wij",
+          "value1": "Reden 1",
+          "value2": "Reden 2",
+          "value3": "Reden 3",
+          "testimonials": "Reviews",
+          "review1": "Review 1",
+          "review2": "Review 2",
+          "review3": "Review 3",
+          "bts": "Achter de schermen",
+          "photo1": "Foto 1",
+          "photo2": "Foto 2",
+          "photo3": "Foto 3",
+          "photo4": "Foto 4",
+          "photo5": "Foto 5",
+          "faq": "Veelgestelde vragen"
+        }
+      },
+      "fields": {
+        "title": "Titel",
+        "description": "Beschrijving",
+        "cta": "Knoptekst",
+        "swipeDown": "Swipe-hint (mobiel)",
+        "eyebrowPrefix": "Regel boven de kop (begin)",
+        "eyebrowAccent": "Regel boven de kop (accent)",
+        "headline1": "Kop, regel 1",
+        "headline2": "Kop, regel 2",
+        "headline2Accent": "Kop, regel 2 (accent)",
+        "time": "Moment van de dag",
+        "short": "Korte tekst (mobiel)",
+        "review": "Review",
+        "name": "Naam",
+        "detail": "Detail (bv. plaats of soort shoot)",
+        "stars": "Aantal sterren (1-5)",
+        "button1": "Knop 1",
+        "button2": "Knop 2",
+        "badge": "Draaiend label",
+        "eyebrow": "Label boven de titel",
+        "eyebrowShort": "Label boven de titel (mobiel)",
+        "lead2": "Titel, regel 2",
+        "copy": "Tekst",
+        "stat1Value": "Statistiek 1: getal",
+        "stat1Name": "Statistiek 1: naam",
+        "stat2Value": "Statistiek 2: getal",
+        "stat2Name": "Statistiek 2: naam",
+        "stat3Value": "Statistiek 3: getal",
+        "stat3Name": "Statistiek 3: naam",
+        "stat4Value": "Statistiek 4: getal",
+        "stat4Name": "Statistiek 4: naam",
+        "handle": "Instagram-account (zonder @)",
+        "clientsTitle": "Titel boven de klantlogo's",
+        "username": "Gebruikersnaam",
+        "likes": "Aantal likes",
+        "caption": "Bijschrift",
+        "quote": "Titel",
+        "sub": "Ondertitel",
+        "label": "Label",
+        "paragraph1": "Alinea 1",
+        "paragraph2": "Alinea 2",
+        "role": "Functie",
+        "question": "Vraag",
+        "answer": "Antwoord",
+        "region": "Regio",
+        "nowPlaying": "Label op de video (\"Nu aan het spelen\")",
+        "newsletterTitle": "Titel nieuwsbrief",
+        "email": "E-mailadres",
+        "vat": "Btw-nummer",
+        "instagram": "Instagram-link",
+        "facebook": "Facebook-link",
+        "linkedin": "LinkedIn-link",
+        "referencesTitle": "Titel boven de merken"
+      },
+      "sharedHint": "Zelfde in beide talen"
+    },
+    "nav": {
+      "open": "Secties tonen",
+      "close": "Secties sluiten",
+      "process": "Verloop",
+      "why-us": "Waarom",
+      "testimonials": "Reviews",
+      "label": "Secties",
+      "event": "Event",
+      "wedding": "Huwelijk",
+      "nightlife": "Nightlife",
+      "contact": "Contact",
+      "about": "Over",
+      "general": "Algemeen",
+      "portrait": "Mirco",
+      "hendrik": "Hendrik",
+      "team": "Team",
+      "bts": "Backstage",
+      "hero": "Hero",
+      "intro": "Intro",
+      "work-festival": "Festival",
+      "work-nightlife": "Nightlife",
+      "work-event": "Events",
+      "work-corporate": "Bedrijven",
+      "work-ceremony": "Ceremonie",
+      "work-reception": "Feest",
+      "socials": "Socials",
+      "services": "Diensten",
+      "video-covers": "Covers",
+      "videos": "Video's",
+      "values": "Waarom",
+      "faq": "FAQ",
+      "footer": "Footer"
+    },
+    "combined": {
+      "post": "Foto",
+      "avatar": "Profielfoto",
+      "cover": "Cover",
+      "video": "Video"
+    },
+    "lists": {
+      "team": {
+        "item": "Teamlid {{number}}",
+        "add": "Teamlid toevoegen"
+      },
+      "faq": {
+        "item": "Vraag {{number}}",
+        "add": "Vraag toevoegen"
+      },
+      "remove": "Verwijderen",
+      "full": "Maximaal {{max}} items",
+      "unsaved": "De lijst heeft wijzigingen die nog niet opgeslagen zijn."
+    },
+    "visibility": {
+      "shown": "Zichtbaar",
+      "hidden": "Verborgen",
+      "error": "Opslaan mislukt",
+      "help": "Toon of verberg deze sectie op de site"
+    }
+  },
+  "settings": {
+    "title": "Instellingen",
+    "subtitle": "Instellingen voor jouw account.",
+    "account": {
+      "title": "Account",
+      "help": "Je profielfoto, naam, e-mailadres en wachtwoord.",
+      "profile": "Gegevens",
+      "name": "Voornaam",
+      "lastname": "Achternaam",
+      "email": "E-mailadres",
+      "saveProfile": "Gegevens opslaan",
+      "profileSaved": "Gegevens opgeslagen",
+      "password": "Wachtwoord wijzigen",
+      "currentPassword": "Huidig wachtwoord",
+      "newPassword": "Nieuw wachtwoord",
+      "confirmPassword": "Herhaal nieuw wachtwoord",
+      "savePassword": "Wachtwoord wijzigen",
+      "passwordSaved": "Wachtwoord gewijzigd",
+      "required": "Vul dit veld in",
+      "emailInvalid": "Geen geldig e-mailadres",
+      "emailTaken": "Dit e-mailadres wordt al gebruikt door een ander account",
+      "wrongPassword": "Het huidige wachtwoord klopt niet",
+      "passwordTooShort": "Minstens 8 tekens",
+      "passwordMismatch": "De wachtwoorden komen niet overeen",
+      "photo": "Profielfoto",
+      "photoChoose": "Foto kiezen",
+      "photoChange": "Andere foto",
+      "photoRemove": "Verwijderen",
+      "cropTitle": "Profielfoto bijsnijden",
+      "cropHelp": "Sleep om te verplaatsen, zoom met de schuifbalk of het scrollwiel.",
+      "cropArea": "Uitsnede: sleep of gebruik de pijltjestoetsen, + en - om te zoomen",
+      "cropFailed": "Deze foto kan niet geopend worden. Kies een JPG, PNG of WebP.",
+      "zoom": "Zoom",
+      "zoomIn": "Inzoomen",
+      "zoomOut": "Uitzoomen",
+      "cropSave": "Opslaan"
+    },
+    "theme": "Thema",
+    "themeHelp": "Hoe de webapp eruitziet. Je keuze wordt bij je account bewaard en geldt alleen voor de webapp, niet voor de website.",
+    "saving": "Opslaan...",
+    "themes": {
+      "mimedia": {
+        "name": "Mi Media",
+        "description": "Zwart met blauwviolet, zoals de Mi Media-site"
+      },
+      "hsstudio": {
+        "name": "HS Studio",
+        "description": "Zwart met goud, zoals de HS Studio-site"
+      },
+      "red": {
+        "name": "Rood",
+        "description": "Zwart met rood"
+      },
+      "green": {
+        "name": "Groen",
+        "description": "Zwart met groen"
+      },
+      "orange": {
+        "name": "Oranje",
+        "description": "Zwart met oranje"
+      },
+      "purple": {
+        "name": "Paars",
+        "description": "Zwart met paars"
+      }
+    },
+    "mode": "Weergave",
+    "modeHelp": "Licht of donker, voor elk thema. Ook bewaard bij je account.",
+    "modes": {
+      "light": {
+        "name": "Licht",
+        "description": "Lichte achtergrond"
+      },
+      "dark": {
+        "name": "Donker",
+        "description": "Donkere achtergrond"
+      },
+      "system": {
+        "name": "Systeem",
+        "description": "Volgt je apparaat"
+      }
+    }
+  },
+  "preview": {
+    "title": "Voorbeeld",
+    "show": "Voorbeeld tonen",
+    "hide": "Voorbeeld verbergen",
+    "device": "Schermgrootte",
+    "desktop": "Computer",
+    "mobile": "Gsm",
+    "resize": "Sleep om het voorbeeld breder of smaller te maken (dubbelklik: standaardbreedte)",
+    "refresh": "Vernieuwen",
+    "openInTab": "Open de pagina in een nieuw tabblad"
+  },
+  "users": {
+    "title": "Gebruikers",
+    "subtitle": "De accounts die in deze webapp kunnen inloggen.",
+    "add": "Gebruiker toevoegen",
+    "you": "Jij",
+    "active": "Actief",
+    "inactive": "Inactief",
+    "edit": "Bewerken",
+    "passwordAction": "Wachtwoord",
+    "delete": "Verwijderen",
+    "selfDelete": "Je kunt je eigen account niet verwijderen",
+    "deleteConfirm": "{{name}} verwijderen? Dit account kan daarna niet meer inloggen. Dit kan niet ongedaan worden.",
+    "createTitle": "Nieuwe gebruiker",
+    "editTitle": "Gebruiker bewerken",
+    "role": "Rol",
+    "selfRole": "Je kunt je eigen rol niet wijzigen.",
+    "password": "Wachtwoord",
+    "passwordHint": "Minstens {{count}} tekens. Geef het door aan de gebruiker; die kan het later zelf wijzigen bij Instellingen.",
+    "activeLabel": "Actief (kan inloggen)",
+    "cancel": "Annuleren",
+    "create": "Gebruiker aanmaken",
+    "save": "Opslaan",
+    "close": "Sluiten",
+    "passwordTitle": "Nieuw wachtwoord voor {{name}}",
+    "newPassword": "Nieuw wachtwoord",
+    "repeatPassword": "Herhaal het wachtwoord",
+    "setPassword": "Wachtwoord instellen",
+    "errors": {
+      "required": "Vul voornaam, achternaam en e-mailadres in.",
+      "passwordLength": "Het wachtwoord moet minstens {{count}} tekens lang zijn.",
+      "passwordMatch": "De wachtwoorden zijn niet gelijk."
+    },
+    "adminOnly": "Alleen beheerders kunnen gebruikers beheren."
+  }
+}

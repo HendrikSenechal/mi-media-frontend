@@ -6,6 +6,7 @@ import { assetUrl } from '../../lib/assets.js';
 import { FullscreenButton, SoundButton, VideoViewer } from '../general/video-controls.jsx';
 import ContactLink from '../general/contact-link.jsx';
 import useInViewSound from '../../lib/use-in-view-sound.js';
+import { imageSrc } from '../../api/page-images.js';
 
 /**
  * VideoQueueShowcase
@@ -29,7 +30,9 @@ import useInViewSound from '../../lib/use-in-view-sound.js';
  * nightlife phone (shared controls in general/video-controls.jsx).
  */
 
-export default function VideoShowcase({ prtfTitle = 'night', dark = true }) {
+// `posters` / `videos`: the 3 video covers and clips from the backend, in
+// video order; fall back to the files in the portfolio's video/ folder
+export default function VideoShowcase({ prtfTitle = 'night', dark = true, posters = [], videos = [] }) {
   const { t } = useTranslation();
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -45,20 +48,20 @@ export default function VideoShowcase({ prtfTitle = 'night', dark = true }) {
     {
       title: t('portfolio.video.eventShowcase.i1Title', 'Openingsfuif'),
       label: t('portfolio.video.eventShowcase.i1Label', 'Aftermovie'),
-      poster: videoFile('aftermovie-cover.jpg'),
-      video: videoFile('aftermovie.mp4'),
+      poster: imageSrc(posters[0], videoFile('aftermovie-cover.jpg')),
+      video: imageSrc(videos[0], videoFile('aftermovie.mp4')),
     },
     {
       title: t('portfolio.video.eventShowcase.i2Title', 'Galabal'),
       label: t('portfolio.video.eventShowcase.i2Label', 'Aftermovie'),
-      poster: videoFile('artist-promo-cover.jpg'),
-      video: videoFile('artist-promo.mp4'),
+      poster: imageSrc(posters[1], videoFile('artist-promo-cover.jpg')),
+      video: imageSrc(videos[1], videoFile('artist-promo.mp4')),
     },
     {
       title: t('portfolio.video.eventShowcase.i3Title', 'Street Soccer'),
       label: t('portfolio.video.eventShowcase.i3Label', 'Aftermovie'),
-      poster: videoFile('social-cuts-cover.jpg'),
-      video: videoFile('social-cuts.mp4'),
+      poster: imageSrc(posters[2], videoFile('social-cuts-cover.jpg')),
+      video: imageSrc(videos[2], videoFile('social-cuts.mp4')),
     },
   ];
 
@@ -84,7 +87,7 @@ export default function VideoShowcase({ prtfTitle = 'night', dark = true }) {
   const active = items[activeIndex];
 
   return (
-    <Section bg="" className={`relative overflow-hidden ${dark ? 'text-white' : 'text-neutral-900'}`}>
+    <Section id="video" bg="" className={`relative overflow-hidden ${dark ? 'text-white' : 'text-neutral-900'}`}>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute right-[-10%] top-1/3 h-136 w-136 rounded-full opacity-20 blur-[110px] z-0"
@@ -119,7 +122,7 @@ export default function VideoShowcase({ prtfTitle = 'night', dark = true }) {
                 onTimeUpdate={onTimeUpdate}
                 onEnded={() => goTo(activeIndex + 1)}
               >
-                <source src={active.video} type="video/mp4" />
+                <source src={active.video} />
               </video>
             )}
 
@@ -161,8 +164,9 @@ export default function VideoShowcase({ prtfTitle = 'night', dark = true }) {
             </div>
           </div>
 
-          {/* Queue - stretched to the player's own height, three equal rows */}
-          <div className="h-full flex flex-col gap-3">
+          {/* Queue - below lg three buttons side by side under the player;
+              from lg a column stretched to the player's height, three equal rows */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:flex lg:h-full lg:flex-col">
             {items.map((item, index) => {
               const isActive = index === activeIndex;
               return (
@@ -171,7 +175,7 @@ export default function VideoShowcase({ prtfTitle = 'night', dark = true }) {
                   data-aos="fade-up"
                   data-aos-duration="500"
                   data-aos-delay={100 + index * 80}
-                  className="flex-1 min-h-0"
+                  className="aspect-4/3 lg:aspect-auto lg:flex-1 lg:min-h-0"
                 >
                   <button
                     type="button"
@@ -202,7 +206,7 @@ export default function VideoShowcase({ prtfTitle = 'night', dark = true }) {
 
                     {/* Play glyph */}
                     <span
-                      className={`absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-sm transition-all duration-300 ${
+                      className={`absolute top-2 right-2 flex h-6 w-6 items-center sm:top-3 sm:right-3 sm:h-8 sm:w-8 justify-center rounded-full border backdrop-blur-sm transition-all duration-300 ${
                         isActive
                           ? 'border-[#5A7BF0] bg-black/40 shadow-[0_0_12px_rgba(90,123,240,0.6)]'
                           : 'border-white/40 bg-black/30'
@@ -216,15 +220,15 @@ export default function VideoShowcase({ prtfTitle = 'night', dark = true }) {
                     </span>
 
                     {/* Label */}
-                    <div className="relative h-full flex flex-col justify-end p-3">
+                    <div className="relative h-full flex flex-col justify-end p-1.5 sm:p-3">
                       <span
-                        className={`font-mono text-[9px] uppercase tracking-[0.2em] ${
+                        className={`hidden sm:block font-mono text-[9px] uppercase tracking-[0.2em] ${
                           isActive ? 'gold-text' : 'text-white/50'
                         }`}
                       >
                         {item.label}
                       </span>
-                      <p className="mt-0.5 text-sm sm:text-base font-black uppercase tracking-tight leading-tight truncate text-white">
+                      <p className="mt-0.5 text-[10px] sm:text-base font-black uppercase tracking-tight leading-tight truncate text-white">
                         {item.title}
                       </p>
 

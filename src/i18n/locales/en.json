@@ -8,7 +8,6 @@
     "wedding": "WEDDING",
     "contact": "CONTACT",
     "bookCta": "Book a Session",
-    "homeLabel": "Home",
     "toggleMenu": "Toggle menu"
   },
   "aboutPage": {
@@ -40,15 +39,30 @@
     "btsCaption4": "With clients",
     "btsAlt4": "Mirco with guests at an après-ski party in the mountains",
     "btsCaption5": "With production houses",
-    "btsAlt5": "Large group photo of crew and guests with cameras at night"
+    "btsAlt5": "Large group photo of crew and guests with cameras at night",
+    "hendrik": {
+      "title": "Hendrik Senechal",
+      "eyebrow": "Second shooter",
+      "body1": "Hendrik is a photographer from Ghent with more than six years of experience in photography, design and development. He worked as the in-house photographer and designer for Hermes Gent vzw and also built this website.",
+      "body2": "At Mirco Photo he is the second shooter. With two photographers we can take on more bookings, even two events on the same night. And when we are both at your event, we shoot from two angles at once: the stage and the crowd, the speech and the reactions. So you don't miss a moment."
+    }
   },
   "team": {
     "eyebrow": "The team",
-    "title": "The crew for season '26-'27",
+    "title": "The Mirco Photo crew",
     "subtitle": "The photographers and videographers behind Mirco Photo.",
-    "mircoRole": "Owner & Photographer",
-    "hendrikRole": "Freelance Photographer",
-    "matteoRole": "Freelance Videographer",
+    "mircoRole": "Founder & Photographer",
+    "mircoName": "MIRCO BUYLS",
+    "hendrikRole": "Photographer",
+    "hendrikName": "Hendrik Senechal",
+    "matteoRole": "Videographer",
+    "matteoName": "Matteo Ferrante",
+    "noahRole": "Photographer & Videographer",
+    "noahName": "Noah Bianchi",
+    "alpRole": "Videographer & Editor",
+    "alpName": "Alp Yalcin",
+    "previous": "Previous team member",
+    "next": "Next team member",
     "membersLabel": "Team members"
   },
   "home": {
@@ -60,15 +74,15 @@
     }
   },
   "portfolio": {
-    "eventDescription": "Photos of company events and private parties.",
-    "nightlifeDescription": "Photos of clubs, festivals and parties.",
-    "weddingDescription": "Wedding photos, from getting ready to the party.",
     "nightlifeHero": {
       "eyebrowPrefix": "We're a",
       "eyebrowAccent": "nightlife photography crew",
       "headline1": "The night,",
       "headline2": "captured.",
-      "badge": "Nightlife"
+      "button1": "Festival photography",
+      "button2": "Nightlife photography",
+      "badge": "Nightlife",
+      "imageAlt": "Crowd and lights at a club night, photographed by Mirco Photo, nightlife photographer from Ghent"
     },
     "introStats": {
       "photos": "Photos",
@@ -76,8 +90,35 @@
       "years": "Years of experience",
       "clients": "Happy clients"
     },
+    "aboutStats": {
+      "photosValue": "750k",
+      "photos": "Photos",
+      "eventsValue": "750",
+      "events": "Events",
+      "yearsValue": "10",
+      "years": "Years of experience",
+      "clientsValue": "75",
+      "clients": "Happy clients"
+    },
+    "eventStats": {
+      "photosValue": "750k",
+      "photos": "Photos",
+      "eventsValue": "750",
+      "events": "Events",
+      "yearsValue": "10",
+      "years": "Years of experience"
+    },
+    "nightlifeStats": {
+      "photosValue": "750k",
+      "photos": "Photos",
+      "eventsValue": "750",
+      "events": "Events",
+      "yearsValue": "10",
+      "years": "Years of experience"
+    },
     "nightlifeIntro": {
       "eyebrow": "For clubs, parties & festivals",
+      "eyebrowShort": "Clubs, parties & festivals",
       "title": "Photos of your night",
       "lead2": "In our unique style.",
       "copy": "Club nights, parties and festivals — shot from inside the crowd. Images for your socials, aftermovies and promotion. We have worked with Tomorrowland, Pukkelpop, IKON Antwerp, Kokorico and Charlatan, among others.",
@@ -111,9 +152,16 @@
       "s6Copy": "Rent a professional setup, with or without a photographer."
     },
     "philosophy": {
+      "handle": "mirco_buyls",
       "eyebrow": "On social media",
       "quote": "Posted by the biggest names",
       "likes": "likes",
+      "p1User": "omdathetkanaveragerob",
+      "p1Likes": "1.3K",
+      "p2User": "tagmag",
+      "p2Likes": "1.9K",
+      "p3User": "ninablack",
+      "p3Likes": "1K",
       "p1Copy": "Setting the tone for the new uni year in Gent & Leuven 🥵📚🕺💕",
       "p2Copy": "Het weer kon de pret op @tdbtomorrow niet bederven! 😛🔥",
       "p3Copy": "Mijn zaterdag in 20 foto’s, door de lens van @mirco_buyls 🌟📸"
@@ -156,21 +204,40 @@
     },
     "testimonials": {
       "eyebrow": "Reviews",
+      "weddingEyebrow": "Reviews",
       "weddingTitle": "What couples say",
       "wedding": {
         "t1Quote": "We barely noticed them for most of the day, but somehow they caught every moment that mattered. Looking through the gallery felt like reliving the whole wedding.",
         "t1Name": "Marc & Nora",
+        "t1Stars": "5",
         "t1Detail": "Married in Ghent",
         "t2Quote": "Professional, warm, and so easy to work with - even our shyest guests relaxed in front of the camera. The photos are exactly the honest, unposed style we hoped for.",
         "t2Name": "Bart & Liesbeth",
+        "t2Stars": "5",
         "t2Detail": "Married in Deinze",
         "t3Quote": "Worth every cent. They understood what we wanted without us explaining it twice, and delivered a gallery we still send to friends planning their own wedding.",
         "t3Name": "Els & Thomas",
+        "t3Stars": "5",
+        "t3Detail": "Married in Sint-Niklaas"
+      },
+      "about": {
+        "t1Quote": "We barely noticed them for most of the day, but somehow they caught every moment that mattered. Looking through the gallery felt like reliving the whole wedding.",
+        "t1Name": "Marc & Nora",
+        "t1Stars": "5",
+        "t1Detail": "Married in Ghent",
+        "t2Quote": "Professional, warm, and so easy to work with - even our shyest guests relaxed in front of the camera. The photos are exactly the honest, unposed style we hoped for.",
+        "t2Name": "Bart & Liesbeth",
+        "t2Stars": "5",
+        "t2Detail": "Married in Deinze",
+        "t3Quote": "Worth every cent. They understood what we wanted without us explaining it twice, and delivered a gallery we still send to friends planning their own wedding.",
+        "t3Name": "Els & Thomas",
+        "t3Stars": "5",
         "t3Detail": "Married in Sint-Niklaas"
       }
     },
     "video": {
       "showcase": {
+        "handle": "mirco_photo",
         "eyebrow": "Videography",
         "quote": "Our aftermovies of your events.",
         "sub": "Three events, three aftermovies",
@@ -217,7 +284,10 @@
       "headline1": "Every event,",
       "headline2Accent": "professionally",
       "headline2": "captured.",
-      "badge": "Event & Corporate"
+      "button1": "Event photography",
+      "button2": "Corporate photography",
+      "badge": "Event & Corporate",
+      "imageAlt": "Guests at a corporate event, photographed by Mirco Photo, event and corporate photographer from Ghent"
     },
     "weddingHero": {
       "eyebrowPrefix": "We're a",
@@ -226,7 +296,8 @@
       "headline2": "told honestly.",
       "ctaButton1": "Ceremony",
       "ctaButton2": "Reception",
-      "badge": "Wedding"
+      "badge": "Wedding",
+      "imageAlt": "Bride and groom on their wedding day, photographed by Mirco Photo, wedding photographer from Ghent"
     },
     "work": {
       "eyebrow": "Portfolio",
@@ -234,6 +305,10 @@
       "eventTitle2": "Corporate photography",
       "nightTitle1": "Festival photography",
       "nightTitle2": "Nightlife photography",
+      "eventEyebrow1": "Portfolio",
+      "eventEyebrow2": "Portfolio",
+      "nightEyebrow1": "Portfolio",
+      "nightEyebrow2": "Portfolio",
       "weddingEyebrow1": "Ceremony",
       "weddingTitle1": "Marc & Nora",
       "weddingEyebrow2": "Reception",
@@ -340,14 +415,44 @@
     "legal": "Legal",
     "privacyPolicy": "Privacy Policy",
     "disclaimer": "Disclaimer",
-    "cookiePolicy": "Cookie Policy"
+    "cookiePolicy": "Cookie Policy",
+    "login": "Log in"
+  },
+  "contactInfo": {
+    "email": "mirco.buyls@gmail.com",
+    "vat": "BE1033.469.573",
+    "instagram": "https://www.instagram.com/mirco_photo/",
+    "facebook": "https://www.facebook.com/MircoPhoto/",
+    "linkedin": "https://www.linkedin.com/in/mirco-buyls-119bb319b/"
   },
   "landing": {
-    "contactDescription": "Planning a shoot? Get in touch.",
-    "cta": "View portfolio",
-    "contactCta": "Get in touch",
-    "aboutTitle": "About us",
-    "aboutCta": "Learn more",
+    "tiles": {
+      "event": {
+        "title": "EVENT & CORPORATE",
+        "description": "Photos of company events and private parties.",
+        "cta": "View portfolio"
+      },
+      "wedding": {
+        "title": "WEDDING",
+        "description": "Wedding photos, from getting ready to the party.",
+        "cta": "View portfolio"
+      },
+      "nightlife": {
+        "title": "NIGHTLIFE",
+        "description": "Photos of clubs, festivals and parties.",
+        "cta": "View portfolio"
+      },
+      "contact": {
+        "title": "CONTACT",
+        "description": "Planning a shoot? Get in touch.",
+        "cta": "Get in touch"
+      },
+      "about": {
+        "title": "About us",
+        "description": "Event & Nightlife Photographer",
+        "cta": "Learn more"
+      }
+    },
     "footerLabel": "Footer",
     "swipeDown": "Swipe down"
   },
@@ -363,7 +468,7 @@
         "lines": [
           "Kortrijksesteenweg 703, bus 201",
           "9000 Ghent, Belgium",
-          "mirco.buyls@gmail.com"
+          "{{email}}"
         ]
       },
       "sections": [
@@ -414,13 +519,13 @@
             "You have the right to view, correct, or delete your personal data.",
             "You have the right to withdraw your consent to data processing or to object to the processing of your personal data by Mirco Photo.",
             "You have the right to data portability. This means you can submit a request to us to send the personal data we hold about you in a computer file to you or another organisation named by you.",
-            "You can send a request for access, correction, deletion, or transfer of your personal data, or a request to withdraw your consent or object to the processing of your personal data, to mirco.buyls@gmail.com. To ensure the access request was made by you, we ask you to include a copy of your ID with the request. Please black out your photo, MRZ (the strip with numbers at the bottom of your passport or ID card), and ID/passport number in this copy, to protect your privacy. We will respond to your request as quickly as possible, and in any case within four weeks.",
+            "You can send a request for access, correction, deletion, or transfer of your personal data, or a request to withdraw your consent or object to the processing of your personal data, to {{email}}. To ensure the access request was made by you, we ask you to include a copy of your ID with the request. Please black out your photo, MRZ (the strip with numbers at the bottom of your passport or ID card), and ID/passport number in this copy, to protect your privacy. We will respond to your request as quickly as possible, and in any case within four weeks.",
             "Mirco Photo also wants to point out that you have the option to file a complaint with the national supervisory authority, the Belgian Data Protection Authority, via https://www.gegevensbeschermingsautoriteit.be/"
           ]
         },
         {
           "heading": "How do we secure your data?",
-          "body": "Mirco Photo takes the protection of your data seriously and takes appropriate measures to prevent misuse, loss, unauthorised access, unwanted disclosure, and unauthorised alteration. If you feel that your data is not properly secured, or there are indications of misuse, please contact us at mirco.buyls@gmail.com."
+          "body": "Mirco Photo takes the protection of your data seriously and takes appropriate measures to prevent misuse, loss, unauthorised access, unwanted disclosure, and unauthorised alteration. If you feel that your data is not properly secured, or there are indications of misuse, please contact us at {{email}}."
         },
         {
           "heading": "Changes",
@@ -438,7 +543,7 @@
         "lines": [
           "Kortrijksesteenweg 703, bus 201",
           "9000 Ghent, Belgium",
-          "mirco.buyls@gmail.com"
+          "{{email}}"
         ]
       },
       "sections": [
@@ -464,7 +569,7 @@
         },
         {
           "heading": "The cookies we use",
-          "body": "A detailed overview of the cookies set on this website is available on request via mirco.buyls@gmail.com."
+          "body": "A detailed overview of the cookies set on this website is available on request via {{email}}."
         },
         {
           "heading": "Changes",
@@ -482,7 +587,7 @@
         "lines": [
           "Kortrijksesteenweg 703, bus 201",
           "9000 Ghent, Belgium",
-          "mirco.buyls@gmail.com"
+          "{{email}}"
         ]
       },
       "sections": [
@@ -517,42 +622,42 @@
     "cta": "Book a session"
   },
   "common": {
-    "fiveStars": "5 out of 5 stars",
+    "starsOutOfFive": "{{count}} out of 5 stars",
     "close": "Close",
     "previous": "Previous",
     "next": "Next"
   },
   "seo": {
     "home": {
-      "description": "Photo and video team from Ghent for company events, conferences, nightlife, festivals and weddings across Belgium.",
+      "description": "Photographer and videographer in Ghent for corporate events, conferences, weddings, nightlife and festivals, across East Flanders and Belgium.",
       "name": "Home",
-      "h1": "Mirco Photo — event, nightlife and wedding photography in Ghent",
-      "title": "Mirco Photo | Event, nightlife & wedding photographer in Ghent"
+      "h1": "Mirco Photo — photographer and videographer in Ghent for events, companies, weddings and nightlife",
+      "title": "Photographer & videographer in Ghent | Mirco Photo"
     },
     "contact": {
-      "title": "Contact & bookings | Mirco Photo",
-      "description": "Request a quote or check our availability for your event, company party, club night or wedding. Based in Ghent, working across Belgium.",
+      "title": "Contact & quote | Photographer Ghent | Mirco Photo",
+      "description": "Request a quote from your Ghent photographer for a corporate event, company party, club night or wedding. Working across East Flanders and Belgium.",
       "name": "Contact"
     },
-    "galleryAlt": "{{title}} by Mirco Photo, photo {{n}}",
+    "galleryAlt": "{{title}} — Mirco Photo, photographer from Ghent, photo {{n}}",
     "event": {
-      "title": "Event & corporate photography in Ghent | Mirco Photo",
-      "description": "Photos of conferences, award shows, team days and headshots. Event photography for companies across Belgium.",
+      "title": "Event & corporate photographer Ghent | Mirco Photo",
+      "description": "Event and corporate photographer in Ghent for conferences, company parties, team days and headshots, plus corporate video and aftermovies across Belgium.",
       "name": "Event & corporate photography"
     },
     "nightlife": {
-      "title": "Nightlife & festival photography | Mirco Photo",
-      "description": "Photos of club nights, parties and festivals. Event coverage, artist portraits, aftermovies and photobooth in Ghent and Belgium.",
+      "title": "Nightlife & festival photographer Ghent | Mirco Photo",
+      "description": "Club and festival photographer from Ghent for club nights, parties and festivals. Event coverage, artist portraits, aftermovies and photobooth across Belgium.",
       "name": "Nightlife & festival photography"
     },
     "wedding": {
-      "title": "Wedding photography in Ghent & Belgium | Mirco Photo",
-      "description": "Wedding photography in Ghent and across Belgium, from the first look to the last dance.",
+      "title": "Wedding photographer Ghent & East Flanders | Mirco Photo",
+      "description": "Wedding photographer in Ghent, from the civil ceremony to the last dance at your reception. Wedding photography across East Flanders and Belgium.",
       "name": "Wedding photography"
     },
     "about": {
-      "title": "About us | Mirco Photo",
-      "description": "Meet Mirco Buyls and the team behind Mirco Photo: Ghent photographers for events, nightlife and weddings across Belgium.",
+      "title": "About Mirco Buyls & Hendrik Senechal | Mirco Photo",
+      "description": "Meet photographer Mirco Buyls, second shooter Hendrik Senechal and the team behind Mirco Photo: photographers and videographers from Ghent.",
       "name": "About us"
     },
     "privacyPolicy": {

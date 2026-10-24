@@ -3,7 +3,8 @@ import pressPic from '../assets/about/crew/presspic-mirco.jpg';
 import SocialLinks from './general/social-links.jsx';
 import ContactLink from './general/contact-link.jsx';
 import IntroStats from './portfolio/intro-stats.jsx';
-import { contact } from '../api/site.js';
+import { useContact } from '../api/site.js';
+import { imageProps } from '../api/page-images.js';
 
 /**
  * AboutSection
@@ -11,8 +12,10 @@ import { contact } from '../api/site.js';
  * copy left with a gold-rule eyebrow, portrait right, then the shared stats
  * row. Top padding clears the fixed navbar, since this page has no hero.
  */
-export default function AboutSection({ titleAs: Title = 'h2' }) {
+// `portrait`: the photo from the backend; falls back to the bundled one
+export default function AboutSection({ titleAs: Title = 'h2', portrait }) {
   const { t } = useTranslation();
+  const contact = useContact();
 
   return (
     <section id="about" className="relative overflow-hidden bg-white text-neutral-900 pt-28 pb-28 md:pt-32 md:pb-36">
@@ -69,8 +72,7 @@ export default function AboutSection({ titleAs: Title = 'h2' }) {
           <div className="lg:col-span-5" data-aos="fade-left" data-aos-duration="800">
             <div className="relative mx-auto w-[80%] max-w-sm lg:ml-auto lg:mr-0 lg:w-full aspect-3/4 overflow-hidden rounded-sm shadow-lg">
               <img
-                src={pressPic}
-                alt="Mirco Buyls"
+                {...imageProps(portrait, pressPic, 'Mirco Buyls', '(min-width: 1024px) 40vw, 80vw')}
                 className="h-full w-full object-cover object-top"
               />
             </div>
@@ -78,7 +80,7 @@ export default function AboutSection({ titleAs: Title = 'h2' }) {
         </div>
 
         {/* STATS — same row as the corporate and nightlife intros */}
-        <IntroStats className="mt-12" />
+        <IntroStats className="mt-12" texts="portfolio.aboutStats" />
       </div>
     </section>
   );

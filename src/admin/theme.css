@@ -1,0 +1,110 @@
+/* Webapp themes. The admin uses the site's gold-* colour tokens for every
+ * accent (buttons, active menu item, focus rings, progress bars...), so a
+ * theme only has to redefine those tokens. The attribute is set on <html>
+ * by theme.js only while the admin is open, so the public site never
+ * changes.
+ *
+ * Mi Media (default): the site's own blue-violet tokens from index.css.
+ * HS Studio: black and gold, the colours of the HS Studio website.
+ * Red, green, orange, purple: one colour each.
+ */
+
+:root {
+  /* Text on top of the accent gradient: always white, in every theme */
+  --admin-on-accent: #ffffff;
+}
+
+/* Dark mode (both themes): the screens use admin-dark: classes for their
+ * colours; this makes the browser's own controls (dropdowns, checkboxes,
+ * scrollbars, the video player) dark as well. */
+html[data-admin-mode='dark'] {
+  color-scheme: dark;
+  /* Accent thumb on a faint light track */
+  scrollbar-color: var(--color-gold-300) rgba(255, 255, 255, 0.08);
+}
+
+/* Profile menu: a short fade-and-grow from the button it opens from */
+@keyframes admin-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.admin-menu-in {
+  animation: admin-menu-in 0.14s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-menu-in {
+    animation: none;
+  }
+}
+
+html[data-admin-theme='hsstudio'] {
+  --color-gold-100: #ffd140;
+  --color-gold-200: #fcc431;
+  --color-gold-300: #fbb81f;
+  --color-gold-400: #f7ad0e;
+  --color-gold-500: #ffd46e;
+
+  --background-image-gold-gradient: linear-gradient(to right, #ffd140 0%, #fcc431 35%, #fbb81f 70%, #f7ad0e 100%);
+  /* A shade deeper, so gold text stays legible on white */
+  --background-image-gold-gradient-text: linear-gradient(to right, #fbb81f 0%, #f7ad0e 50%, #e69500 100%);
+  --background-image-gold-gradient-mid: linear-gradient(to bottom, #fcc431 0%, #fbb81f 100%);
+}
+
+/* Single-colour themes: light to deep shades of one hue, with the text
+ * gradient a step darker so accent text stays legible on white. */
+
+html[data-admin-theme='red'] {
+  --color-gold-100: #f87171;
+  --color-gold-200: #ef4444;
+  --color-gold-300: #dc2626;
+  --color-gold-400: #b91c1c;
+  --color-gold-500: #fca5a5;
+
+  --background-image-gold-gradient: linear-gradient(to right, #f87171 0%, #ef4444 35%, #dc2626 70%, #b91c1c 100%);
+  --background-image-gold-gradient-text: linear-gradient(to right, #dc2626 0%, #b91c1c 50%, #991b1b 100%);
+  --background-image-gold-gradient-mid: linear-gradient(to bottom, #ef4444 0%, #dc2626 100%);
+}
+
+html[data-admin-theme='green'] {
+  --color-gold-100: #34d399;
+  --color-gold-200: #10b981;
+  --color-gold-300: #059669;
+  --color-gold-400: #047857;
+  --color-gold-500: #6ee7b7;
+
+  --background-image-gold-gradient: linear-gradient(to right, #34d399 0%, #10b981 35%, #059669 70%, #047857 100%);
+  --background-image-gold-gradient-text: linear-gradient(to right, #059669 0%, #047857 50%, #065f46 100%);
+  --background-image-gold-gradient-mid: linear-gradient(to bottom, #10b981 0%, #059669 100%);
+}
+
+html[data-admin-theme='orange'] {
+  --color-gold-100: #fb923c;
+  --color-gold-200: #f97316;
+  --color-gold-300: #ea580c;
+  --color-gold-400: #c2410c;
+  --color-gold-500: #fdba74;
+
+  --background-image-gold-gradient: linear-gradient(to right, #fb923c 0%, #f97316 35%, #ea580c 70%, #c2410c 100%);
+  --background-image-gold-gradient-text: linear-gradient(to right, #ea580c 0%, #c2410c 50%, #9a3412 100%);
+  --background-image-gold-gradient-mid: linear-gradient(to bottom, #f97316 0%, #ea580c 100%);
+}
+
+html[data-admin-theme='purple'] {
+  --color-gold-100: #c084fc;
+  --color-gold-200: #a855f7;
+  --color-gold-300: #9333ea;
+  --color-gold-400: #7e22ce;
+  --color-gold-500: #d8b4fe;
+
+  --background-image-gold-gradient: linear-gradient(to right, #c084fc 0%, #a855f7 35%, #9333ea 70%, #7e22ce 100%);
+  --background-image-gold-gradient-text: linear-gradient(to right, #9333ea 0%, #7e22ce 50%, #6b21a8 100%);
+  --background-image-gold-gradient-mid: linear-gradient(to bottom, #a855f7 0%, #9333ea 100%);
+}

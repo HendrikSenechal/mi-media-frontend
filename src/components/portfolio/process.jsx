@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import firstLook from '../../assets/prtf-wedding/process/first-look.jpg';
 import koppelShoot from '../../assets/prtf-wedding/process/koppel-shoot.jpg';
@@ -6,6 +7,7 @@ import trouwfeest from '../../assets/prtf-wedding/process/trouwfeest.jpg';
 import goldenHour from '../../assets/prtf-wedding/process/golden-hour.jpg';
 import SectionHeader from '../general/section-header.jsx';
 import ContactLink from '../general/contact-link.jsx';
+import { imageProps } from '../../api/page-images.js';
 
 /**
  * Process
@@ -60,18 +62,59 @@ function desktopWavePath(stepCount) {
   return wavePath(points);
 }
 
-// Purely decorative on mobile - the vertical line just needs to feel
-// wavy, not to intersect each dot exactly, since dot position there
-// depends on each step's (variable) text height, not a fixed grid row.
-const MOBILE_WAVE_D = wavePath([
-  { x: 10, y: 0 },
-  { x: 3, y: 25 },
-  { x: 17, y: 50 },
-  { x: 3, y: 75 },
-  { x: 10, y: 100 },
-]);
+// Mobile: the dots sit at heights that depend on each step's text, so the
+// wave is built from their measured centres - straight through every dot,
+// bowing out sideways (alternately left and right) halfway between two.
+const MOBILE_WAVE_BOW = 10;
 
-export default function Process({ eyebrow, title, titleClassName = '', labelClassName = '', dark = false }) {
+function mobileWavePath(dots) {
+  if (dots.length < 2) return '';
+  const points = [];
+  dots.forEach((dot, i) => {
+    points.push(dot);
+    const next = dots[i + 1];
+    if (next) {
+      const bow = (i % 2 === 0 ? 1 : -1) * MOBILE_WAVE_BOW;
+      points.push({ x: (dot.x + next.x) / 2 + bow, y: (dot.y + next.y) / 2 });
+    }
+  });
+  return wavePath(points);
+}
+
+// Measures the dots' centres relative to the timeline, again on resize and
+// once the web fonts (which change the text heights) have loaded.
+function useMobileWave(count) {
+  const timelineRef = useRef(null);
+  const dotRefs = useRef([]);
+  const [wave, setWave] = useState({ width: 0, height: 0, d: '' });
+
+  useLayoutEffect(() => {
+    const timeline = timelineRef.current;
+    if (!timeline) return undefined;
+
+    const measure = () => {
+      const box = timeline.getBoundingClientRect();
+      if (!box.width) return; // hidden (md+)
+      const dots = dotRefs.current.slice(0, count).filter(Boolean).map((dot) => {
+        const r = dot.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+      });
+      setWave({ width: box.width, height: box.height, d: mobileWavePath(dots) });
+    };
+
+    measure();
+    document.fonts?.ready.then(measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(timeline);
+    return () => observer.disconnect();
+  }, [count]);
+
+  return { timelineRef, dotRefs, wave };
+}
+
+// `images`: the 5 step photos from the backend, in step order; falls back to
+// the bundled photos
+export default function Process({ eyebrow, title, titleClassName = '', labelClassName = '', dark = false, images = [] }) {
   const { t } = useTranslation();
 
   const resolvedEyebrow = eyebrow ?? t('portfolio.weddingProcess.eyebrow', 'The process');
@@ -113,7 +156,9 @@ export default function Process({ eyebrow, title, titleClassName = '', labelClas
       image: goldenHour,
       copy: t('portfolio.weddingProcess.s5Copy', 'A short shoot at sunset.'),
     },
-  ];
+  ].map((step, i) => ({ ...step, photo: imageProps(images[i], step.image, step.title, '(min-width: 768px) 20vw, 40vw') }));
+
+  const { timelineRef, dotRefs, wave } = useMobileWave(steps.length);
 
   const baseText = dark ? 'text-white' : 'text-neutral-900';
   const mutedText = dark ? 'text-white/60' : 'text-neutral-600';
@@ -132,29 +177,33 @@ export default function Process({ eyebrow, title, titleClassName = '', labelClas
         <SectionHeader title={resolvedTitle} label={resolvedEyebrow} dark={true} titleClassName={titleClassName} labelClassName={labelClassName || ' text-black/50 '}/>
 
         {/* ---------- MOBILE / TABLET: vertical timeline ---------- */}
-        <div className="md:hidden relative pl-10" data-aos="fade-up" data-aos-duration="600">
+        <div ref={timelineRef} className="md:hidden relative pl-10" data-aos="fade-up" data-aos-duration="600">
+          {/* Wavy line through every dot, in pixels of the timeline itself */}
           <svg
             aria-hidden="true"
-            className="absolute left-40 top-2 bottom-2 w-8 text-indigo-300"
-            viewBox="0 0 20 100"
-            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full text-indigo-300"
+            viewBox={`0 0 ${wave.width || 1} ${wave.height || 1}`}
           >
-            <path d={MOBILE_WAVE_D} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            <path d={wave.d} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
 
-          {steps.map((step) => (
+          {steps.map((step, i) => (
             <div key={step.title}>
               <div className="group relative pb-7 last:pb-0 grid grid-cols-[120px_1fr] gap-6 transition-transform mt-4 duration-300 ease-out hover:scale-[1.02] hover:z-10">
                 <div className="pt-1 overflow-hidden rounded">
                   <img
-                    src={step.image}
-                    alt={step.title}
+                    {...step.photo}
                     className="w-full object-cover rounded transition-transform duration-500 ease-out group-hover:scale-110"
                   />
                 </div>
 
                 <div className="relative pl-8 me-10">
-                  <div className="absolute -left-1 top-1 w-4 h-4 rounded-full bg-indigo-400 border-2 border-white shadow-sm transition-transform duration-300 group-hover:scale-125" />
+                  <div
+                    ref={(el) => {
+                      dotRefs.current[i] = el;
+                    }}
+                    className="absolute -left-1 top-1 w-4 h-4 rounded-full bg-indigo-400 border-2 border-white shadow-sm transition-transform duration-300 group-hover:scale-125"
+                  />
 
                   <span className="text-xs font-semibold uppercase tracking-[0.3em] text-blue-500/70 transition-opacity duration-300 group-hover:opacity-80">
                     {step.phase}
@@ -214,8 +263,7 @@ export default function Process({ eyebrow, title, titleClassName = '', labelClas
                     <div className="rounded transition-shadow duration-300 group-hover:shadow-[0_25px_70px_-20px_rgba(79,70,229,0.35)]">
                       <div className="w-full aspect-4/3 overflow-hidden rounded transition-transform duration-300 ease-out group-hover:scale-[1.03] group-hover:z-10">
                         <img
-                          src={step.image}
-                          alt={step.title}
+                          {...step.photo}
                           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                         />
                       </div>

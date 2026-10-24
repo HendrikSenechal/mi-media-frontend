@@ -9,9 +9,11 @@ import ninablackPost from '../../assets/prtf-night/philosophy/ninablack-post.jpg
 import ninablackProfilePic from '../../assets/prtf-night/philosophy/ninablack-profile-pic.jpg';
 import Section from '../general/section.jsx';
 import ContactLink from '../general/contact-link.jsx';
+import { imageProps } from '../../api/page-images.js';
 
-const INSTAGRAM_HANDLE = 'mirco_buyls';
-const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
+// The Instagram account under the manifesto (editable in the admin; the
+// @ is added here, so a typed one is dropped)
+const DEFAULT_HANDLE = 'mirco_buyls';
 
 /**
  * Philosophy
@@ -20,61 +22,87 @@ const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;
  * tray - tilted, taped, lit by a warm safelight glow - straightening on
  * hover. Deliberately asymmetric so it never reads as "another 3-up grid".
  */
-export default function Philosophy() {
+// `images` / `avatars`: the 3 posts and their profile pictures from the
+// backend, in post order; falls back to the bundled photos
+export default function Philosophy({ images = [], avatars = [] }) {
   const { t } = useTranslation();
+  const handle = t('portfolio.philosophy.handle', DEFAULT_HANDLE).replace(/^@/, '').trim() || DEFAULT_HANDLE;
 
   const posts = [
     {
-      username: 'omdathetkanaveragerob',
+      username: t('portfolio.philosophy.p1User', 'omdathetkanaveragerob'),
       url: 'https://www.instagram.com/p/Dd6opMmDp3K/?img_index=1',
       image: averagerobPost,
       profilePic: averagerobProfilePic,
-      likes: '1.3K',
+      likes: t('portfolio.philosophy.p1Likes', '1.3K'),
       caption: t(
         'portfolio.philosophy.p1Copy',
         'Setting the tone for the new uni year in Gent & Leuven 🥵📚🕺💕',
       ),
-      tilt: 'sm:-rotate-6 sm:hover:rotate-0 sm:hover:-translate-y-3',
+      tilt: '-rotate-6 hover:rotate-0 sm:hover:-translate-y-3',
       offset: 'sm:mt-0',
       tape: '-rotate-6 left-20',
     },
     {
-      username: 'tagmag',
+      username: t('portfolio.philosophy.p2User', 'tagmag'),
       url: 'https://www.instagram.com/p/DcwURlACN3z/?img_index=1',
       image: tagmagPost,
       profilePic: tagmagProfilePic,
-      likes: '1.9K',
+      likes: t('portfolio.philosophy.p2Likes', '1.9K'),
       caption: t(
         'portfolio.philosophy.p2Copy',
         'Het weer kon de pret op @tdbtomorrow niet bederven! 😛🔥',
       ),
-      tilt: 'sm:rotate-4 sm:hover:rotate-0 sm:hover:-translate-y-4',
+      tilt: 'rotate-4 hover:rotate-0 sm:hover:-translate-y-4',
       offset: 'sm:mt-10 lg:mt-14',
       tape: 'rotate-3 right-8',
     },
     {
-      username: 'ninablack',
+      username: t('portfolio.philosophy.p3User', 'ninablack'),
       url: 'https://www.instagram.com/p/DctagdYDURs/?img_index=1',
       image: ninablackPost,
       profilePic: ninablackProfilePic,
-      likes: '1K',
+      likes: t('portfolio.philosophy.p3Likes', '1K'),
       caption: t(
         'portfolio.philosophy.p3Copy',
         'Mijn zaterdag in 20 foto’s, door de lens van @mirco_buyls 🌟📸',
       ),
-      tilt: 'sm:-rotate-3 sm:hover:rotate-0 sm:hover:-translate-y-3',
+      tilt: '-rotate-3 hover:rotate-0 sm:hover:-translate-y-3',
       offset: 'sm:mt-3 lg:mt-4',
       tape: '-rotate-2 left-24',
     },
   ];
 
+  // Instagram handle + CTA: under the manifesto on desktop, centred under
+  // the posts below lg
+  const handleAndCta = (
+    <>
+      <div className="mt-8 flex items-center justify-center gap-3 lg:justify-start">
+        <span className="h-px w-12 gold-bg opacity-60" />
+        <a
+          href={`https://www.instagram.com/${handle}/`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/40 hover:text-white/70 transition-colors"
+        >
+          @{handle}
+        </a>
+        <span className="h-px w-12 gold-bg opacity-60 lg:hidden" />
+      </div>
+
+      <ContactLink className="mt-8">
+        {t('portfolio.nightlifeCta.socials', 'Boost your socials')}
+      </ContactLink>
+    </>
+  );
+
   return (
-    <Section className="relative overflow-hidden text-white pt-3" bg="">
+    <Section id="socials" className="relative overflow-hidden text-white pt-16 sm:pt-3" bg="">
       {/* Safelight glow - the room this section lives in */}
       <div className="relative py-6 max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10 items-start">
         {/* Manifesto column */}
         <div
-          className="lg:col-span-5 lg:sticky lg:top-32"
+          className="text-center lg:col-span-5 lg:sticky lg:top-32 lg:text-left"
           data-aos="fade-right"
           data-aos-duration="600"
         >
@@ -88,28 +116,15 @@ export default function Philosophy() {
             </div>
           </div>
 
-          <p className="text-3xl sm:text-4xl lg:text-[2.65rem] font-black uppercase leading-[1.08] tracking-tight text-left">
+          <p className="text-3xl sm:text-4xl lg:text-[2.65rem] font-black uppercase leading-[1.08] tracking-tight">
             {t(
               'portfolio.philosophy.quote',
               'Posted by the biggest names',
             )}
           </p>
 
-          <div className="mt-8 flex items-center gap-3">
-            <span className="h-px w-12 gold-bg opacity-60" />
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/40 hover:text-white/70 transition-colors"
-            >
-              @{INSTAGRAM_HANDLE}
-            </a>
-          </div>
-
-          <ContactLink className="mt-8">
-            {t('portfolio.nightlifeCta.socials', 'Boost your socials')}
-          </ContactLink>
+          {/* Handle + CTA sit here on desktop; below lg they move under the posts */}
+          <div className="hidden lg:block">{handleAndCta}</div>
         </div>
 
         {/* Post stack */}
@@ -117,14 +132,14 @@ export default function Philosophy() {
           <div className="flex flex-col sm:flex-row sm:items-start gap-10 sm:gap-5 lg:gap-4">
             {posts.map((post, i) => (
               <a
-                key={post.username}
+                key={post.url}
                 href={post.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-aos="fade-up"
                 data-aos-duration="500"
                 data-aos-delay={150 + i * 100}
-                className={`group block sm:w-1/3 ${post.offset}`}
+                className={`group mx-auto block w-[70%] max-w-[16rem] sm:mx-0 sm:w-1/3 sm:max-w-none ${post.offset}`}
               >
                 <div
                   className={`relative bg-[#141416] border border-white/10 shadow-xl transition-all duration-500 ease-out px-1
@@ -139,8 +154,7 @@ export default function Philosophy() {
                   {/* Post header */}
                   <div className="flex items-center gap-2 px-2.5 py-2">
                     <img
-                      src={post.profilePic}
-                      alt={post.username}
+                      {...imageProps(avatars[i], post.profilePic, post.username, '24px')}
                       className="h-6 w-6 rounded-full object-cover border border-white/10"
                     />
                     <span className="text-xs font-semibold truncate">
@@ -150,8 +164,7 @@ export default function Philosophy() {
                   </div>
 
                   <img
-                    src={post.image}
-                    alt={post.caption}
+                    {...imageProps(images[i], post.image, post.caption, '(min-width: 768px) 25vw, 80vw')}
                     className="w-full aspect-8/9 object-cover"
                   />
 
@@ -173,6 +186,11 @@ export default function Philosophy() {
                 </p>
               </a>
             ))}
+          </div>
+
+          {/* Mobile/tablet: handle + CTA under the posts, centered */}
+          <div className="mt-12 text-center lg:hidden" data-aos="fade-up" data-aos-duration="500">
+            {handleAndCta}
           </div>
         </div>
       </div>

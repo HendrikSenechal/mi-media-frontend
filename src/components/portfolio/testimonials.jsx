@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Star } from 'lucide-react';
 import SectionHeader from '../general/section-header.jsx';
-import { getTestimonials } from '../../api/testimonials.js';
+import { getTestimonials, STAR_SLOTS } from '../../api/testimonials.js';
 import ContactLink from '../general/contact-link.jsx';
 
 // The "why trust us" beat - real couples' own words, placed after both
@@ -50,9 +50,10 @@ export default function Testimonials({
               &ldquo;
             </span>
 
-            <div className="-mt-3 mb-3 flex justify-center gap-1 sm:justify-start" aria-label={t('common.fiveStars', '5 out of 5 stars')}>
-              {Array.from({ length: 5 }).map((_, s) => (
-                <Star key={s} className="h-3.5 w-3.5 fill-current text-amber-400" aria-hidden="true" />
+            <div className="-mt-3 mb-3 flex justify-center gap-1 sm:justify-start" aria-label={t('common.starsOutOfFive', { count: item.stars, defaultValue: '{{count}} out of 5 stars' })}>
+              {STAR_SLOTS.map((s) => (
+                // The review's own count filled, the rest of the five faded
+                <Star key={s} className={`h-3.5 w-3.5 ${s < item.stars ? 'fill-current text-amber-400' : 'text-amber-400 opacity-30'}`} aria-hidden="true" />
               ))}
             </div>
 

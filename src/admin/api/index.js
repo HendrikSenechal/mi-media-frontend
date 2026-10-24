@@ -35,3 +35,27 @@ export const post = async (url, { arg }) => {
   const { data } = await axios.post(url, arg);
   return data;
 };
+
+export const deleteById = async (url, { arg: id }) => {
+  await axios.delete(`${url}/${id}`);
+};
+
+// Uploads one file as multipart form data (field "file"); onProgress gets 0-100
+export const putFile = async (url, { arg: { path, file, onProgress } }) => {
+  const form = new FormData();
+  form.append('file', file);
+  const { data } = await axios.put(`${url}/${path}`, form, {
+    onUploadProgress: (e) => onProgress?.(e.total ? Math.round((e.loaded / e.total) * 100) : 0),
+  });
+  return data;
+};
+
+export const put = async (url, { arg }) => {
+  const { data } = await axios.put(url, arg);
+  return data;
+};
+
+export const patch = async (url, { arg: { id, ...body } }) => {
+  const { data } = await axios.patch(`${url}/${id}`, body);
+  return data;
+};

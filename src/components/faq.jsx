@@ -1,19 +1,21 @@
 import { useState } from 'react';
-import { faqs } from '../api/faq.js';
 import { useTranslation } from 'react-i18next';
 import Section from './general/section.jsx';
 import ContactLink from './general/contact-link.jsx';
+import { usePageList } from '../api/page-lists.js';
 
 export default function FAQAccordion() {
   const { t } = useTranslation();
   const [openIndex, setOpenIndex] = useState(0);
+  // The questions are a list managed in the admin (api/page-lists.js)
+  const faqs = usePageList('about', 'faq');
 
   const toggle = (index) => {
     setOpenIndex(index === openIndex ? null : index);
   };
 
   return (
-    <Section bg="black" py="py-20 md:py-28" containerClassName="max-w-4xl">
+    <Section id="faq" bg="black" py="py-20 md:py-28" containerClassName="max-w-4xl">
       {/* Section header — gold-rule eyebrow + uppercase title, like the
           other section headers on the page, in white */}
       <div className="mb-12">
@@ -32,7 +34,7 @@ export default function FAQAccordion() {
           const isOpen = openIndex === index;
 
           return (
-            <li key={index} className="border-t border-white/10 last:border-b">
+            <li key={faq.id} className="border-t border-white/10 last:border-b">
               <button
                 type="button"
                 onClick={() => toggle(index)}
@@ -44,7 +46,7 @@ export default function FAQAccordion() {
                     isOpen ? 'text-white' : 'text-white/80 group-hover:text-white'
                   }`}
                 >
-                  {t(faq.question)}
+                  {faq.question}
                 </span>
 
                 <span
@@ -63,7 +65,7 @@ export default function FAQAccordion() {
               >
                 <div className="overflow-hidden">
                   <p className="max-w-3xl text-[14px] leading-relaxed text-neutral-400 md:text-[15px]">
-                    {t(faq.answer)}
+                    {faq.answer}
                   </p>
                 </div>
               </div>

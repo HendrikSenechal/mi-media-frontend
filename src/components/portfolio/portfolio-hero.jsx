@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import FullImage from '../general/full-image.jsx';
 
 /**
  * PortfolioHero
@@ -24,8 +25,12 @@ const BADGE_RIGHT = 24;
 const BADGE_TOP_MD = 100;
 const BADGE_RIGHT_MD = 150;
 
+// `image`: the hero photo from the backend ({ src, srcSet, alt }); `imageSrc`
+// and `imageAlt` are the bundled photo and its text, used until it loads
 export default function PortfolioHero({
+  image,
   imageSrc,
+  imageAlt = '',
   eyebrowPrefix,
   eyebrowAccent,
   eyebrowClassName = '',
@@ -45,9 +50,16 @@ export default function PortfolioHero({
     <div
       // The navbar keeps its white logo while this dark hero is behind it.
       data-nav-hero
-      className="relative flex h-screen min-h-160 w-full flex-col justify-end overflow-hidden bg-cover bg-center pb-24 sm:pb-28 md:pb-36"
-      style={{ backgroundImage: `url(${imageSrc})` }}
+      className="relative flex h-screen min-h-160 w-full flex-col justify-end overflow-hidden pb-24 sm:pb-28 md:pb-36"
     >
+      {/* The largest thing on screen: load it first */}
+      <FullImage
+        image={image}
+        fallbackSrc={imageSrc}
+        alt={imageAlt}
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
       <div className="absolute inset-0 bg-linear-to-t from-black via-black/40 to-transparent" />
 
       <ScrollBadge

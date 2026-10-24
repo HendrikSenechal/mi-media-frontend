@@ -19,8 +19,9 @@ const variants = {
 };
 
 // Language dropdown: swaps the /:lang segment of the current URL, so the
-// visitor stays on the same page in the other language.
-export default function LanguageSwitcher({ variant = 'light' }) {
+// visitor stays on the same page in the other language. `placement`: open
+// the menu below the button ('bottom') or above it ('top').
+export default function LanguageSwitcher({ variant = 'light', placement = 'bottom' }) {
   const { i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -51,7 +52,7 @@ export default function LanguageSwitcher({ variant = 'light' }) {
 
       {open ? (
         <div
-          className={`absolute left-1/2 z-50 mt-2 w-40 -translate-x-1/2 overflow-hidden rounded-xl border shadow-lg sm:left-auto sm:right-0 sm:translate-x-0 ${styles.menu}`}
+          className={`absolute left-1/2 z-50 ${placement === 'top' ? 'bottom-full mb-2' : 'mt-2'} w-40 -translate-x-1/2 overflow-hidden rounded-xl border shadow-lg sm:left-auto sm:right-0 sm:translate-x-0 ${styles.menu}`}
         >
           {languages.map((l) => (
             <button

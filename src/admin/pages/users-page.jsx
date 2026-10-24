@@ -1,0 +1,323 @@
+import { useEffect, useState } from 'react';
+import useSWR, { useSWRConfig } from 'swr';
+import { KeyRound, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import * as api from '../api/index.js';
+import { useAuth } from '../contexts/auth.js';
+import ErrorMessage from '../components/error-message.jsx';
+import Loader from '../components/loader.jsx';
+import UserAvatar from '../components/user-avatar.jsx';
+import { ADMIN_NS } from '../i18n/index.js';
+
+const ROLES = ['ADMINISTRATOR', 'EDITOR'];
+const MIN_PASSWORD = 8;
+
+const inputClass =
+  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900';
+const buttonClass =
+  'cursor-pointer rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200 disabled:cursor-wait disabled:opacity-70';
+const secondaryClass =
+  'cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-5 py-2 font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10';
+const actionClass =
+  'flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-neutral-500 admin-dark:text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-900 admin-dark:hover:bg-white/10 admin-dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
+
+function Field({ id, label, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A dialog over the page; closes on Escape or a click outside it (unless
+ * it's busy saving).
+ */
+function Dialog({ title, onClose, busy, onSubmit, children }) {
+  const { t } = useTranslation(ADMIN_NS);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' && !busy) onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose, busy]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="user-dialog-title"
+        className="admin-menu-in flex max-h-full w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-xl"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="user-dialog-title" className="text-lg font-bold">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={busy}
+            aria-label={t('users.close')}
+            className="cursor-pointer rounded-full p-1.5 text-neutral-500 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+        {children}
+      </form>
+    </div>
+  );
+}
+
+// New account, or the details, role and status of an existing one
+function UserDialog({ user, self, onClose, onSaved }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const creating = !user;
+  const [values, setValues] = useState({
+    name: user?.name ?? '',
+    lastname: user?.lastname ?? '',
+    email: user?.email ?? '',
+    role: user?.role ?? 'EDITOR',
+    active: user?.active ?? true,
+    password: '',
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+
+  const missing = !values.name.trim() || !values.lastname.trim() || !values.email.trim();
+  const shortPassword = creating && values.password.length < MIN_PASSWORD;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (missing || shortPassword) {
+      setError(t(missing ? 'users.errors.required' : 'users.errors.passwordLength', { count: MIN_PASSWORD }));
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const { password, ...details } = values;
+      if (creating) await api.post('users', { arg: { ...details, active: undefined, password } });
+      else await api.patch('users', { arg: { id: user.id, ...details } });
+      await onSaved();
+      onClose();
+    } catch (err) {
+      setError(err);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog title={t(creating ? 'users.createTitle' : 'users.editTitle')} onClose={onClose} busy={saving} onSubmit={submit}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="user-name" label={t('settings.account.name')}>
+          <input id="user-name" value={values.name} onChange={set('name')} autoComplete="off" className={inputClass} />
+        </Field>
+        <Field id="user-lastname" label={t('settings.account.lastname')}>
+          <input id="user-lastname" value={values.lastname} onChange={set('lastname')} autoComplete="off" className={inputClass} />
+        </Field>
+      </div>
+      <Field id="user-email" label={t('settings.account.email')}>
+        <input id="user-email" type="email" value={values.email} onChange={set('email')} autoComplete="off" className={inputClass} />
+      </Field>
+      <Field id="user-role" label={t('users.role')}>
+        <select id="user-role" value={values.role} onChange={set('role')} disabled={self} className={inputClass}>
+          {ROLES.map((role) => (
+            <option key={role} value={role}>{t(`roles.${role}`)}</option>
+          ))}
+        </select>
+        {self && <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{t('users.selfRole')}</p>}
+      </Field>
+      {creating ? (
+        <Field id="user-password" label={t('users.password')}>
+          <input id="user-password" type="password" value={values.password} onChange={set('password')} autoComplete="new-password" className={inputClass} />
+          <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{t('users.passwordHint', { count: MIN_PASSWORD })}</p>
+        </Field>
+      ) : (
+        <label className={`flex items-center gap-2 text-sm ${self ? 'opacity-60' : 'cursor-pointer'}`}>
+          <input type="checkbox" checked={values.active} onChange={set('active')} disabled={self} className="size-4 accent-gold-300" />
+          {t('users.activeLabel')}
+        </label>
+      )}
+
+      {error && <ErrorMessage error={error} />}
+      <div className="flex flex-wrap justify-end gap-3">
+        <button type="button" onClick={onClose} disabled={saving} className={secondaryClass}>{t('users.cancel')}</button>
+        <button type="submit" disabled={saving} className={buttonClass}>
+          {saving ? t('settings.saving') : t(creating ? 'users.create' : 'users.save')}
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+// A new password for another account
+function PasswordDialog({ user, onClose }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const [password, setPassword] = useState('');
+  const [repeat, setRepeat] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (password.length < MIN_PASSWORD) return setError(t('users.errors.passwordLength', { count: MIN_PASSWORD }));
+    if (password !== repeat) return setError(t('users.errors.passwordMatch'));
+    setSaving(true);
+    setError(null);
+    try {
+      await api.put(`users/${user.id}/password`, { arg: { newPassword: password } });
+      onClose();
+    } catch (err) {
+      setError(err);
+      setSaving(false);
+    }
+    return undefined;
+  };
+
+  return (
+    <Dialog title={t('users.passwordTitle', { name: `${user.name} ${user.lastname}` })} onClose={onClose} busy={saving} onSubmit={submit}>
+      <Field id="new-password" label={t('users.newPassword')}>
+        <input id="new-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" className={inputClass} />
+      </Field>
+      <Field id="repeat-password" label={t('users.repeatPassword')}>
+        <input id="repeat-password" type="password" value={repeat} onChange={(e) => setRepeat(e.target.value)} autoComplete="new-password" className={inputClass} />
+      </Field>
+      {error && <ErrorMessage error={error} />}
+      <div className="flex flex-wrap justify-end gap-3">
+        <button type="button" onClick={onClose} disabled={saving} className={secondaryClass}>{t('users.cancel')}</button>
+        <button type="submit" disabled={saving} className={buttonClass}>{saving ? t('settings.saving') : t('users.setPassword')}</button>
+      </div>
+    </Dialog>
+  );
+}
+
+/**
+ * Users: every account of the webapp, for administrators. Add an account,
+ * change its details, role or status (an inactive account can't sign in),
+ * set its password, or delete it. Your own account can't be deactivated,
+ * demoted or deleted here, and the backend keeps at least one active
+ * administrator.
+ */
+export default function UsersPage() {
+  const { t } = useTranslation(ADMIN_NS);
+  const { user: me } = useAuth();
+  const isAdmin = me?.role === 'ADMINISTRATOR';
+  const { mutate: mutateKey } = useSWRConfig();
+  // Only administrators can see the accounts
+  const { data: users, error, mutate } = useSWR(isAdmin ? 'users' : null, api.getAll);
+  // { type: 'create' | 'edit' | 'password', user }
+  const [dialog, setDialog] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+
+  const remove = async (user) => {
+    if (!window.confirm(t('users.deleteConfirm', { name: `${user.name} ${user.lastname}` }))) return;
+    setDeleting(user.id);
+    setActionError(null);
+    try {
+      await api.deleteById('users', { arg: user.id });
+      await mutate();
+    } catch (err) {
+      setActionError(err);
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  // After a change to your own account, the top bar shows it too
+  const saved = async (user) => {
+    await mutate();
+    if (user?.id === me?.id) await mutateKey('users/me');
+  };
+
+  if (me && !isAdmin) {
+    return (
+      <div className="p-6">
+        <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <h1 className="text-2xl font-bold">{t('users.title')}</h1>
+          <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('users.adminOnly')}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <div>
+          <h1 className="text-2xl font-bold">{t('users.title')}</h1>
+          <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('users.subtitle')}</p>
+        </div>
+        <button type="button" onClick={() => setDialog({ type: 'create' })} className={`${buttonClass} flex items-center gap-2`}>
+          <Plus className="size-4" />
+          {t('users.add')}
+        </button>
+      </div>
+
+      <ErrorMessage error={error || actionError} />
+
+      {!users && !error ? (
+        <Loader />
+      ) : (
+        <ul className="flex flex-col gap-2 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+          {(users ?? []).map((user) => {
+            const self = user.id === me?.id;
+            return (
+              <li key={user.id} className="flex flex-wrap items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
+                <UserAvatar user={user} className={`size-11 text-sm ${user.active ? '' : 'opacity-50 grayscale'}`} />
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">
+                    <span className="truncate">{user.name} {user.lastname}</span>
+                    {self && <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('users.you')}</span>}
+                  </p>
+                  <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{user.email}</p>
+                </div>
+                <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2.5 py-1 text-xs font-semibold">{t(`roles.${user.role}`, { defaultValue: user.role })}</span>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    user.active
+                      ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400'
+                      : 'bg-neutral-100 text-neutral-500 admin-dark:bg-white/10 admin-dark:text-neutral-400'
+                  }`}
+                >
+                  {t(user.active ? 'users.active' : 'users.inactive')}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => setDialog({ type: 'edit', user })} className={actionClass}>
+                    <Pencil className="size-3.5" />
+                    {t('users.edit')}
+                  </button>
+                  <button type="button" onClick={() => setDialog({ type: 'password', user })} className={actionClass}>
+                    <KeyRound className="size-3.5" />
+                    {t('users.passwordAction')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(user)}
+                    disabled={self || deleting === user.id}
+                    title={self ? t('users.selfDelete') : undefined}
+                    className={`${actionClass} hover:bg-red-50! hover:text-red-600! admin-dark:hover:bg-red-950/40! admin-dark:hover:text-red-400!`}
+                  >
+                    <Trash2 className="size-3.5" />
+                    {t('users.delete')}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {(dialog?.type === 'create' || dialog?.type === 'edit') && (
+        <UserDialog user={dialog.user} self={dialog.user?.id === me?.id} onClose={() => setDialog(null)} onSaved={() => saved(dialog.user)} />
+      )}
+      {dialog?.type === 'password' && <PasswordDialog user={dialog.user} onClose={() => setDialog(null)} />}
+    </div>
+  );
+}

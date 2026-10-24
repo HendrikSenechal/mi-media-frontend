@@ -1,36 +1,207 @@
-import { NavLink } from 'react-router-dom';
-import { LayoutDashboard } from 'lucide-react';
-import logo from '../../assets/logo.png';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import useSWR from 'swr';
+import { ChevronDown, Images, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UsersRound } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import * as api from '../api/index.js';
+import { ADMIN_NS } from '../i18n/index.js';
+import { useAuth } from '../contexts/auth.js';
+import { useAdminPath } from '../paths.js';
+import AltLogo from './alt-logo.jsx';
 
-// Add new admin pages here
+// Add new admin pages here (labels live in the admin locales under "nav").
+// `pages`: a menu of the website pages instead of a link of its own.
+// `adminOnly`: only shown to administrators.
 const links = [
-  { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
+  { to: '/dashboard', labelKey: 'nav.dashboard', Icon: LayoutDashboard },
+  { to: '/paginas', labelKey: 'nav.pages', Icon: Images, pages: true },
+  { to: '/lijst', labelKey: 'nav.list', Icon: ListChecks },
+  { to: '/gebruikers', labelKey: 'nav.users', Icon: UsersRound, adminOnly: true },
+  { to: '/instellingen', labelKey: 'nav.settings', Icon: Settings },
 ];
 
-export default function Sidebar() {
-  return (
-    <nav className="flex w-64 shrink-0 flex-col bg-neutral-950 p-4 text-white">
-      <div className="mb-6 flex justify-center">
-        <img src={logo} alt="Mirco Photo" className="h-28 w-auto" draggable="false" />
-      </div>
+const STORAGE_KEY = 'adminSidebarCollapsed';
 
-      <ul className="flex flex-1 flex-col gap-1">
-        {links.map(({ to, label, Icon }) => (
+function readCollapsed() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+// `current`: one of its pages is shown (white text, the page itself gets
+// the gradient)
+const itemClass = (active, collapsed, current = false) => `flex w-full cursor-pointer items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors ${
+  collapsed ? 'justify-center px-0' : 'px-3'
+} ${
+  active
+    ? 'bg-gold-gradient text-(color:--admin-on-accent)'
+    : `${current ? 'text-white' : 'text-white/75'} hover:bg-white/10 hover:text-white`
+}`;
+
+/**
+ * "Pages": opens a menu of the website pages (no page of its own); choosing
+ * one opens its editor. Open by itself while one of them is shown. With
+ * the sidebar collapsed, the menu opens as a panel next to the icon.
+ */
+function PagesNavItem({ to, labelKey, Icon, collapsed, onNavigate }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const { pathname } = useLocation();
+  const { data: definitions } = useSWR('pages', api.getById);
+  const onPages = pathname.startsWith(adminPath(to));
+  const [open, setOpen] = useState(onPages);
+  const panelRef = useRef(null);
+
+  // Opens when one of its pages is shown (e.g. after a direct link)
+  useEffect(() => {
+    if (onPages) setOpen(true);
+  }, [onPages]);
+
+  // The collapsed panel closes on a click outside it or Escape
+  useEffect(() => {
+    if (!collapsed || !open) return undefined;
+    const onClick = (e) => {
+      if (!panelRef.current?.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [collapsed, open]);
+
+  const choose = () => {
+    if (collapsed) setOpen(false);
+    onNavigate?.();
+  };
+
+  const pageLinks = (definitions ?? []).map((d) => (
+    <li key={d.page}>
+      <NavLink
+        to={adminPath(`${to}/${d.page}`)}
+        onClick={choose}
+        className={({ isActive }) => `block truncate rounded-lg px-3 py-1.5 text-sm transition-colors ${
+          isActive ? 'bg-gold-gradient font-medium text-(color:--admin-on-accent)' : 'text-white/70 hover:bg-white/10 hover:text-white'
+        }`}
+      >
+        {t(`pages.pageNames.${d.page}`, { defaultValue: d.label })}
+      </NavLink>
+    </li>
+  ));
+
+  return (
+    <li ref={panelRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        title={collapsed ? t(labelKey) : undefined}
+        aria-label={collapsed ? t(labelKey) : undefined}
+        className={itemClass(false, collapsed, onPages)}
+      >
+        <Icon className="size-4 shrink-0" />
+        {!collapsed && (
+          <>
+            <span className="truncate">{t(labelKey)}</span>
+            <ChevronDown className={`ml-auto size-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+          </>
+        )}
+      </button>
+
+      {open && !collapsed && <ul className="mt-1 ml-5 flex flex-col gap-0.5 border-l border-white/10 pl-3">{pageLinks}</ul>}
+
+      {open && collapsed && (
+        <div className="admin-menu-in absolute top-0 left-full z-40 ml-2 w-52 rounded-xl border border-white/10 bg-neutral-900 p-1.5 shadow-xl">
+          <p className="px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-white/40">{t(labelKey)}</p>
+          <ul className="flex flex-col gap-0.5">{pageLinks}</ul>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The menu links; shared by the desktop sidebar and the mobile menu. */
+export function NavItems({ collapsed = false, onNavigate }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMINISTRATOR';
+
+  return (
+    <ul className="flex flex-1 flex-col gap-1">
+      {links.filter((link) => !link.adminOnly || isAdmin).map(({ to, labelKey, Icon, pages }) =>
+        pages ? (
+          <PagesNavItem key={to} to={to} labelKey={labelKey} Icon={Icon} collapsed={collapsed} onNavigate={onNavigate} />
+        ) : (
           <li key={to}>
             <NavLink
-              to={to}
-              className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                isActive
-                  ? 'bg-gold-gradient text-white shadow-md shadow-gold-300/20'
-                  : 'text-white/75 hover:bg-white/10 hover:text-white'
-              }`}
+              to={adminPath(to)}
+              onClick={onNavigate}
+              // With the labels hidden, the name shows as a tooltip instead
+              title={collapsed ? t(labelKey) : undefined}
+              aria-label={collapsed ? t(labelKey) : undefined}
+              className={({ isActive }) => itemClass(isActive, collapsed)}
             >
-              <Icon className="size-4" />
-              {label}
+              <Icon className="size-4 shrink-0" />
+              {!collapsed && <span className="truncate">{t(labelKey)}</span>}
             </NavLink>
           </li>
-        ))}
-      </ul>
+        ),
+      )}
+    </ul>
+  );
+}
+
+// Desktop sidebar; on small screens the mobile menu (mobile-nav.jsx) takes over
+export default function Sidebar() {
+  const { t } = useTranslation(ADMIN_NS);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+
+  const toggle = () => {
+    setCollapsed((current) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, String(!current));
+      } catch {
+        // not remembered, but still toggled for this visit
+      }
+      return !current;
+    });
+  };
+
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const toggleLabel = t(collapsed ? 'nav.expand' : 'nav.collapse');
+
+  return (
+    <nav
+      className={`hidden shrink-0 flex-col bg-neutral-950 text-white transition-[width] duration-300 ease-in-out md:flex ${
+        collapsed ? 'w-16 p-2' : 'w-64 p-4'
+      }`}
+    >
+      <div className={`flex justify-center ${collapsed ? 'mb-6 pt-3' : 'mb-5 pt-4 pr-1'}`}>
+        <AltLogo className={`h-auto transition-[width] duration-300 ${collapsed ? 'w-10' : 'w-26'}`} />
+      </div>
+
+      <NavItems collapsed={collapsed} />
+
+      <button
+        type="button"
+        onClick={toggle}
+        title={toggleLabel}
+        aria-label={toggleLabel}
+        aria-expanded={!collapsed}
+        className={`mt-4 flex cursor-pointer items-center gap-3 rounded-lg py-2 text-sm text-white/60 transition-colors hover:bg-white/10 hover:text-white ${
+          collapsed ? 'justify-center px-0' : 'px-3'
+        }`}
+      >
+        <ToggleIcon className="size-4 shrink-0" />
+        {!collapsed && <span>{toggleLabel}</span>}
+      </button>
     </nav>
   );
 }

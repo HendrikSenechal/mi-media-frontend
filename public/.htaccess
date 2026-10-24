@@ -36,6 +36,15 @@ DirectorySlash Off
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+
+  # The webapp (admin) never shows up in search results, also for bots that
+  # don't run JavaScript (the app itself adds a robots meta tag too). Matched
+  # on the requested address (THE_REQUEST): the rewrite above turns these
+  # URLs into /index.html internally. With or without a language (/nl/login,
+  # /login).
+  <If "%{THE_REQUEST} =~ m#^\S+ /((nl|en)/)?(login|dashboard|paginas|lijst|gebruikers|instellingen)([/?\s]|$)#">
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </If>
 </IfModule>
 
 <IfModule mod_deflate.c>

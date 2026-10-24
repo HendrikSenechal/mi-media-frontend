@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import SectionHeader from './general/section-header.jsx';
+import { imageProps } from '../api/page-images.js';
 
 // Behind-the-scenes photos from src/assets/about/bts/, in file name order
 // (bts-1, bts-2, ...). bts-<n> uses aboutPage.btsCaption<n> / btsAlt<n> when
@@ -17,18 +18,25 @@ const btsPhotos = Object.entries(
  * cards with a short caption, on the page's own background. The first
  * photo is wide; the rest fill the grid one column each.
  */
-export default function AboutBts() {
+// `images`: the photos from the backend, in order; any missing one falls back
+// to the bundled photo with the same number
+export default function AboutBts({ images = [] }) {
   const { t, i18n } = useTranslation();
   const optional = (key) => (i18n.exists(key) ? t(key) : '');
 
-  const photos = btsPhotos.map(({ url, n }) => ({
-    src: url,
+  const photos = btsPhotos.map(({ url, n }, i) => ({
+    // The first photo is two columns wide
+    ...imageProps(
+      images[i],
+      url,
+      optional(`aboutPage.btsAlt${n}`) || t('aboutPage.btsEyebrow'),
+      i === 0 ? '(min-width: 768px) 66vw, 100vw' : '(min-width: 768px) 33vw, 100vw',
+    ),
     caption: optional(`aboutPage.btsCaption${n}`),
-    alt: optional(`aboutPage.btsAlt${n}`) || t('aboutPage.btsEyebrow'),
   }));
 
   return (
-    <section className="pt-20 pb-28 md:pt-28 md:pb-36">
+    <section id="bts" className="pt-20 pb-28 md:pt-28 md:pb-36">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeader label={t('aboutPage.btsEyebrow')} title={t('aboutPage.btsTitle')} />
 
@@ -45,6 +53,8 @@ export default function AboutBts() {
             >
               <img
                 src={photo.src}
+                srcSet={photo.srcSet}
+                sizes={photo.sizes}
                 alt={photo.alt}
                 loading="lazy"
                 // Most photos are portrait: crop from just above center so

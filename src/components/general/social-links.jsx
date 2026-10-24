@@ -1,8 +1,10 @@
-import { socialLinks } from '../../api/site.js';
+import { useSocialLinks } from '../../api/site.js';
 
 // Row of social profile icons. Colours come from the caller so the same
 // list works on the light menu, the dark footer and the about section.
 export default function SocialLinks({ className = '', linkClassName = '', iconClassName = 'h-5 w-5' }) {
+  const socialLinks = useSocialLinks();
+
   return (
     <ul className={`flex items-center ${className}`}>
       {socialLinks.map((link) => (

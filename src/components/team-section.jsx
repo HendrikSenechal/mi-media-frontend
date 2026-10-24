@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Pagination } from 'swiper/modules';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import 'swiper/css';
-import 'swiper/css/pagination';
 
 import EditorialHeader from './general/editorial-header.jsx';
+import { imageProps } from '../api/page-images.js';
+import { usePageList } from '../api/page-lists.js';
 
 // Team photos by member key (src/assets/about/crew/presspic-<key>.jpg). Globbed instead
 // of imported so a missing photo shows a placeholder rather than breaking
@@ -12,17 +14,39 @@ import EditorialHeader from './general/editorial-header.jsx';
 const photos = import.meta.glob('../assets/about/crew/presspic-*.jpg', { eager: true, query: '?url', import: 'default' });
 const photoFor = (key) => photos[`../assets/about/crew/presspic-${key}.jpg`];
 
-export default function TeamSection() {
-  const { t } = useTranslation();
+const arrowClass =
+  'flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-neutral-400 text-neutral-900 transition-colors hover:border-gold-200 hover:bg-gold-200 hover:text-white';
 
-  const members = [
-    { key: 'mirco', name: t('home.about.title'), role: t('team.mircoRole') },
-    { key: 'hendrik', name: 'Hendrik Senechal', role: t('team.hendrikRole') },
-    { key: 'matteo', name: 'Matteo Ferrante', role: t('team.matteoRole') },
-  ].map((m) => ({ ...m, image: photoFor(m.key) }));
+/**
+ * TeamSection
+ * The crew as an endless slider of rounded portrait cards, name and role
+ * underneath. The slider runs the full width of the screen, one card gap
+ * from the left edge; round arrows below it page through.
+ */
+// Swiper's loop needs more slides than fit on screen
+const MIN_SLIDES = 10;
+
+// `images`: the team photos from the backend, by slot. The members are a
+// list managed in the admin (api/page-lists.js), each with its own photo
+// slot; the original members fall back to their bundled photo.
+export default function TeamSection({ images = [] }) {
+  const { t } = useTranslation();
+  const [swiper, setSwiper] = useState(null);
+
+  const members = usePageList('about', 'team').map((m) => ({
+    ...m,
+    image: m.photo ? images[m.photo - 1] : undefined,
+    fallback: photoFor(m.id),
+  }));
+
+  // The crew repeated until there are enough slides for the loop; the
+  // copies are hidden from screen readers.
+  const slides = members.length
+    ? Array.from({ length: Math.max(2, Math.ceil(MIN_SLIDES / members.length)) }, () => members).flat()
+    : [];
 
   return (
-    <section className="bg-[#ededed] text-neutral-900 py-20 md:py-28">
+    <section id="team" className="overflow-x-clip bg-[#ededed] text-neutral-900 py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <EditorialHeader eyebrow={t('team.eyebrow')} title={t('team.title')} className="mb-4" />
         <p className="mb-14 max-w-xl text-lg leading-relaxed text-neutral-600" data-aos="fade-up">
@@ -30,27 +54,33 @@ export default function TeamSection() {
         </p>
 
         <Swiper
-          modules={[Pagination]}
-          slidesPerView={1.7}
+          onSwiper={setSwiper}
+          loop
+          grabCursor
+          slidesPerView={1.25}
           spaceBetween={14}
-          rewind
-          pagination={{ clickable: true }}
           breakpoints={{
-            480: { slidesPerView: 2, spaceBetween: 16 },
-            640: { slidesPerView: 2.4, spaceBetween: 18 },
-            900: { slidesPerView: 3, spaceBetween: 24 },
+            480: { slidesPerView: 1.8, spaceBetween: 16 },
+            768: { slidesPerView: 2.5, spaceBetween: 20 },
+            1024: { slidesPerView: 3.6, spaceBetween: 24 },
+            1440: { slidesPerView: 4.6, spaceBetween: 24 },
           }}
-          className="pb-14!"
+          // The full width of the screen; cards run off the right edge. The
+          // left padding equals spaceBetween at each breakpoint, so the first
+          // card is as far from the edge as the cards are from each other
+          // (also after sliding, unlike Swiper's slidesOffsetBefore in loop mode)
+          className="pl-[14px]! min-[480px]:pl-4! md:pl-5! lg:pl-6!"
+          style={{ marginLeft: 'calc(50% - 50vw)', marginRight: 'calc(50% - 50vw)' }}
           aria-label={t('team.membersLabel', 'Team members')}
         >
-          {members.map((member) => (
-            <SwiperSlide key={member.key} className="h-auto">
+          {slides.map((member, i) => (
+            <SwiperSlide key={i} className="h-auto" aria-hidden={i >= members.length || undefined}>
               <figure className="group">
-                <div className="relative aspect-3/4 w-full overflow-hidden rounded-sm bg-neutral-300 shadow-lg">
-                  {member.image ? (
+                <div className="relative aspect-4/5 w-full overflow-hidden rounded-2xl bg-neutral-300">
+                  {member.image || member.fallback ? (
                     <img
-                      src={member.image}
-                      alt={member.name}
+                      {...imageProps(member.image, member.fallback, member.name, '(min-width: 1440px) 22vw, (min-width: 1024px) 28vw, (min-width: 768px) 40vw, 80vw')}
+                      draggable="false"
                       className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   ) : (
@@ -72,6 +102,15 @@ export default function TeamSection() {
             </SwiperSlide>
           ))}
         </Swiper>
+
+        <div className="mt-8 flex gap-3">
+          <button type="button" onClick={() => swiper?.slidePrev()} className={arrowClass} aria-label={t('team.previous')}>
+            <ArrowLeft className="h-4.5 w-4.5" />
+          </button>
+          <button type="button" onClick={() => swiper?.slideNext()} className={arrowClass} aria-label={t('team.next')}>
+            <ArrowRight className="h-4.5 w-4.5" />
+          </button>
+        </div>
       </div>
     </section>
   );

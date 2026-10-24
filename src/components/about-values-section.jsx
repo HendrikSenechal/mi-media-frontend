@@ -18,7 +18,7 @@ export default function AboutValuesSection() {
   ];
 
   return (
-    <section className="text-neutral-900 pt-28 pb-20 md:pt-36 md:pb-28">
+    <section id="values" className="text-neutral-900 pt-28 pb-20 md:pt-36 md:pb-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Header + lead + CTA */}
