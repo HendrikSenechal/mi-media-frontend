@@ -10,9 +10,13 @@ import SectionHeader from './general/section-header.jsx';
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { Building2, CalendarClock, Mail, Plus, Receipt, User, X } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const EMPTY_DAY = { start: '', end: '' };
+
+// The backend keeps every request for the webapp (Aanvragen), next to the
+// email that send_email.php sends
+const API_URL = import.meta.env.VITE_API_URL;
 
 // EU VAT number: 2-letter country code + 8-12 digits/letters once dots,
 // spaces and dashes are ignored (BE0123.456.789, NL123456789B01, ...).
@@ -298,6 +302,9 @@ export default function ContactForm({
   const hasCompany = watch('hasCompany');
   const hasDates = watch('hasDates');
 
+  // Spam trap: a field people never see, which bots fill in
+  const trapRef = useRef(null);
+
   const onSubmit = async (data) => {
     setSubmitStatus(null);
     try {
@@ -323,12 +330,31 @@ export default function ContactForm({
       };
       // Absolute path: the form lives under /:lang/contact, and the PHP
       // script is served from the site root (public/send_email.php).
-      const res = await fetch('/send_email.php', {
+      const sendEmail = fetch('/send_email.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(payload).toString(),
+      }).then((res) => {
+        if (!res.ok) throw new Error(`send_email.php responded ${res.status}`);
       });
-      if (!res.ok) throw new Error(`send_email.php responded ${res.status}`);
+      // The same request as JSON (eventDays as a real list) for the webapp
+      const saveRequest = API_URL
+        ? fetch(`${API_URL}/requests`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...payload,
+            ...(data.hasDates && { eventDays: data.eventDays || [] }),
+            website: trapRef.current?.value || undefined,
+          }),
+        }).then((res) => {
+          if (!res.ok) throw new Error(`requests responded ${res.status}`);
+        })
+        : Promise.reject(new Error('No API configured'));
+      // Sent when at least one of the two arrived: the email or the webapp
+      const results = await Promise.allSettled([sendEmail, saveRequest]);
+      results.filter((r) => r.status === 'rejected').forEach((r) => console.error('Error:', r.reason));
+      if (results.every((r) => r.status === 'rejected')) throw results[0].reason;
       setSubmitStatus('success');
       reset({ ...data, eventDays: [EMPTY_DAY] });
     } catch (err) {
@@ -376,6 +402,7 @@ export default function ContactForm({
           />
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate className={isPage ? 'space-y-4' : 'space-y-6'} data-aos="fade-up">
+            <input ref={trapRef} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
             {/* Name fields */}
             <div className={`grid md:grid-cols-2 ${isPage ? 'grid-cols-2 gap-4' : 'grid-cols-1 gap-6'}`}>
               <div>

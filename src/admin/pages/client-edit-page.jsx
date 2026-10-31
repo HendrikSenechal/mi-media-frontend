@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
 import { ArrowLeft, Building2, MapPin, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { clientErrorKey, formatEnterpriseNumber, formatTelephone } from '../clients.js';
+import { clientFromRequest, requestName } from '../requests.js';
 
 const COUNTRIES = ['BE', 'NL', 'FR', 'DE', 'LU'];
 
@@ -59,13 +60,13 @@ const toValues = (client) =>
     }),
   );
 
-function ClientForm({ client }) {
+function ClientForm({ client, fromRequest }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const navigate = useNavigate();
   const { mutate } = useSWRConfig();
   const creating = !client;
-  const [values, setValues] = useState(client ? toValues(client) : EMPTY);
+  const [values, setValues] = useState(client ? toValues(client) : { ...EMPTY, ...(fromRequest && clientFromRequest(fromRequest)) });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const company = values.type === 'company';
@@ -107,8 +108,10 @@ function ClientForm({ client }) {
       }).map(([key, value]) => [key, typeof value === 'string' && !value.trim() ? null : value]),
     );
     try {
-      const saved = creating ? await api.post('clients', { arg: body }) : await api.patch('clients', { arg: { id: client.id, ...body } });
-      await mutate((key) => typeof key === 'string' && key.startsWith('clients'), undefined, { revalidate: true });
+      const saved = creating
+        ? await api.post('clients', { arg: { ...body, ...(fromRequest && { requestId: fromRequest.id }) } })
+        : await api.patch('clients', { arg: { id: client.id, ...body } });
+      await mutate((key) => typeof key === 'string' && (key.startsWith('clients') || key.startsWith('requests')), undefined, { revalidate: true });
       navigate(adminPath(`/klanten/${saved.id}`), { replace: true });
     } catch (err) {
       const key = clientErrorKey(err);
@@ -117,7 +120,7 @@ function ClientForm({ client }) {
     }
   };
 
-  const backTo = adminPath(creating ? '/klanten' : `/klanten/${client.id}`);
+  const backTo = adminPath(fromRequest ? `/aanvragen/${fromRequest.id}` : creating ? '/klanten' : `/klanten/${client.id}`);
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
@@ -143,6 +146,12 @@ function ClientForm({ client }) {
       </div>
 
       {error && <ErrorMessage error={error} />}
+
+      {fromRequest && (
+        <p className="rounded-xl border border-gold-200/60 bg-gold-50/40 admin-dark:bg-white/5 px-4 py-3 text-sm">
+          {t('clients.fromRequest', { name: requestName(fromRequest) })}
+        </p>
+      )}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
@@ -206,7 +215,7 @@ function ClientForm({ client }) {
 
         <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="text-lg font-bold">{t('clients.fields.address')}</h2>
-          <AddressSearch onSelect={pickAddress} disabled={saving} />
+          <AddressSearch onSelect={pickAddress} disabled={saving} initialQuery={fromRequest?.billingAddress ?? ''} />
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]">
             <Field id="client-street" label={t('clients.fields.street')}>
               <input id="client-street" value={values.street} onChange={setAddress('street')} maxLength={255} className={inputClass} />
@@ -243,9 +252,17 @@ function ClientForm({ client }) {
 /** A new client (/klanten/nieuw) or an existing one (/klanten/:id/bewerken). */
 export default function ClientEditPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const requestId = !id && /^\d+$/.test(searchParams.get('aanvraag') ?? '') ? searchParams.get('aanvraag') : null;
   const adminPath = useAdminPath();
   const { data: client, error } = useSWR(id ? `clients/${id}` : null, api.getById);
+  const { data: request, error: requestError } = useSWR(requestId ? `requests/${requestId}` : null, api.getById);
 
+  if (requestId) {
+    if (requestError) return <div className="p-6"><ErrorMessage error={requestError} /></div>;
+    if (!request) return <Loader />;
+    return <ClientForm key={`request-${request.id}`} fromRequest={request} />;
+  }
   if (!id) return <ClientForm />;
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/klanten')} />;
   if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;

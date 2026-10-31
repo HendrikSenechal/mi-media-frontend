@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import useSWR from 'swr';
-import { Building2, ChevronDown, Images, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UsersRound } from 'lucide-react';
+import { Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -13,10 +13,12 @@ import AltLogo from './alt-logo.jsx';
 // Add new admin pages here (labels live in the admin locales under "nav").
 // `pages`: a menu of the website pages instead of a link of its own.
 // `allow`: only shown to the roles it lets in (admin/roles.js).
+// `badge`: shows the number of new website requests.
 const links = [
   { to: '/dashboard', labelKey: 'nav.dashboard', Icon: LayoutDashboard },
   { to: '/paginas', labelKey: 'nav.pages', Icon: Images, pages: true, allow: canEditSite },
   { to: '/lijst', labelKey: 'nav.list', Icon: ListChecks, allow: canEditSite },
+  { to: '/aanvragen', labelKey: 'nav.requests', Icon: Inbox, allow: canEditSite, badge: true },
   { to: '/klanten', labelKey: 'nav.clients', Icon: Building2, allow: canEditSite },
   { to: '/gebruikers', labelKey: 'nav.users', Icon: UsersRound, allow: canManageUsers },
   { to: '/instellingen', labelKey: 'nav.settings', Icon: Settings },
@@ -133,9 +135,13 @@ export function NavItems({ collapsed = false, onNavigate }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { user } = useAuth();
+  // New website requests, checked again every minute
+  const { data: requestCount } = useSWR(canEditSite(user?.role) ? 'requests/count' : null, api.getById, { refreshInterval: 60_000 });
+  const newRequests = requestCount?.new ?? 0;
+
   return (
     <ul className="flex flex-1 flex-col gap-1">
-      {links.filter((link) => !link.allow || link.allow(user?.role)).map(({ to, labelKey, Icon, pages }) =>
+      {links.filter((link) => !link.allow || link.allow(user?.role)).map(({ to, labelKey, Icon, pages, badge }) =>
         pages ? (
           <PagesNavItem key={to} to={to} labelKey={labelKey} Icon={Icon} collapsed={collapsed} onNavigate={onNavigate} />
         ) : (
@@ -148,8 +154,16 @@ export function NavItems({ collapsed = false, onNavigate }) {
               aria-label={collapsed ? t(labelKey) : undefined}
               className={({ isActive }) => itemClass(isActive, collapsed)}
             >
-              <Icon className="size-4 shrink-0" />
+              <span className="relative shrink-0">
+                <Icon className="size-4" />
+                {badge && newRequests > 0 && collapsed && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-gold-300" />}
+              </span>
               {!collapsed && <span className="truncate">{t(labelKey)}</span>}
+              {badge && newRequests > 0 && !collapsed && (
+                <span className="ml-auto rounded-full bg-gold-300 px-1.5 text-[11px] font-bold leading-5 text-neutral-900" aria-label={t('requests.newCount', { count: newRequests })}>
+                  {newRequests}
+                </span>
+              )}
             </NavLink>
           </li>
         ),

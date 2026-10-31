@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { ArrowLeft, Building2, MapPin, Navigation, Pencil, Trash2, User } from 'lucide-react';
+import { ArrowLeft, Building2, CalendarClock, ChevronRight, MapPin, MessageSquare, Navigation, Pencil, Trash2, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -9,6 +9,7 @@ import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { displayWebsite, formatAddress, formatEnterpriseNumber, formatTelephone, routeUrl } from '../clients.js';
+import { formatReceived, requestName } from '../requests.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -16,6 +17,50 @@ const ClientMap = lazy(() => import('../components/client-map.jsx'));
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
 const linkClass = 'text-gold-400 underline-offset-2 hover:underline admin-dark:text-gold-200';
+
+// The client's requests from the website, newest first
+function ClientRequests({ clientId }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const { data: requests, error } = useSWR(`requests?clientId=${clientId}&status=all`, api.getAll);
+
+  return (
+    <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <h2 className="mb-3 text-lg font-bold">
+        {t('requests.title')}
+        {requests?.length > 0 && <span className="ml-2 text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">{requests.length}</span>}
+      </h2>
+      <ErrorMessage error={error} />
+      {!requests && !error && <Loader />}
+      {requests?.length === 0 && <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noneForClient')}</p>}
+      {requests?.length > 0 && (
+        <ul className="flex flex-col gap-1">
+          {requests.map((request) => {
+            const Icon = request.type === 'booking' ? CalendarClock : MessageSquare;
+            return (
+              <li key={request.id}>
+                <Link to={adminPath(`/aanvragen/${request.id}`)} className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
+                  <Icon className="size-4 shrink-0 text-neutral-400" />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
+                      {formatReceived(request.createdAt, i18n.language)}
+                      <span className="font-normal text-neutral-500 admin-dark:text-neutral-400">· {requestName(request)}</span>
+                    </p>
+                    <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{request.message}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${request.status === 'handled' ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400' : 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300'}`}>
+                    {t(`requests.statuses.${request.status}`)}
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-neutral-400" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 function Row({ label, children }) {
   if (!children) return null;
@@ -146,6 +191,8 @@ export default function ClientPage() {
           )}
         </section>
       </div>
+
+      <ClientRequests clientId={client.id} />
     </div>
   );
 }

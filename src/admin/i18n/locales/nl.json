@@ -26,7 +26,8 @@
     "openMenu": "Menu openen",
     "closeMenu": "Menu sluiten",
     "users": "Gebruikers",
-    "clients": "Klanten"
+    "clients": "Klanten",
+    "requests": "Aanvragen"
   },
   "login": {
     "title": "Welkom terug",
@@ -677,6 +678,55 @@
       "enterpriseTaken": "Dit ondernemingsnummer hoort al bij een andere klant.",
       "telephone": "Dit is geen geldig telefoonnummer.",
       "website": "Dit is geen geldig websiteadres."
-    }
+    },
+    "fromRequest": "Nieuwe klant uit de aanvraag van {{name}}. Controleer de gegevens en kies het adres uit de zoeklijst; bij het opslaan wordt de aanvraag aan deze klant gekoppeld."
+  },
+  "requests": {
+    "title": "Aanvragen",
+    "subtitle": "Alles wat via het contactformulier van de website binnenkomt.",
+    "search": "Zoek op naam, e-mail, bedrijf of bericht",
+    "status": "Status",
+    "statuses": {
+      "new": "Nieuw",
+      "handled": "Afgehandeld",
+      "all": "Alle"
+    },
+    "types": {
+      "booking": "Boeking",
+      "question": "Vraag"
+    },
+    "none": {
+      "new": "Geen nieuwe aanvragen.",
+      "handled": "Nog geen afgehandelde aanvragen.",
+      "all": "Nog geen aanvragen."
+    },
+    "noneFound": "Geen aanvragen gevonden.",
+    "noneForClient": "Nog geen aanvragen van deze klant.",
+    "noClient": "Geen klant",
+    "newCount_one": "{{count}} nieuwe aanvraag",
+    "newCount_other": "{{count}} nieuwe aanvragen",
+    "received": "ontvangen {{date}}",
+    "markHandled": "Afgehandeld",
+    "markNew": "Terug naar nieuw",
+    "deleteConfirm": "Deze aanvraag verwijderen? Dit kan niet ongedaan worden.",
+    "message": "Bericht",
+    "contact": "Gegevens",
+    "company": "Bedrijf",
+    "vat": "Btw-nummer",
+    "billingAddress": "Facturatieadres",
+    "location": "Locatie shoot",
+    "days": "Datum en uur",
+    "page": "Verstuurd vanaf",
+    "client": "Klant",
+    "linkedBy": {
+      "vat": "Automatisch gekoppeld via het btw-nummer",
+      "email": "Automatisch gekoppeld via het e-mailadres",
+      "manual": "Handmatig gekoppeld"
+    },
+    "unlink": "Ontkoppelen",
+    "noClientYet": "Deze aanvraag hoort nog bij geen enkele klant: er is geen klant met dit btw-nummer of e-mailadres.",
+    "createClient": "Klant aanmaken",
+    "linkExisting": "Of koppel aan een bestaande klant",
+    "findClient": "Zoek een klant"
   }
 }

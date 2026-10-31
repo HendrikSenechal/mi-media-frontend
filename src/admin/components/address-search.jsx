@@ -12,9 +12,9 @@ const MIN_LENGTH = 3;
  * Address lookup: suggestions while typing (OpenStreetMap, through the
  * backend); picking one hands its parts and coordinates to `onSelect`.
  */
-export default function AddressSearch({ onSelect, disabled }) {
+export default function AddressSearch({ onSelect, disabled, initialQuery = '' }) {
   const { t } = useTranslation(ADMIN_NS);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);

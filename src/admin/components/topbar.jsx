@@ -15,6 +15,7 @@ const PATH_LABEL_KEYS = {
   dashboard: 'nav.dashboard',
   paginas: 'nav.pages',
   lijst: 'nav.list',
+  aanvragen: 'nav.requests',
   klanten: 'nav.clients',
   nieuw: 'clients.newTitle',
   bewerken: 'clients.edit',
@@ -36,8 +37,12 @@ export default function Topbar({ onOpenMenu }) {
   // /klanten/<id>: the client's name (already loaded by its screen)
   const clientId = pathParts[0] === 'klanten' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
   const { data: client } = useSWR(clientId ? `clients/${clientId}` : null, api.getById);
+  // /aanvragen/<id>: the sender's name
+  const requestId = pathParts[0] === 'aanvragen' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
+  const { data: request } = useSWR(requestId ? `requests/${requestId}` : null, api.getById);
   const label = (part, index) => {
     if (part === clientId && index === 1) return client?.name ?? '…';
+    if (part === requestId && index === 1) return request ? [request.firstName, request.surname].filter(Boolean).join(' ') : '…';
     if (PATH_LABEL_KEYS[part]) return t(PATH_LABEL_KEYS[part]);
     // /paginas/<page>: the website page's own name
     if (pathParts[index - 1] === 'paginas') return t(`pages.pageNames.${part}`, { defaultValue: part });

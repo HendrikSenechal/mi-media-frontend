@@ -26,7 +26,8 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "users": "Users",
-    "clients": "Clients"
+    "clients": "Clients",
+    "requests": "Requests"
   },
   "login": {
     "title": "Welcome back",
@@ -677,6 +678,55 @@
       "enterpriseTaken": "This enterprise number already belongs to another client.",
       "telephone": "This is not a valid phone number.",
       "website": "This is not a valid website address."
-    }
+    },
+    "fromRequest": "New client from {{name}}'s request. Check the details and pick the address from the search list; saving links the request to this client."
+  },
+  "requests": {
+    "title": "Requests",
+    "subtitle": "Everything sent through the website's contact form.",
+    "search": "Search by name, email, company or message",
+    "status": "Status",
+    "statuses": {
+      "new": "New",
+      "handled": "Handled",
+      "all": "All"
+    },
+    "types": {
+      "booking": "Booking",
+      "question": "Question"
+    },
+    "none": {
+      "new": "No new requests.",
+      "handled": "No handled requests yet.",
+      "all": "No requests yet."
+    },
+    "noneFound": "No requests found.",
+    "noneForClient": "No requests from this client yet.",
+    "noClient": "No client",
+    "newCount_one": "{{count}} new request",
+    "newCount_other": "{{count}} new requests",
+    "received": "received {{date}}",
+    "markHandled": "Handled",
+    "markNew": "Back to new",
+    "deleteConfirm": "Delete this request? This cannot be undone.",
+    "message": "Message",
+    "contact": "Details",
+    "company": "Company",
+    "vat": "VAT number",
+    "billingAddress": "Billing address",
+    "location": "Shoot location",
+    "days": "Date and time",
+    "page": "Sent from",
+    "client": "Client",
+    "linkedBy": {
+      "vat": "Linked automatically by VAT number",
+      "email": "Linked automatically by email",
+      "manual": "Linked by hand"
+    },
+    "unlink": "Unlink",
+    "noClientYet": "This request doesn't belong to a client yet: no client has this VAT number or email.",
+    "createClient": "Create client",
+    "linkExisting": "Or link to an existing client",
+    "findClient": "Search a client"
   }
 }

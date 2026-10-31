@@ -1,0 +1,232 @@
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import useSWR, { useSWRConfig } from 'swr';
+import { ArrowLeft, Building2, CalendarClock, Check, Link2, Link2Off, MessageSquare, RotateCcw, Search, Trash2, UserPlus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import * as api from '../api/index.js';
+import ErrorMessage from '../components/error-message.jsx';
+import Loader from '../components/loader.jsx';
+import { ADMIN_NS } from '../i18n/index.js';
+import { useAdminPath } from '../paths.js';
+import { formatEventMoment, formatReceived, requestName } from '../requests.js';
+
+const secondaryClass =
+  'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
+const primaryClass =
+  'flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200 disabled:opacity-60';
+const linkClass = 'text-gold-400 underline-offset-2 hover:underline admin-dark:text-gold-200';
+
+// Every cached list or view of requests and clients is out of date
+const isRequestOrClientKey = (key) => typeof key === 'string' && (key.startsWith('requests') || key.startsWith('clients'));
+
+function Row({ label, children }) {
+  if (!children) return null;
+  return (
+    <div className="grid gap-1 py-2.5 sm:grid-cols-[9rem_minmax(0,1fr)]">
+      <dt className="text-sm text-neutral-500 admin-dark:text-neutral-400">{label}</dt>
+      <dd className="min-w-0 break-words">{children}</dd>
+    </div>
+  );
+}
+
+// Link the request to an existing client: search, then pick
+function ClientPicker({ onPick, busy }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const { data: clients } = useSWR(query.length >= 2 ? `clients?status=all&search=${encodeURIComponent(query)}` : null, api.getAll);
+
+  return (
+    <div>
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t('requests.findClient')}
+          aria-label={t('requests.findClient')}
+          className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 text-sm outline-none transition focus:border-gold-300"
+        />
+      </div>
+      {clients && (
+        <ul className="mt-2 flex flex-col gap-1">
+          {clients.length === 0 && <li className="px-1 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('clients.noneFound')}</li>}
+          {clients.slice(0, 6).map((client) => (
+            <li key={client.id}>
+              <button
+                type="button"
+                onClick={() => onPick(client)}
+                disabled={busy}
+                className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60"
+              >
+                <Link2 className="size-4 shrink-0 text-neutral-400" />
+                <span className="truncate">{client.name}</span>
+                {client.city && <span className="ml-auto shrink-0 text-xs text-neutral-500">{client.city}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** One request from the website, its client (or a way to make or pick one). */
+export default function RequestPage() {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const { id } = useParams();
+  const adminPath = useAdminPath();
+  const navigate = useNavigate();
+  const { mutate } = useSWRConfig();
+  const { data: request, error } = useSWR(`requests/${id}`, api.getById);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState(null);
+
+  if (error?.response?.status === 404) return <Navigate replace to={adminPath('/aanvragen')} />;
+  if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
+  if (!request) return <Loader />;
+
+  const run = async (action) => {
+    setBusy(true);
+    setActionError(null);
+    try {
+      await action();
+      await mutate(isRequestOrClientKey, undefined, { revalidate: true });
+    } catch (err) {
+      setActionError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const update = (changes) => run(() => api.patch('requests', { arg: { id: request.id, ...changes } }));
+
+  const remove = () => {
+    if (!window.confirm(t('requests.deleteConfirm'))) return;
+    run(async () => {
+      await api.deleteById('requests', { arg: request.id });
+      navigate(adminPath('/aanvragen'), { replace: true });
+    });
+  };
+
+  const booking = request.type === 'booking';
+  const Icon = booking ? CalendarClock : MessageSquare;
+  const handled = request.status === 'handled';
+
+  return (
+    <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <div className="flex min-w-0 items-start gap-4">
+          <Link to={adminPath('/aanvragen')} aria-label={t('clients.back')} className="mt-1 rounded-full p-1.5 text-neutral-500 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
+            <ArrowLeft className="size-4" />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+              <span className="break-words">{requestName(request)}</span>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${handled ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400' : 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300'}`}>
+                {t(`requests.statuses.${request.status}`)}
+              </span>
+            </h1>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-neutral-500 admin-dark:text-neutral-400">
+              <Icon className="size-3.5" />
+              {t(`requests.types.${request.type}`)} · {t('requests.received', { date: formatReceived(request.createdAt, i18n.language) })}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => update({ status: handled ? 'new' : 'handled' })} disabled={busy} className={handled ? secondaryClass : primaryClass}>
+            {handled ? <RotateCcw className="size-4" /> : <Check className="size-4" />}
+            {handled ? t('requests.markNew') : t('requests.markHandled')}
+          </button>
+          <button
+            type="button"
+            onClick={remove}
+            disabled={busy}
+            className={`${secondaryClass} hover:border-red-200 hover:bg-red-50! hover:text-red-600 admin-dark:hover:border-red-900 admin-dark:hover:bg-red-950/40! admin-dark:hover:text-red-400`}
+          >
+            <Trash2 className="size-4" />
+            {t('clients.delete')}
+          </button>
+        </div>
+      </div>
+
+      <ErrorMessage error={actionError} />
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="flex flex-col gap-4">
+          <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+            <h2 className="mb-3 text-lg font-bold">{t('requests.message')}</h2>
+            <p className="whitespace-pre-line">{request.message}</p>
+          </section>
+
+          <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+            <h2 className="mb-2 text-lg font-bold">{t('requests.contact')}</h2>
+            <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
+              <Row label={t('clients.fields.email')}><a href={`mailto:${request.email}`} className={linkClass}>{request.email}</a></Row>
+              <Row label={t('clients.fields.telephone')}>{request.phone && <a href={`tel:${request.phone.replace(/\s/g, '')}`} className={linkClass}>{request.phone}</a>}</Row>
+              <Row label={t('requests.company')}>{request.companyName}</Row>
+              <Row label={t('requests.vat')}>{request.vatNumber}</Row>
+              <Row label={t('requests.billingAddress')}>{request.billingAddress}</Row>
+              <Row label={t('requests.location')}>{request.location}</Row>
+              <Row label={t('requests.days')}>
+                {request.eventDays.length > 0 && (
+                  <ul className="flex flex-col gap-1">
+                    {request.eventDays.map((day, i) => (
+                      <li key={i}>
+                        {formatEventMoment(day.start, i18n.language)}
+                        {day.end && ` – ${formatEventMoment(day.end, i18n.language)}`}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Row>
+              <Row label={t('requests.page')}>{request.page && `${request.page}${request.language ? ` (${request.language.toUpperCase()})` : ''}`}</Row>
+            </dl>
+          </section>
+        </div>
+
+        <section className="flex flex-col gap-4 self-start rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <h2 className="text-lg font-bold">{t('requests.client')}</h2>
+          {request.client ? (
+            <>
+              <Link
+                to={adminPath(`/klanten/${request.client.id}`)}
+                className="flex items-center gap-3 rounded-xl border border-neutral-200 admin-dark:border-neutral-700 p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
+                  <Building2 className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{request.client.name}</span>
+                  <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{t(`requests.linkedBy.${request.linkedBy ?? 'manual'}`)}</span>
+                </span>
+              </Link>
+              <button type="button" onClick={() => update({ clientId: null })} disabled={busy} className={`${secondaryClass} self-start`}>
+                <Link2Off className="size-4" />
+                {t('requests.unlink')}
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noClientYet')}</p>
+              <Link to={`${adminPath('/klanten/nieuw')}?aanvraag=${request.id}`} className={`${primaryClass} self-start`}>
+                <UserPlus className="size-4" />
+                {t('requests.createClient')}
+              </Link>
+              <div className="border-t border-neutral-100 admin-dark:border-neutral-700 pt-4">
+                <p className="mb-2 text-sm font-semibold">{t('requests.linkExisting')}</p>
+                <ClientPicker busy={busy} onPick={(client) => update({ clientId: client.id })} />
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
