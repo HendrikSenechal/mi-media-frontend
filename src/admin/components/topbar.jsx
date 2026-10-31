@@ -17,6 +17,8 @@ const PATH_LABEL_KEYS = {
   lijst: 'nav.list',
   aanvragen: 'nav.requests',
   klanten: 'nav.clients',
+  commissies: 'nav.commissions',
+  opdrachten: 'commissions.assignments',
   nieuw: 'clients.newTitle',
   bewerken: 'clients.edit',
   gebruikers: 'nav.users',
@@ -40,9 +42,20 @@ export default function Topbar({ onOpenMenu }) {
   // /aanvragen/<id>: the sender's name
   const requestId = pathParts[0] === 'aanvragen' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
   const { data: request } = useSWR(requestId ? `requests/${requestId}` : null, api.getById);
+  // /commissies/<id>: its title
+  const commissionId = pathParts[0] === 'commissies' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
+  const { data: commission } = useSWR(commissionId ? `commissions/${commissionId}` : null, api.getById);
   const label = (part, index) => {
+    if (part === commissionId && index === 1) return commission?.title ?? '…';
+    // /commissies/<id>/opdrachten/<id>: that assignment's title
+    if (pathParts[index - 1] === 'opdrachten' && /^\d+$/.test(part)) {
+      return commission?.assignments.find((a) => String(a.id) === part)?.title ?? '…';
+    }
     if (part === clientId && index === 1) return client?.name ?? '…';
     if (part === requestId && index === 1) return request ? [request.firstName, request.surname].filter(Boolean).join(' ') : '…';
+    // "nieuw" names what's being made: a client, a commission or an assignment
+    if (part === 'nieuw' && pathParts[index - 1] === 'commissies') return t('commissions.newTitle');
+    if (part === 'nieuw' && pathParts[index - 1] === 'opdrachten') return t('commissions.newAssignment');
     if (PATH_LABEL_KEYS[part]) return t(PATH_LABEL_KEYS[part]);
     // /paginas/<page>: the website page's own name
     if (pathParts[index - 1] === 'paginas') return t(`pages.pageNames.${part}`, { defaultValue: part });
@@ -50,7 +63,8 @@ export default function Topbar({ onOpenMenu }) {
   };
   const breadcrumbItems = pathParts.map((part, index) => ({
     label: label(part, index),
-    path: `/${[lang, ...pathParts.slice(0, index + 1)].join('/')}`,
+    // "opdrachten" has no page of its own: they're listed on the commission
+    path: `/${[lang, ...pathParts.slice(0, part === 'opdrachten' ? index : index + 1)].join('/')}`,
   }));
 
   // Close the profile menu on a click outside it or with Escape

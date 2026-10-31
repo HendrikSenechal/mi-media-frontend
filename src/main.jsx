@@ -85,6 +85,30 @@ const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import('./admin/pages/request-page.jsx')).default }),
                   },
                   {
+                    path: 'commissies',
+                    lazy: async () => ({ Component: (await import('./admin/pages/commissions-page.jsx')).default }),
+                  },
+                  {
+                    path: 'commissies/nieuw',
+                    lazy: async () => ({ Component: (await import('./admin/pages/commission-edit-page.jsx')).default }),
+                  },
+                  {
+                    path: 'commissies/:id',
+                    lazy: async () => ({ Component: (await import('./admin/pages/commission-page.jsx')).default }),
+                  },
+                  {
+                    path: 'commissies/:id/bewerken',
+                    lazy: async () => ({ Component: (await import('./admin/pages/commission-edit-page.jsx')).default }),
+                  },
+                  {
+                    path: 'commissies/:id/opdrachten/nieuw',
+                    lazy: async () => ({ Component: (await import('./admin/pages/assignment-edit-page.jsx')).default }),
+                  },
+                  {
+                    path: 'commissies/:id/opdrachten/:assignmentId/bewerken',
+                    lazy: async () => ({ Component: (await import('./admin/pages/assignment-edit-page.jsx')).default }),
+                  },
+                  {
                     path: 'klanten',
                     lazy: async () => ({ Component: (await import('./admin/pages/clients-page.jsx')).default }),
                   },
@@ -122,7 +146,7 @@ const router = createBrowserRouter([
     ],
   },
   // Old admin URLs without a language
-  ...['/login', '/dashboard', '/paginas', '/lijst', '/aanvragen', '/klanten', '/gebruikers', '/instellingen'].map((path) => ({ path, element: <LegacyAdminRedirect /> })),
+  ...['/login', '/dashboard', '/paginas', '/lijst', '/aanvragen', '/klanten', '/commissies', '/gebruikers', '/instellingen'].map((path) => ({ path, element: <LegacyAdminRedirect /> })),
   {
     path: '/:lang',
     element: <LanguageWrapper />,

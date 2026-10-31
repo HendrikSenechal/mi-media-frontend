@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { ArrowLeft, Building2, CalendarClock, ChevronRight, MapPin, MessageSquare, Navigation, Pencil, Trash2, User } from 'lucide-react';
+import { ArrowLeft, Building2, CalendarClock, ChevronRight, FileText, MapPin, MessageSquare, Navigation, Pencil, Plus, Repeat, Trash2, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -10,6 +10,7 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { displayWebsite, formatAddress, formatEnterpriseNumber, formatTelephone, routeUrl } from '../clients.js';
 import { formatReceived, requestName } from '../requests.js';
+import { formatMoney, formatSpan, statusClass } from '../commissions.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -17,6 +18,54 @@ const ClientMap = lazy(() => import('../components/client-map.jsx'));
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
 const linkClass = 'text-gold-400 underline-offset-2 hover:underline admin-dark:text-gold-200';
+
+// The client's commissions, newest first
+function ClientCommissions({ clientId }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const { data: commissions, error } = useSWR(`commissions?clientId=${clientId}&all=true`, api.getAll);
+
+  return (
+    <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold">
+          {t('commissions.title')}
+          {commissions?.length > 0 && <span className="ml-2 text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">{commissions.length}</span>}
+        </h2>
+        <Link to={`${adminPath('/commissies/nieuw')}?klant=${clientId}`} className="flex items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
+          <Plus className="size-4" />
+          {t('commissions.add')}
+        </Link>
+      </div>
+      <ErrorMessage error={error} />
+      {!commissions && !error && <Loader />}
+      {commissions?.length === 0 && <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('commissions.noneForClient')}</p>}
+      {commissions?.length > 0 && (
+        <ul className="flex flex-col gap-1">
+          {commissions.map((commission) => {
+            const Icon = commission.type === 'contract' ? Repeat : FileText;
+            const amount = commission.type === 'contract' ? commission.rateAmount : commission.quoteAmount;
+            return (
+              <li key={commission.id}>
+                <Link to={adminPath(`/commissies/${commission.id}`)} className={`flex items-center gap-3 rounded-xl p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${commission.isActive ? '' : 'opacity-60'}`}>
+                  <Icon className="size-4 shrink-0 text-neutral-400" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{commission.title}</p>
+                    <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">
+                      {[formatSpan(commission.firstStart, commission.lastEnd, i18n.language), amount !== null && formatMoney(amount, i18n.language)].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${statusClass(commission.status)}`}>{t(`commissions.statuses.${commission.status}`)}</span>
+                  <ChevronRight className="size-4 shrink-0 text-neutral-400" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 // The client's requests from the website, newest first
 function ClientRequests({ clientId }) {
@@ -192,6 +241,7 @@ export default function ClientPage() {
         </section>
       </div>
 
+      <ClientCommissions clientId={client.id} />
       <ClientRequests clientId={client.id} />
     </div>
   );

@@ -27,7 +27,14 @@
     "closeMenu": "Close menu",
     "users": "Users",
     "clients": "Clients",
-    "requests": "Requests"
+    "requests": "Requests",
+    "commissions": "Commissions",
+    "groups": {
+      "start": "Start",
+      "work": "Work",
+      "website": "Website",
+      "manage": "Manage"
+    }
   },
   "login": {
     "title": "Welcome back",
@@ -689,7 +696,8 @@
     "statuses": {
       "new": "New",
       "handled": "Handled",
-      "all": "All"
+      "all": "All",
+      "converted": "Converted"
     },
     "types": {
       "booking": "Booking",
@@ -698,7 +706,8 @@
     "none": {
       "new": "No new requests.",
       "handled": "No handled requests yet.",
-      "all": "No requests yet."
+      "all": "No requests yet.",
+      "converted": "No converted requests yet."
     },
     "noneFound": "No requests found.",
     "noneForClient": "No requests from this client yet.",
@@ -727,6 +736,127 @@
     "noClientYet": "This request doesn't belong to a client yet: no client has this VAT number or email.",
     "createClient": "Create client",
     "linkExisting": "Or link to an existing client",
-    "findClient": "Search a client"
+    "findClient": "Search a client",
+    "converted": "Converted",
+    "convertedTo": "This request was converted to this commission.",
+    "convert": "Convert to commission",
+    "convertHint": "Turn this request into a commission with a first assignment, filled in with the requested days. The request then shows as converted.",
+    "convertNeedsClient": "Link a client first (below) to convert this request to a commission."
+  },
+  "commissions": {
+    "title": "Commissions",
+    "subtitle": "Projects and contracts with their assignments.",
+    "add": "New commission",
+    "search": "Search by title or client",
+    "allTypes": "All kinds",
+    "allStatuses": "All statuses",
+    "none": "No commissions yet.",
+    "noneFound": "No commissions found.",
+    "noneForClient": "No commissions for this client yet.",
+    "commission": "Commission",
+    "newTitle": "New commission",
+    "fromRequest": "New commission from {{name}}'s request. The requested days are already in the first assignment; complete it and save. The request then shows as converted.",
+    "types": {
+      "project": "Project",
+      "contract": "Contract"
+    },
+    "typeHints": {
+      "project": "One defined job with a total price (e.g. a wedding or a congress).",
+      "contract": "A recurring collaboration with a price per assignment (e.g. monthly club nights)."
+    },
+    "categories": {
+      "corporate": "Corporate",
+      "event": "Event",
+      "wedding": "Wedding",
+      "nightlife": "Nightlife",
+      "other": "Other"
+    },
+    "statuses": {
+      "draft": "Quote",
+      "confirmed": "Confirmed",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "assignmentStatuses": {
+      "planned": "Planned",
+      "confirmed": "Confirmed",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "roles": {
+      "photographer": "Photographer",
+      "videographer": "Videographer",
+      "assistant": "Assistant"
+    },
+    "fields": {
+      "client": "Client",
+      "type": "Kind",
+      "title": "Title",
+      "category": "Category",
+      "status": "Status",
+      "description": "Description",
+      "quoteAmount": "Quote (total)",
+      "rateAmount": "Price per assignment",
+      "startsOn": "Runs from",
+      "endsOn": "Until",
+      "invoicedAt": "Invoiced on",
+      "isActive": "Active commission",
+      "assignmentTitle": "Assignment title",
+      "amount": "Own price",
+      "location": "Location",
+      "periods": "Days and periods",
+      "assignmentActive": "Active assignment"
+    },
+    "rateHint": "Used for every assignment without its own price.",
+    "amountHint": "Optional: a price for this assignment on its own.",
+    "amountHintRate": "Empty = the contract's price ({{rate}}).",
+    "invoicedHint": "With a contract, each assignment is invoiced on its own.",
+    "firstAssignment": "First assignment",
+    "firstAssignmentHint": "Every commission has at least one assignment. Add more on the commission page.",
+    "assignmentTitleHint": "e.g. Wedding day, Congress day 1, January club night",
+    "assignments": "Assignments",
+    "addAssignment": "Add assignment",
+    "newAssignment": "New assignment",
+    "assignmentCount_one": "{{count}} assignment",
+    "assignmentCount_other": "{{count}} assignments",
+    "perAssignment": "per assignment",
+    "rate": "contract price",
+    "runs": "Runs",
+    "request": "Request",
+    "viewRequest": "View the request",
+    "notInvoiced": "Not invoiced yet",
+    "invoicedOn": "Invoiced on {{date}}",
+    "noLocation": "No location chosen.",
+    "noCrew": "Nobody planned yet",
+    "deleteConfirm": "Delete {{title}} with all its assignments? This cannot be undone.",
+    "deleteAssignment": "Delete assignment",
+    "deleteAssignmentConfirm": "Delete the assignment {{title}}?",
+    "periodNumber": "Day/period {{number}}",
+    "removePeriod": "Remove this day",
+    "start": "Start",
+    "end": "End",
+    "periodLabel": "Description (optional), e.g. Ceremony",
+    "periodLocation": "Another location that day (optional)",
+    "sameLocation": "Same location as the assignment",
+    "crew": "Who works",
+    "crewRole": "{{name}}'s role",
+    "noCrewOptions": "No team members found.",
+    "addPeriod": "Add day or period",
+    "sameCrew": "Day 1's crew on every day",
+    "findLocation": "Search a location",
+    "newLocation": "New location",
+    "createLocation": "Add new location \"{{name}}\"",
+    "locationName": "Location name (e.g. Kasteel van Laarne)",
+    "saveLocation": "Save location",
+    "clear": "Clear",
+    "errors": {
+      "client": "Pick a client.",
+      "title": "Fill in a title.",
+      "assignmentTitle": "Give the assignment a title.",
+      "noPeriods": "An assignment has at least one day or period.",
+      "periodTimes": "Fill in a start and an end for every day.",
+      "endBeforeStart": "The end must be after the start.",
+      "locationName": "Give the location a name."
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { ArrowLeft, Building2, CalendarClock, Check, Link2, Link2Off, MessageSquare, RotateCcw, Search, Trash2, UserPlus } from 'lucide-react';
+import { ArrowLeft, Briefcase, Building2, CalendarClock, Check, Link2, Link2Off, MessageSquare, RotateCcw, Search, Trash2, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -118,6 +118,7 @@ export default function RequestPage() {
   const booking = request.type === 'booking';
   const Icon = booking ? CalendarClock : MessageSquare;
   const handled = request.status === 'handled';
+  const converted = request.status === 'converted';
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -129,7 +130,7 @@ export default function RequestPage() {
           <div className="min-w-0">
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
               <span className="break-words">{requestName(request)}</span>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${handled ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400' : 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300'}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${converted ? 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200' : handled ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400' : 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300'}`}>
                 {t(`requests.statuses.${request.status}`)}
               </span>
             </h1>
@@ -140,10 +141,12 @@ export default function RequestPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => update({ status: handled ? 'new' : 'handled' })} disabled={busy} className={handled ? secondaryClass : primaryClass}>
-            {handled ? <RotateCcw className="size-4" /> : <Check className="size-4" />}
-            {handled ? t('requests.markNew') : t('requests.markHandled')}
-          </button>
+          {!converted && (
+            <button type="button" onClick={() => update({ status: handled ? 'new' : 'handled' })} disabled={busy} className={handled ? secondaryClass : primaryClass}>
+              {handled ? <RotateCcw className="size-4" /> : <Check className="size-4" />}
+              {handled ? t('requests.markNew') : t('requests.markHandled')}
+            </button>
+          )}
           <button
             type="button"
             onClick={remove}
@@ -191,41 +194,73 @@ export default function RequestPage() {
           </section>
         </div>
 
-        <section className="flex flex-col gap-4 self-start rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-          <h2 className="text-lg font-bold">{t('requests.client')}</h2>
-          {request.client ? (
-            <>
+        <div className="flex flex-col gap-4 self-start">
+          <section className="flex flex-col gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+            <h2 className="text-lg font-bold">{t('commissions.commission')}</h2>
+            {request.commission ? (
               <Link
-                to={adminPath(`/klanten/${request.client.id}`)}
+                to={adminPath(`/commissies/${request.commission.id}`)}
                 className="flex items-center gap-3 rounded-xl border border-neutral-200 admin-dark:border-neutral-700 p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
-                  <Building2 className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
+                  <Briefcase className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{request.client.name}</span>
-                  <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{t(`requests.linkedBy.${request.linkedBy ?? 'manual'}`)}</span>
+                  <span className="block truncate font-semibold">{request.commission.title}</span>
+                  <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{t('requests.convertedTo')}</span>
                 </span>
               </Link>
-              <button type="button" onClick={() => update({ clientId: null })} disabled={busy} className={`${secondaryClass} self-start`}>
-                <Link2Off className="size-4" />
-                {t('requests.unlink')}
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noClientYet')}</p>
-              <Link to={`${adminPath('/klanten/nieuw')}?aanvraag=${request.id}`} className={`${primaryClass} self-start`}>
-                <UserPlus className="size-4" />
-                {t('requests.createClient')}
-              </Link>
-              <div className="border-t border-neutral-100 admin-dark:border-neutral-700 pt-4">
-                <p className="mb-2 text-sm font-semibold">{t('requests.linkExisting')}</p>
-                <ClientPicker busy={busy} onPick={(client) => update({ clientId: client.id })} />
-              </div>
-            </>
-          )}
-        </section>
+            ) : request.client ? (
+              <>
+                <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.convertHint')}</p>
+                <Link to={`${adminPath('/commissies/nieuw')}?aanvraag=${request.id}`} className={`${primaryClass} self-start`}>
+                  <Briefcase className="size-4" />
+                  {t('requests.convert')}
+                </Link>
+              </>
+            ) : (
+              <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.convertNeedsClient')}</p>
+            )}
+          </section>
+
+          <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+            <h2 className="text-lg font-bold">{t('requests.client')}</h2>
+            {request.client ? (
+              <>
+                <Link
+                  to={adminPath(`/klanten/${request.client.id}`)}
+                  className="flex items-center gap-3 rounded-xl border border-neutral-200 admin-dark:border-neutral-700 p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
+                    <Building2 className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{request.client.name}</span>
+                    <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{t(`requests.linkedBy.${request.linkedBy ?? 'manual'}`)}</span>
+                  </span>
+                </Link>
+                {!converted && (
+                  <button type="button" onClick={() => update({ clientId: null })} disabled={busy} className={`${secondaryClass} self-start`}>
+                    <Link2Off className="size-4" />
+                    {t('requests.unlink')}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noClientYet')}</p>
+                <Link to={`${adminPath('/klanten/nieuw')}?aanvraag=${request.id}`} className={`${primaryClass} self-start`}>
+                  <UserPlus className="size-4" />
+                  {t('requests.createClient')}
+                </Link>
+                <div className="border-t border-neutral-100 admin-dark:border-neutral-700 pt-4">
+                  <p className="mb-2 text-sm font-semibold">{t('requests.linkExisting')}</p>
+                  <ClientPicker busy={busy} onPick={(client) => update({ clientId: client.id })} />
+                </div>
+              </>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

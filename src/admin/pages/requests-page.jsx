@@ -10,7 +10,7 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { formatReceived, requestName } from '../requests.js';
 
-const STATUSES = ['new', 'handled', 'all'];
+const STATUSES = ['new', 'handled', 'converted', 'all'];
 
 /** Aanvragen: everything sent with the website's contact form, newest first. */
 export default function RequestsPage() {
@@ -76,7 +76,8 @@ export default function RequestsPage() {
               <li key={request.id}>
                 <Link
                   to={adminPath(`/aanvragen/${request.id}`)}
-                  className="flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
+                  // Turned into a commission: done here, shown greyed out
+                  className={`flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${request.status === 'converted' ? 'opacity-55 grayscale' : ''}`}
                 >
                   <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
                     <Icon className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
@@ -92,6 +93,9 @@ export default function RequestsPage() {
                   <span className="hidden shrink-0 text-right text-xs text-neutral-500 admin-dark:text-neutral-400 md:block">
                     {formatReceived(request.createdAt, i18n.language)}
                     <span className="mt-1 flex items-center justify-end gap-1">
+                      {request.status === 'converted' && (
+                        <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('requests.statuses.converted')}</span>
+                      )}
                       {request.client ? (
                         <span className="flex items-center gap-1 rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium text-neutral-700 admin-dark:text-neutral-200">
                           <Building2 className="size-3" />

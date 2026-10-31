@@ -1,0 +1,139 @@
+// Shared by the commission screens (Commissies), the client and the request.
+
+export const COMMISSION_TYPES = ['project', 'contract'];
+export const COMMISSION_STATUSES = ['draft', 'confirmed', 'done', 'cancelled'];
+export const ASSIGNMENT_STATUSES = ['planned', 'confirmed', 'done', 'cancelled'];
+export const CATEGORIES = ['corporate', 'event', 'wedding', 'nightlife', 'other'];
+export const CREW_ROLES = ['photographer', 'videographer', 'assistant'];
+
+// Badge colours per status: grey draft/planned, blue confirmed, green done
+const STATUS_CLASSES = {
+  draft: 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200',
+  planned: 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200',
+  confirmed: 'bg-blue-50 text-blue-700 admin-dark:bg-blue-950/40 admin-dark:text-blue-300',
+  done: 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400',
+  cancelled: 'bg-red-50 text-red-700 admin-dark:bg-red-950/40 admin-dark:text-red-300',
+};
+export const statusClass = (status) => STATUS_CLASSES[status] ?? STATUS_CLASSES.draft;
+
+/** € 2.450,50 */
+export const formatMoney = (amount, lang) =>
+  amount === null || amount === undefined
+    ? ''
+    : new Intl.NumberFormat(lang === 'en' ? 'en-BE' : 'nl-BE', { style: 'currency', currency: 'EUR' }).format(amount);
+
+// A planned time ("2027-06-12T14:00", local) as a Date in the browser
+const asDate = (value) => new Date(value);
+
+/** "za 12 jun. 2027" */
+export const formatDay = (value, lang) =>
+  asDate(value).toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+/** "14:00" */
+export const formatTime = (value, lang) => asDate(value).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+
+/** "za 12 jun. 2027, 14:00 – 23:30" or across days "… 12 jun. 14:00 – zo 13 jun. 01:00" */
+export function formatPeriod(period, lang) {
+  const sameDay = period.startAt.slice(0, 10) === period.endAt.slice(0, 10);
+  const start = `${formatDay(period.startAt, lang)}, ${formatTime(period.startAt, lang)}`;
+  const end = sameDay ? formatTime(period.endAt, lang) : `${formatDay(period.endAt, lang)}, ${formatTime(period.endAt, lang)}`;
+  return `${start} – ${end}`;
+}
+
+/** "12 jun. 2027" or "12 jun. – 3 jul. 2027" for a commission's span */
+export function formatSpan(firstStart, lastEnd, lang) {
+  if (!firstStart) return '';
+  const options = { day: 'numeric', month: 'short', year: 'numeric' };
+  const from = asDate(firstStart).toLocaleDateString(lang, options);
+  const to = lastEnd ? asDate(lastEnd).toLocaleDateString(lang, options) : from;
+  return from === to ? from : `${from} – ${to}`;
+}
+
+/** "Kasteel van Laarne, Eekhoekstraat 7, 9270 Laarne" */
+export function formatLocation(location) {
+  if (!location) return '';
+  const line1 = [location.street, location.houseNumber].filter(Boolean).join(' ');
+  const line2 = [location.postalCode, location.city].filter(Boolean).join(' ');
+  return [location.name, line1, line2].filter(Boolean).join(', ');
+}
+
+// "2027-06-12T14:00" for <input type="datetime-local">, an hour later, etc.
+export function addHours(value, hours) {
+  const date = asDate(value);
+  date.setHours(date.getHours() + hours);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** A new, empty period: tomorrow 10:00 – 18:00 (or after the last one). */
+export function newPeriod(after) {
+  if (after?.startAt) {
+    const start = addHours(after.startAt, 24);
+    return { startAt: start, endAt: addHours(after.endAt || start, 24), label: '', locationId: null, location: null, crew: after.crew ?? [] };
+  }
+  const tomorrow = addHours(new Date().toISOString().slice(0, 10) + 'T10:00', 24);
+  return { startAt: tomorrow, endAt: addHours(tomorrow, 8), label: '', locationId: null, location: null, crew: [] };
+}
+
+/** The request's wished-for days as periods (dates the visitor typed). */
+export function periodsFromRequest(request) {
+  const days = (request.eventDays ?? []).filter((day) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(day.start));
+  if (!days.length) return [newPeriod()];
+  return days.map((day) => {
+    const start = day.start.slice(0, 16);
+    let end = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(day.end ?? '') ? day.end.slice(0, 16) : addHours(start, 4);
+    // "23:00 – 03:00" on the same date means the next night
+    if (end <= start) end = addHours(end, 24);
+    return { startAt: start, endAt: end, label: '', locationId: null, location: null, crew: [] };
+  });
+}
+
+/** The category a website page suggests (/nl/foto/wedding -> wedding). */
+export function categoryFromPage(page) {
+  if (/wedding/.test(page ?? '')) return 'wedding';
+  if (/nightlife/.test(page ?? '')) return 'nightlife';
+  if (/event/.test(page ?? '')) return 'event';
+  return 'other';
+}
+
+/** Period values as the API takes them. */
+export const periodToInput = (period) => ({
+  startAt: period.startAt,
+  endAt: period.endAt,
+  label: period.label?.trim() || null,
+  locationId: period.location?.id ?? period.locationId ?? null,
+  crew: (period.crew ?? []).map(({ userId, role }) => ({ userId, role })),
+});
+
+/** An assignment's form values from the API's assignment (or empty). */
+export const assignmentToValues = (assignment) => ({
+  title: assignment?.title ?? '',
+  description: assignment?.description ?? '',
+  status: assignment?.status ?? 'planned',
+  location: assignment?.location ?? null,
+  amount: assignment?.amount ?? '',
+  invoicedAt: assignment?.invoicedAt ?? '',
+  isActive: assignment?.isActive ?? true,
+  periods: assignment?.periods ?? [],
+});
+
+/** The form values as the API takes them. */
+export const assignmentToInput = (values) => ({
+  title: values.title.trim(),
+  description: values.description.trim() || null,
+  status: values.status,
+  locationId: values.location?.id ?? null,
+  amount: values.amount === '' || values.amount === null ? null : Number(values.amount),
+  invoicedAt: values.invoicedAt || null,
+  isActive: values.isActive,
+  periods: values.periods.map(periodToInput),
+});
+
+/** What's wrong with the values (a translation key), or null. */
+export function assignmentError(values) {
+  if (!values.title.trim()) return 'commissions.errors.assignmentTitle';
+  if (!values.periods.length) return 'commissions.errors.noPeriods';
+  if (values.periods.some((p) => !p.startAt || !p.endAt)) return 'commissions.errors.periodTimes';
+  if (values.periods.some((p) => p.endAt <= p.startAt)) return 'commissions.errors.endBeforeStart';
+  return null;
+}
