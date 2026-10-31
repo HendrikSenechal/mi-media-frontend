@@ -97,12 +97,9 @@ export default function LoginPage() {
             {errors.password && <p className="mt-1 text-sm text-red-600 admin-dark:text-red-400">{t(errors.password.message)}</p>}
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2 text-sm">
-            <input type="checkbox" {...register('remember')} className="mt-0.5 size-4 shrink-0 accent-gold-300" />
-            <span>
-              {t('login.remember')}
-              <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{t('login.rememberHint')}</span>
-            </span>
+          <label className="flex cursor-pointer items-center justify-center gap-2 text-sm">
+            <input type="checkbox" {...register('remember')} className="size-4 shrink-0 accent-gold-300" />
+            {t('login.remember')}
           </label>
 
           <button

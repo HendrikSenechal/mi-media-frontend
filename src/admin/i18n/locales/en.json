@@ -25,7 +25,8 @@
     "menu": "Menu",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "users": "Users"
+    "users": "Users",
+    "clients": "Clients"
   },
   "login": {
     "title": "Welcome back",
@@ -40,8 +41,7 @@
     "submit": "Log in",
     "submitting": "Logging in...",
     "failed": "Invalid email address or password.",
-    "remember": "Stay signed in on this device",
-    "rememberHint": "You stay signed in for 30 days. Don't tick this on a shared computer."
+    "remember": "Stay signed in on this device"
   },
   "dashboard": {
     "welcome": "Welcome, ",
@@ -607,5 +607,76 @@
     "save": "Save",
     "reset": "Restore default",
     "resetConfirm": "Restore the default style for this language? Your own notes and examples will be removed."
+  },
+  "clients": {
+    "title": "Clients",
+    "subtitle": "Companies and private clients, with their details and address.",
+    "add": "Add client",
+    "search": "Search by name, contact, email or city",
+    "status": "Status",
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "all": "All"
+    },
+    "types": {
+      "company": "Company",
+      "private": "Private"
+    },
+    "inactive": "Inactive",
+    "none": "No clients yet. Add your first client.",
+    "noneFound": "No clients found.",
+    "back": "Back",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete {{name}}? This cannot be undone.",
+    "details": "Details",
+    "location": "Location",
+    "route": "Directions",
+    "noLocation": "No location known. When editing, pick an address from the search list to show the map.",
+    "createdBy": "Added by {{name}} on {{date}}",
+    "createdOn": "Added on {{date}}",
+    "updatedOn": "last changed on {{date}}",
+    "newTitle": "New client",
+    "editTitle": "Edit {{name}}",
+    "cancel": "Cancel",
+    "save": "Save",
+    "addressSearch": "Search an address (e.g. Veldstraat 12 Gent)",
+    "addressSearchFailed": "The address search isn't available right now. You can fill in the address yourself.",
+    "addressNone": "No address found. Try street, number and city.",
+    "locationKnown": "Location known: the map will be shown.",
+    "locationUnknown": "Pick an address from the search list to show the location on the map.",
+    "fields": {
+      "type": "Kind of client",
+      "companyName": "Company name",
+      "privateName": "Name",
+      "contactName": "Contact person",
+      "email": "Email",
+      "telephone": "Phone",
+      "website": "Website",
+      "enterpriseNumber": "Enterprise number",
+      "notes": "Notes",
+      "isActive": "Active client",
+      "address": "Address",
+      "street": "Street",
+      "houseNumber": "Number",
+      "postalCode": "Postal code",
+      "city": "City",
+      "country": "Country"
+    },
+    "countries": {
+      "BE": "Belgium",
+      "NL": "Netherlands",
+      "FR": "France",
+      "DE": "Germany",
+      "LU": "Luxembourg"
+    },
+    "errors": {
+      "name": "Fill in a name.",
+      "enterprise": "This is not a valid Belgian enterprise number.",
+      "enterpriseTaken": "This enterprise number already belongs to another client.",
+      "telephone": "This is not a valid phone number.",
+      "website": "This is not a valid website address."
+    }
   }
 }

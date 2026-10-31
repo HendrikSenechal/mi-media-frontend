@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Languages, LogOut, Menu, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import useSWR from 'swr';
+import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import AdminLanguageSwitch from './admin-language-switch.jsx';
@@ -13,6 +15,9 @@ const PATH_LABEL_KEYS = {
   dashboard: 'nav.dashboard',
   paginas: 'nav.pages',
   lijst: 'nav.list',
+  klanten: 'nav.clients',
+  nieuw: 'clients.newTitle',
+  bewerken: 'clients.edit',
   gebruikers: 'nav.users',
   instellingen: 'nav.settings',
 };
@@ -28,7 +33,11 @@ export default function Topbar({ onOpenMenu }) {
 
   // The first URL segment is the language (/nl/paginas): not a breadcrumb
   const [lang, ...pathParts] = pathname.split('/').filter(Boolean);
+  // /klanten/<id>: the client's name (already loaded by its screen)
+  const clientId = pathParts[0] === 'klanten' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
+  const { data: client } = useSWR(clientId ? `clients/${clientId}` : null, api.getById);
   const label = (part, index) => {
+    if (part === clientId && index === 1) return client?.name ?? '…';
     if (PATH_LABEL_KEYS[part]) return t(PATH_LABEL_KEYS[part]);
     // /paginas/<page>: the website page's own name
     if (pathParts[index - 1] === 'paginas') return t(`pages.pageNames.${part}`, { defaultValue: part });

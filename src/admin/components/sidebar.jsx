@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import useSWR from 'swr';
-import { ChevronDown, Images, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UsersRound } from 'lucide-react';
+import { Building2, ChevronDown, Images, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -17,6 +17,7 @@ const links = [
   { to: '/dashboard', labelKey: 'nav.dashboard', Icon: LayoutDashboard },
   { to: '/paginas', labelKey: 'nav.pages', Icon: Images, pages: true, allow: canEditSite },
   { to: '/lijst', labelKey: 'nav.list', Icon: ListChecks, allow: canEditSite },
+  { to: '/klanten', labelKey: 'nav.clients', Icon: Building2, allow: canEditSite },
   { to: '/gebruikers', labelKey: 'nav.users', Icon: UsersRound, allow: canManageUsers },
   { to: '/instellingen', labelKey: 'nav.settings', Icon: Settings },
 ];

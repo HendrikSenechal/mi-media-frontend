@@ -25,7 +25,8 @@
     "menu": "Menu",
     "openMenu": "Menu openen",
     "closeMenu": "Menu sluiten",
-    "users": "Gebruikers"
+    "users": "Gebruikers",
+    "clients": "Klanten"
   },
   "login": {
     "title": "Welkom terug",
@@ -40,8 +41,7 @@
     "submit": "Inloggen",
     "submitting": "Aan het inloggen...",
     "failed": "Ongeldig e-mailadres of wachtwoord.",
-    "remember": "Ingelogd blijven op dit apparaat",
-    "rememberHint": "Je blijft 30 dagen ingelogd. Niet aanvinken op een gedeelde computer."
+    "remember": "Ingelogd blijven op dit apparaat"
   },
   "dashboard": {
     "welcome": "Welkom, ",
@@ -607,5 +607,76 @@
     "save": "Opslaan",
     "reset": "Standaard herstellen",
     "resetConfirm": "De standaardstijl voor deze taal herstellen? Je eigen notities en voorbeelden worden verwijderd."
+  },
+  "clients": {
+    "title": "Klanten",
+    "subtitle": "Bedrijven en particulieren, met hun gegevens en adres.",
+    "add": "Klant toevoegen",
+    "search": "Zoek op naam, contactpersoon, e-mail of gemeente",
+    "status": "Status",
+    "statuses": {
+      "active": "Actief",
+      "inactive": "Inactief",
+      "all": "Alle"
+    },
+    "types": {
+      "company": "Bedrijf",
+      "private": "Particulier"
+    },
+    "inactive": "Inactief",
+    "none": "Nog geen klanten. Voeg je eerste klant toe.",
+    "noneFound": "Geen klanten gevonden.",
+    "back": "Terug",
+    "edit": "Bewerken",
+    "delete": "Verwijderen",
+    "deleteConfirm": "{{name}} verwijderen? Dit kan niet ongedaan worden.",
+    "details": "Gegevens",
+    "location": "Locatie",
+    "route": "Route",
+    "noLocation": "Geen locatie bekend. Kies bij het bewerken een adres uit de zoeklijst om de kaart te tonen.",
+    "createdBy": "Toegevoegd door {{name}} op {{date}}",
+    "createdOn": "Toegevoegd op {{date}}",
+    "updatedOn": "laatst gewijzigd op {{date}}",
+    "newTitle": "Nieuwe klant",
+    "editTitle": "{{name}} bewerken",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "addressSearch": "Zoek een adres (bv. Veldstraat 12 Gent)",
+    "addressSearchFailed": "Adressen zoeken lukt nu niet. Je kunt het adres ook zelf invullen.",
+    "addressNone": "Geen adres gevonden. Probeer straat, nummer en gemeente.",
+    "locationKnown": "Locatie bekend: de kaart wordt getoond.",
+    "locationUnknown": "Kies een adres uit de zoeklijst om de locatie op de kaart te tonen.",
+    "fields": {
+      "type": "Soort klant",
+      "companyName": "Bedrijfsnaam",
+      "privateName": "Naam",
+      "contactName": "Contactpersoon",
+      "email": "E-mail",
+      "telephone": "Telefoon",
+      "website": "Website",
+      "enterpriseNumber": "Ondernemingsnummer",
+      "notes": "Notities",
+      "isActive": "Actieve klant",
+      "address": "Adres",
+      "street": "Straat",
+      "houseNumber": "Nummer",
+      "postalCode": "Postcode",
+      "city": "Gemeente",
+      "country": "Land"
+    },
+    "countries": {
+      "BE": "België",
+      "NL": "Nederland",
+      "FR": "Frankrijk",
+      "DE": "Duitsland",
+      "LU": "Luxemburg"
+    },
+    "errors": {
+      "name": "Vul een naam in.",
+      "enterprise": "Dit is geen geldig Belgisch ondernemingsnummer.",
+      "enterpriseTaken": "Dit ondernemingsnummer hoort al bij een andere klant.",
+      "telephone": "Dit is geen geldig telefoonnummer.",
+      "website": "Dit is geen geldig websiteadres."
+    }
   }
 }
