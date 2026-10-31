@@ -1,5 +1,8 @@
-# Apache config for the built site (dist/). Other hosts need the same three
-# behaviours: / -> /nl, /<page> -> /<page>/index.html, otherwise -> /index.html.
+# Apache config for the built site (dist/), the same file on both addresses:
+#   www.mircophoto.com     the public website
+#   app.mircophoto.com  the webapp (same build; never indexed)
+# Other hosts need the same behaviours: / -> /nl (webapp: /nl/dashboard),
+# /<page> -> /<page>/index.html, otherwise -> /index.html.
 
 Options -MultiViews
 DirectoryIndex index.html
@@ -9,6 +12,26 @@ DirectorySlash Off
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # ---- The webapp lives on app.mircophoto.com ----
+
+  # Its old addresses on the website (with or without a language) move
+  # there, path and query kept: /nl/login, /dashboard, /en/paginas/home...
+  # 302 rather than 301, so browsers don't remember it for good while the
+  # subdomain is new.
+  RewriteCond %{HTTP_HOST} !^app\. [NC]
+  RewriteRule ^((?:(?:nl|en)/)?(?:login|dashboard|paginas|lijst|klanten|gebruikers|instellingen)(?:/.*)?)$ https://app.mircophoto.com/$1 [R=302,L]
+
+  # A copy of the build in an "app" folder under the website (DirectAdmin's
+  # default subdomain folder) isn't for visitors of the website
+  RewriteCond %{HTTP_HOST} !^app\. [NC]
+  RewriteRule ^app(?:/(.*))?$ https://app.mircophoto.com/$1 [R=302,L]
+
+  # The webapp's front door: its dashboard (which asks to sign in first)
+  RewriteCond %{HTTP_HOST} ^app\. [NC]
+  RewriteRule ^$ /nl/dashboard [R=302,L]
+
+  # ---- Both addresses ----
 
   # Root -> default language
   RewriteRule ^$ /nl [R=301,L]
@@ -37,12 +60,11 @@ DirectorySlash Off
     Header set Cache-Control "no-cache"
   </FilesMatch>
 
-  # The webapp (admin) never shows up in search results, also for bots that
-  # don't run JavaScript (the app itself adds a robots meta tag too). Matched
-  # on the requested address (THE_REQUEST): the rewrite above turns these
-  # URLs into /index.html internally. With or without a language (/nl/login,
-  # /login).
-  <If "%{THE_REQUEST} =~ m#^\S+ /((nl|en)/)?(login|dashboard|paginas|lijst|gebruikers|instellingen)([/?\s]|$)#">
+  # The webapp's address never shows up in search results - not its own
+  # pages, and not the copies of the website's pages it shows in the
+  # editor's preview (those also point to www with their canonical link).
+  # The app itself adds a robots meta tag too.
+  <If "%{HTTP_HOST} =~ /^app\./i">
     Header always set X-Robots-Tag "noindex, nofollow"
   </If>
 </IfModule>

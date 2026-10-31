@@ -2,6 +2,8 @@ import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import Navbar from './navbar.jsx';
+import { ADMIN_URL, onAdminHost } from '../lib/admin-url.js';
+import { SITE_URL } from '../seo/site-info.js';
 import Footer from './footer.jsx';
 import ScrollToTop from './scroll-to-top.jsx';
 
@@ -11,6 +13,17 @@ import ScrollToTop from './scroll-to-top.jsx';
 // the window) - so it's replaced with a small IntersectionObserver that
 // toggles the same "aos-animate" class AOS's CSS reacts to.
 export default function Layout() {
+  const { pathname, search, hash } = useLocation();
+
+  // On the webapp's address the public pages are only there for the page
+  // editor's preview (an iframe, same address); opened on their own, they
+  // go to the real site
+  useEffect(() => {
+    if (ADMIN_URL && onAdminHost() && window.self === window.top) {
+      window.location.replace(`${SITE_URL}${pathname}${search}${hash}`);
+    }
+  }, [pathname, search, hash]);
+
   useEffect(() => {
     document.body.setAttribute('data-aos-easing', 'ease-out-cubic');
     document.body.setAttribute('data-aos-duration', '700');
@@ -52,7 +65,6 @@ export default function Layout() {
   // snap-slide (see landing.jsx) instead of it sitting here as
   // ordinary page content, so it must not also render here on mobile - only
   // on desktop, where the reel doesn't apply and home still needs its footer.
-  const { pathname } = useLocation();
   const isHomeRoute = /^\/[a-zA-Z]{2}\/?$/.test(pathname);
 
   return (

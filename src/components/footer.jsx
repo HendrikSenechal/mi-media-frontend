@@ -6,6 +6,7 @@ import ReferencesCarousel from './home/references-carousel.jsx';
 import LanguageSwitcher from './general/language-switcher.jsx';
 import SocialLinks from './general/social-links.jsx';
 import { useContact } from '../api/site.js';
+import { ADMIN_URL } from '../lib/admin-url.js';
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -21,8 +22,9 @@ export default function Footer() {
     { label: t('navbar.wedding'), href: `/${lang}/foto/wedding` },
     { label: t('navbar.about'), href: `/${lang}/about` },
     { label: t('navbar.contact'), href: `/${lang}/contact` },
-    // Admin login; nofollow keeps crawlers off it
-    { label: t('footer.login'), href: `/${lang}/login`, rel: 'nofollow' },
+    // Webapp login, on its own address in production; nofollow keeps
+    // crawlers off it
+    { label: t('footer.login'), href: `${ADMIN_URL}/${lang}/login`, rel: 'nofollow' },
   ];
 
   const legalLinks = [
