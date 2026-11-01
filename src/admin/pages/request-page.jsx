@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { ArrowLeft, Briefcase, Building2, CalendarClock, Check, Link2, Link2Off, MessageSquare, RotateCcw, Search, Trash2, UserPlus } from 'lucide-react';
+import { Briefcase, Building2, CalendarClock, Check, Link2, Link2Off, MessageSquare, RotateCcw, Search, Trash2, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -124,9 +124,6 @@ export default function RequestPage() {
     <div className="flex flex-col gap-4 p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex min-w-0 items-start gap-4">
-          <Link to={adminPath('/aanvragen')} aria-label={t('clients.back')} className="mt-1 rounded-full p-1.5 text-neutral-500 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
-            <ArrowLeft className="size-4" />
-          </Link>
           <div className="min-w-0">
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
               <span className="break-words">{requestName(request)}</span>

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { ArrowLeft, Building2, CalendarDays, Inbox, MapPin, Pencil, Plus, Trash2, User } from 'lucide-react';
+import { Building2, Inbox, MapPin, Pencil, Plus, Trash2, User, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -25,6 +25,17 @@ function Badge({ status, children }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(status)}`}>{children}</span>;
 }
 
+// An assignment's employee and price: violet and teal when set, amber while missing
+const PILL_EMPLOYEE = 'bg-violet-50 text-violet-700 admin-dark:bg-violet-950/40 admin-dark:text-violet-300';
+const PILL_PRICE = 'bg-teal-50 text-teal-700 admin-dark:bg-teal-950/40 admin-dark:text-teal-300';
+// The kind of work: outlined, so it doesn't read as a status
+const PILL_CATEGORY = 'border border-neutral-200 text-neutral-700 admin-dark:border-neutral-600 admin-dark:text-neutral-200';
+const PILL_MISSING = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
+
+function Pill({ className, children }) {
+  return <span className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
+}
+
 function Row({ label, children }) {
   if (!children) return null;
   return (
@@ -45,22 +56,29 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
     <article className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold">
-            <span className="flex min-w-0 items-center gap-2">
-              <TypeIcon className="size-5 shrink-0 text-neutral-500 admin-dark:text-neutral-400" aria-label={t(`commissions.assignmentTypes.${assignment.type}`)} role="img" />
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="flex min-w-0 items-center gap-2 text-lg font-bold">
+              <TypeIcon className="size-5 shrink-0" aria-label={t(`commissions.assignmentTypes.${assignment.type}`)} role="img" />
               <span className="break-words">{assignment.title}</span>
-            </span>
+            </h3>
             <Badge status={assignment.status}>{t(`commissions.assignmentStatuses.${assignment.status}`)}</Badge>
-          </h3>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
-            <span className="flex items-center gap-1">
-              <User className="size-3.5" />
-              {assignment.employee
-                ? `${assignment.employee.name} ${assignment.employee.lastname}`
-                : <span className="text-amber-600 admin-dark:text-amber-400">{t('commissions.noEmployee')}</span>}
-            </span>
-            {assignment.amount !== null && <span>{formatMoney(assignment.amount, i18n.language)}</span>}
-          </p>
+            {assignment.employee ? (
+              <Pill className={PILL_EMPLOYEE}>
+                <User className="size-3" />
+                {`${assignment.employee.name} ${assignment.employee.lastname}`.trim()}
+              </Pill>
+            ) : (
+              <Pill className={PILL_MISSING}>
+                <UserX className="size-3" />
+                {t('commissions.noEmployee')}
+              </Pill>
+            )}
+            {assignment.amount !== null ? (
+              <Pill className={PILL_PRICE}>{formatMoney(assignment.amount, i18n.language)}</Pill>
+            ) : (
+              <Pill className={PILL_MISSING}>{t('commissions.noPrice')}</Pill>
+            )}
+          </div>
         </div>
         <div className="flex gap-2">
           <Link to={adminPath(`/commissies/${commission.id}/opdrachten/${assignment.id}/bewerken`)} className={secondaryClass}>
@@ -75,11 +93,10 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
 
       {assignment.description && <p className="mb-4 whitespace-pre-line text-sm">{assignment.description}</p>}
 
-      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4" />{t('commissions.fields.periods')}</p>
-      <ul className="flex flex-col gap-2">
+      <ul className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
         {assignment.periods.map((period) => (
-          <li key={period.id} className="rounded-xl border border-neutral-100 admin-dark:border-neutral-700 px-4 py-3">
-            <p className="font-medium">{formatPeriod(period, i18n.language)}</p>
+          <li key={period.id} className="py-2.5 font-medium first:pt-0 last:pb-0">
+            {formatPeriod(period, i18n.language)}
           </li>
         ))}
       </ul>
@@ -131,79 +148,74 @@ export default function CommissionPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <div className="flex min-w-0 items-start gap-4">
-          <Link to={adminPath('/commissies')} aria-label={t('clients.back')} className="mt-1 rounded-full p-1.5 text-neutral-500 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
-            <ArrowLeft className="size-4" />
-          </Link>
-          <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
-              <span className="break-words">{commission.title}</span>
-              <Badge status={commission.status}>{t(`commissions.statuses.${commission.status}`)}</Badge>
-            </h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-500 admin-dark:text-neutral-400">
-              <span>{t(`commissions.categories.${commission.category}`)}</span>
-              <Link to={adminPath(`/klanten/${commission.client.id}`)} className={`flex items-center gap-1.5 ${linkClass}`}><Building2 className="size-3.5" />{commission.client.name}</Link>
-              {commission.firstStart && <span>{formatSpan(commission.firstStart, commission.lastEnd, i18n.language)}</span>}
-            </p>
+      <section className="flex flex-col gap-6 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-start gap-4">
+            <div className="min-w-0">
+              <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
+                <span className="break-words">{commission.title}</span>
+                <Badge status={commission.status}>{t(`commissions.statuses.${commission.status}`)}</Badge>
+                <Pill className={PILL_CATEGORY}>{t(`commissions.categories.${commission.category}`)}</Pill>
+              </h1>
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-500 admin-dark:text-neutral-400">
+                <Link to={adminPath(`/klanten/${commission.client.id}`)} className={`flex items-center gap-1.5 ${linkClass}`}><Building2 className="size-3.5" />{commission.client.name}</Link>
+                {commission.firstStart && <span>{formatSpan(commission.firstStart, commission.lastEnd, i18n.language)}</span>}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to={adminPath(`/commissies/${commission.id}/opdrachten/nieuw`)} className={secondaryClass}>
+              <Plus className="size-4" />
+              {t('commissions.addAssignment')}
+            </Link>
+            <Link to={adminPath(`/commissies/${commission.id}/bewerken`)} className={secondaryClass}>
+              <Pencil className="size-4" />
+              {t('clients.edit')}
+            </Link>
+            <button type="button" onClick={remove} disabled={busy} className={dangerClass}>
+              <Trash2 className="size-4" />
+              {t('clients.delete')}
+            </button>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to={adminPath(`/commissies/${commission.id}/bewerken`)} className={secondaryClass}>
-            <Pencil className="size-4" />
-            {t('clients.edit')}
-          </Link>
-          <button type="button" onClick={remove} disabled={busy} className={dangerClass}>
-            <Trash2 className="size-4" />
-            {t('clients.delete')}
-          </button>
+
+        {/* The details beside the map of the place (when it has one) */}
+        <div className={`grid gap-6 ${hasPoint(commission.location) ? 'lg:grid-cols-2' : ''}`}>
+          <div className="min-w-0">
+            <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
+              <Row label={t('commissions.fields.description')}>{commission.description && <span className="whitespace-pre-line">{commission.description}</span>}</Row>
+              <Row label={t('commissions.fields.location')}>
+                {commission.location && (
+                  <span className="flex items-start gap-1.5"><MapPin className="mt-1 size-3.5 shrink-0 text-neutral-400" />{formatLocation(commission.location)}</span>
+                )}
+              </Row>
+              <Row label={t('commissions.fields.totalAmount')}>{formatMoney(commission.totalAmount, i18n.language)}</Row>
+              <Row label={t('commissions.fields.invoicedAt')}>{commission.invoicedAt ? date(commission.invoicedAt) : t('commissions.notInvoiced')}</Row>
+              <Row label={t('commissions.request')}>
+                {commission.requestId && (
+                  <Link to={adminPath(`/aanvragen/${commission.requestId}`)} className={`inline-flex items-center gap-1.5 ${linkClass}`}>
+                    <Inbox className="size-3.5" />
+                    {t('commissions.viewRequest')}
+                  </Link>
+                )}
+              </Row>
+            </dl>
+            {commission.createdBy && (
+              <p className="mt-4 text-xs text-neutral-500 admin-dark:text-neutral-400">
+                {t('clients.createdBy', { name: commission.createdBy.name, date: date(commission.createdAt.replace(' ', 'T') + 'Z') })}
+              </p>
+            )}
+          </div>
+          {hasPoint(commission.location) && (
+            <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-neutral-100 admin-dark:bg-neutral-900 lg:h-full" />}>
+              <ClientMap latitude={commission.location.latitude} longitude={commission.location.longitude} className="h-64 w-full overflow-hidden rounded-xl lg:h-full lg:min-h-72" />
+            </Suspense>
+          )}
         </div>
-      </div>
+      </section>
 
       <ErrorMessage error={actionError} />
 
-      {/* The details beside the map of the place (when it has one) */}
-      <section className={`grid gap-6 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm ${hasPoint(commission.location) ? 'lg:grid-cols-2' : ''}`}>
-        <div className="min-w-0">
-          <h2 className="mb-2 text-lg font-bold">{t('clients.details')}</h2>
-          <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
-            <Row label={t('commissions.fields.description')}>{commission.description && <span className="whitespace-pre-line">{commission.description}</span>}</Row>
-            <Row label={t('commissions.fields.location')}>
-              {commission.location && (
-                <span className="flex items-start gap-1.5"><MapPin className="mt-1 size-3.5 shrink-0 text-neutral-400" />{formatLocation(commission.location)}</span>
-              )}
-            </Row>
-            <Row label={t('commissions.fields.totalAmount')}>{formatMoney(commission.totalAmount, i18n.language)}</Row>
-            <Row label={t('commissions.fields.invoicedAt')}>{commission.invoicedAt ? date(commission.invoicedAt) : t('commissions.notInvoiced')}</Row>
-            <Row label={t('commissions.request')}>
-              {commission.requestId && (
-                <Link to={adminPath(`/aanvragen/${commission.requestId}`)} className={`inline-flex items-center gap-1.5 ${linkClass}`}>
-                  <Inbox className="size-3.5" />
-                  {t('commissions.viewRequest')}
-                </Link>
-              )}
-            </Row>
-          </dl>
-          {commission.createdBy && (
-            <p className="mt-4 text-xs text-neutral-500 admin-dark:text-neutral-400">
-              {t('clients.createdBy', { name: commission.createdBy.name, date: date(commission.createdAt.replace(' ', 'T') + 'Z') })}
-            </p>
-          )}
-        </div>
-        {hasPoint(commission.location) && (
-          <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-neutral-100 admin-dark:bg-neutral-900 lg:h-full" />}>
-            <ClientMap latitude={commission.location.latitude} longitude={commission.location.longitude} className="h-64 w-full overflow-hidden rounded-xl lg:h-full lg:min-h-72" />
-          </Suspense>
-        )}
-      </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">{t('commissions.assignments')} <span className="text-sm font-normal text-neutral-500">{commission.assignments.length}</span></h2>
-        <Link to={adminPath(`/commissies/${commission.id}/opdrachten/nieuw`)} className={secondaryClass}>
-          <Plus className="size-4" />
-          {t('commissions.addAssignment')}
-        </Link>
-      </div>
       {commission.assignments.length ? (
         commission.assignments.map((assignment) => (
           <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} busy={busy} />

@@ -839,7 +839,8 @@
     "noAssignmentsFromRequest": "No assignments yet. The first one starts with the days from the request.",
     "lookingUpAddress": "Looking up the address…",
     "mapHint": "Click a pin to choose that location, or anywhere else on the map for a new one.",
-    "assignmentTitleHint": "e.g. Wedding day, Congress day 1, January club night"
+    "assignmentTitleHint": "e.g. Wedding day, Congress day 1, January club night",
+    "noPrice": "No price yet"
   },
   "pwa": {
     "offline": "You're offline.",

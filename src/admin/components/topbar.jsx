@@ -127,7 +127,7 @@ export default function Topbar({ onOpenMenu }) {
 
           return (
             // Breadcrumbs only from tablet width up
-            <span key={item.path} className="hidden items-center gap-2 md:flex">
+            <span key={`${index}-${item.path}`} className="hidden items-center gap-2 md:flex">
               {isLast
                 ? <span>{item.label}</span>
                 : <Link to={item.path} className="text-neutral-500 admin-dark:text-neutral-400 transition hover:text-neutral-900 admin-dark:hover:text-white">{item.label}</Link>}

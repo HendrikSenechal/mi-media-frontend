@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
@@ -54,9 +53,6 @@ function AssignmentForm({ commission, assignment, request }) {
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex min-w-0 items-center gap-4">
-          <Link to={backTo} aria-label={t('clients.back')} className="rounded-full p-1.5 text-neutral-500 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
-            <ArrowLeft className="size-4" />
-          </Link>
           <div className="min-w-0">
             <h1 className="text-2xl font-bold">{creating ? t('commissions.newAssignment') : t('clients.editTitle', { name: assignment.title })}</h1>
             <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{commission.title} · {commission.client.name}</p>

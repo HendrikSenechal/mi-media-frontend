@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { ArrowLeft, Building2, MapPin, User } from 'lucide-react';
+import { Building2, MapPin, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AddressSearch from '../components/address-search.jsx';
@@ -126,9 +126,6 @@ function ClientForm({ client, fromRequest }) {
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex items-center gap-4">
-          <Link to={backTo} aria-label={t('clients.back')} className="rounded-full p-1.5 text-neutral-500 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
-            <ArrowLeft className="size-4" />
-          </Link>
           <h1 className="text-2xl font-bold">{creating ? t('clients.newTitle') : t('clients.editTitle', { name: client.name })}</h1>
         </div>
         <div className="flex gap-3">

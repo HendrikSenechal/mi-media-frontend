@@ -839,7 +839,8 @@
     "noAssignmentsFromRequest": "Nog geen opdrachten. De eerste opdracht krijgt de gevraagde dagen van de aanvraag mee.",
     "lookingUpAddress": "Adres opzoeken…",
     "mapHint": "Klik op een pin om die locatie te kiezen, of ergens anders op de kaart voor een nieuwe locatie.",
-    "assignmentTitleHint": "bv. Trouwdag, Congres dag 1, Clubnacht januari"
+    "assignmentTitleHint": "bv. Trouwdag, Congres dag 1, Clubnacht januari",
+    "noPrice": "Nog geen prijs"
   },
   "pwa": {
     "offline": "Je bent offline.",
