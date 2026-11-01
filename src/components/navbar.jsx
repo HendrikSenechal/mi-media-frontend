@@ -59,7 +59,8 @@ const XSolid = ({ className, fill }) => (
   </SolidIcon>
 );
 
-export default function Navbar() {
+// `hideLogo`: without the logo top left (the webapp's login shows it itself)
+export default function Navbar({ hideLogo = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [email, setEmail] = useState('');
   const { lang } = useParams();
@@ -133,7 +134,9 @@ export default function Navbar() {
         {/* Logo */}
         <a
           href={`/${lang}/`}
-          className="group pointer-events-auto relative inline-block h-20 w-20"
+          className={cx('group pointer-events-auto relative inline-block h-20 w-20', hideLogo && 'invisible')}
+          aria-hidden={hideLogo || undefined}
+          tabIndex={hideLogo ? -1 : undefined}
         >
           <img
             src={logo}

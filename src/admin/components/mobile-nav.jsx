@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
 import { NavItems } from './sidebar.jsx';
-import AltLogo from './alt-logo.jsx';
+import SnapLogo from './snap-logo.jsx';
 
 // The menu on small screens: slides in from the left over a dimmed page.
 // Always mounted, so it can slide out again instead of just disappearing.
@@ -35,7 +35,7 @@ export default function MobileNav({ open, onClose }) {
         }`}
       >
         <div className="mb-6 flex items-start justify-between">
-          <AltLogo className="mt-3 ml-2 h-auto w-24" />
+          <SnapLogo className="mt-3 ml-2 h-8 w-auto" />
           <button
             type="button"
             onClick={onClose}

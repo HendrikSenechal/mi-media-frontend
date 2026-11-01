@@ -5,9 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/auth.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Navbar from '../../components/navbar.jsx';
+import SnapLogo from '../components/snap-logo.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import background from '../../assets/login.jpg';
+import mircoLogo from '../../assets/logo-dark.png';
 
 const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 
@@ -55,11 +57,16 @@ export default function LoginPage() {
       <div className="absolute inset-0 bg-neutral-950/60" />
 
       {/* The site's own navbar (logo, menu and its language choice) */}
-      <Navbar />
+      <Navbar hideLogo />
 
       <div className="relative w-full max-w-md rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 shadow-2xl md:p-10">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-          <div className="mb-2 text-center">
+          <div className="mb-2 flex flex-col items-center text-center">
+            <div className="mb-5 flex items-center gap-4">
+              <SnapLogo className="h-10 w-auto" />
+              <span className="h-10 w-px bg-neutral-200 admin-dark:bg-neutral-700" />
+              <img src={mircoLogo} alt="Mirco Photo" className="h-12 w-12" />
+            </div>
             <h1 className="text-2xl font-bold">{t('login.title')}</h1>
             <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('login.subtitle')}</p>
           </div>

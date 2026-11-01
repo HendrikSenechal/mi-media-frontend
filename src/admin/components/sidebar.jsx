@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/auth.js';
 import { useAdminPath } from '../paths.js';
 import { canEditSite, canManageUsers, isAdministrator } from '../roles.js';
 import { useNotifications } from '../notifications.js';
-import AltLogo from './alt-logo.jsx';
+import SnapLogo from './snap-logo.jsx';
 
 // Add new admin pages here (labels live in the admin locales under "nav"),
 // in their group (a heading, or a line when the menu is collapsed; a group
@@ -242,29 +242,33 @@ export default function Sidebar() {
 
   return (
     <nav
-      className={`hidden shrink-0 flex-col bg-neutral-950 text-white transition-[width] duration-300 ease-in-out md:flex ${
+      className={`hidden shrink-0 flex-col rounded-br-3xl bg-neutral-950 text-white transition-[width] duration-300 ease-in-out md:flex ${
         collapsed ? 'w-16 p-2' : 'w-64 p-4'
       }`}
     >
-      <div className={`flex justify-center ${collapsed ? 'mb-6 pt-3' : 'mb-5 pt-4 pr-1'}`}>
-        <AltLogo className={`h-auto transition-[width] duration-300 ${collapsed ? 'w-10' : 'w-26'}`} />
+      {/* The mark on the left, the word next to it; collapsed, only the mark */}
+      <div className={`flex justify-center ${collapsed ? 'mb-6 pt-3' : 'mb-5 pt-4'}`}>
+        <SnapLogo withWord={!collapsed} gap={2.5} className="h-8 w-auto" />
       </div>
 
       <NavItems collapsed={collapsed} />
 
-      <button
-        type="button"
-        onClick={toggle}
-        title={toggleLabel}
-        aria-label={toggleLabel}
-        aria-expanded={!collapsed}
-        className={`mt-4 flex cursor-pointer items-center gap-3 rounded-lg py-2 text-sm text-white/60 transition-colors hover:bg-white/10 hover:text-white ${
-          collapsed ? 'justify-center px-0' : 'px-3'
-        }`}
-      >
-        <ToggleIcon className="size-4 shrink-0" />
-        {!collapsed && <span>{toggleLabel}</span>}
-      </button>
+      {/* A band of its own at the bottom, like a footer */}
+      <div className={`mt-auto rounded-br-3xl border-t border-white/10 ${collapsed ? '-mx-2 -mb-2 p-2' : '-mx-4 -mb-4 p-3'}`}>
+        <button
+          type="button"
+          onClick={toggle}
+          title={toggleLabel}
+          aria-label={toggleLabel}
+          aria-expanded={!collapsed}
+          className={`flex w-full cursor-pointer items-center gap-3 rounded-lg py-2 text-sm text-white/60 transition-colors hover:bg-white/10 hover:text-white ${
+            collapsed ? 'justify-center px-0' : 'px-3'
+          }`}
+        >
+          <ToggleIcon className="size-4 shrink-0" />
+          {!collapsed && <span>{toggleLabel}</span>}
+        </button>
+      </div>
     </nav>
   );
 }
