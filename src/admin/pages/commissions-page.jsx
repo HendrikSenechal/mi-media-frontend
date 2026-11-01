@@ -11,7 +11,7 @@ import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, COMMISSION_STATUSES, formatMoney, formatSpan, statusClass } from '../commissions.js';
 
 const selectClass =
-  'cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 text-sm outline-none transition focus:border-gold-300';
+  'cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 h-8.5 px-3 py-1.5 text-sm outline-none transition focus:border-gold-300';
 const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 
 /** Commissies: every commission, newest first. */
@@ -32,7 +32,7 @@ export default function CommissionsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="flex flex-col gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>
@@ -52,7 +52,7 @@ export default function CommissionsPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('commissions.search')}
               aria-label={t('commissions.search')}
-              className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 outline-none transition focus:border-gold-300"
+              className="w-full rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-gold-300"
             />
           </div>
           <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('commissions.fields.status')} className={selectClass}>

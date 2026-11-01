@@ -34,7 +34,7 @@ export default function ClientsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="flex flex-col gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{t('clients.title')}</h1>
@@ -54,7 +54,7 @@ export default function ClientsPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('clients.search')}
               aria-label={t('clients.search')}
-              className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 outline-none transition focus:border-gold-300"
+              className="w-full rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-gold-300"
             />
           </div>
           <div className="flex rounded-full border border-neutral-200 admin-dark:border-neutral-700 p-0.5" role="group" aria-label={t('clients.status')}>
