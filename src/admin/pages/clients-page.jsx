@@ -42,7 +42,7 @@ export default function ClientsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="flex flex-col gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="flex flex-col gap-3 rounded-tl-2xl rounded-br-2xl rounded-tr-md rounded-bl-md bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{t('clients.title')}</h1>
@@ -90,14 +90,14 @@ export default function ClientsPage() {
         <Loader />
       ) : clients?.length ? (
         <>
-          <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+          <ul className="flex flex-col gap-1 rounded-tl-2xl rounded-br-2xl rounded-tr-md rounded-bl-md bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
             {clients.map((client) => {
               const address = formatAddress(client);
               return (
                 <li key={client.id}>
                   <Link
                     to={adminPath(`/klanten/${client.id}`)}
-                    className={`flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${client.isActive ? '' : 'opacity-60'}`}
+                    className={`flex items-center gap-4 rounded-tl-xl rounded-br-xl rounded-tr-sm rounded-bl-sm p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${client.isActive ? '' : 'opacity-60'}`}
                   >
                     <ClientPhoto client={client} />
                     <div className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ export default function ClientsPage() {
           <Pagination page={page} total={data.total} setPage={setPage} pageSize={pageSize} />
         </>
       ) : (
-        <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
+        <div className="rounded-tl-2xl rounded-br-2xl rounded-tr-md rounded-bl-md bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
           {query || status !== 'active' ? t('clients.noneFound') : t('clients.none')}
         </div>
       )}
