@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, Languages, LogOut, Menu, Settings } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Languages, LogOut, Menu, Settings, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import * as api from '../api/index.js';
@@ -9,6 +9,7 @@ import { ADMIN_NS } from '../i18n/index.js';
 import AdminLanguageSwitch from './admin-language-switch.jsx';
 import UserAvatar from './user-avatar.jsx';
 import { useAdminPath } from '../paths.js';
+import { isAdministrator } from '../roles.js';
 
 // Breadcrumb labels for the admin's URL segments
 const PATH_LABEL_KEYS = {
@@ -23,6 +24,7 @@ const PATH_LABEL_KEYS = {
   bewerken: 'clients.edit',
   gebruikers: 'nav.users',
   instellingen: 'nav.settings',
+  account: 'nav.account',
 };
 
 export default function Topbar({ onOpenMenu }) {
@@ -168,13 +170,23 @@ export default function Topbar({ onOpenMenu }) {
 
             <div className="p-1.5">
               <Link
-                to={adminPath('/instellingen')}
+                to={adminPath('/account')}
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
               >
-                <Settings className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
-                {t('nav.settings')}
+                <UserRound className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
+                {t('nav.account')}
               </Link>
+              {isAdministrator(user?.role) && (
+                <Link
+                  to={adminPath('/instellingen')}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+                >
+                  <Settings className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
+                  {t('nav.settings')}
+                </Link>
+              )}
 
               <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-sm font-medium">
                 <span className="flex items-center gap-3">

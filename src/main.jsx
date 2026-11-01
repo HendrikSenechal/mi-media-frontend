@@ -136,8 +136,17 @@ const router = createBrowserRouter([
                 ],
               },
               {
-                path: 'instellingen',
-                lazy: async () => ({ Component: (await import('./admin/pages/settings-page.jsx')).default }),
+                lazy: async () => ({ element: await roleGuard('isAdministrator') }),
+                children: [
+                  {
+                    path: 'instellingen',
+                    lazy: async () => ({ Component: (await import('./admin/pages/settings-page.jsx')).default }),
+                  },
+                ],
+              },
+              {
+                path: 'account',
+                lazy: async () => ({ Component: (await import('./admin/pages/account-page.jsx')).default }),
               },
             ],
           },
@@ -146,7 +155,7 @@ const router = createBrowserRouter([
     ],
   },
   // Old admin URLs without a language
-  ...['/login', '/dashboard', '/paginas', '/lijst', '/aanvragen', '/klanten', '/commissies', '/gebruikers', '/instellingen'].map((path) => ({ path, element: <LegacyAdminRedirect /> })),
+  ...['/login', '/dashboard', '/paginas', '/lijst', '/aanvragen', '/klanten', '/commissies', '/gebruikers', '/instellingen', '/account'].map((path) => ({ path, element: <LegacyAdminRedirect /> })),
   {
     path: '/:lang',
     element: <LanguageWrapper />,

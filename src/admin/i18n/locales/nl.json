@@ -22,6 +22,7 @@
     "collapse": "Menu inklappen",
     "expand": "Menu uitklappen",
     "settings": "Instellingen",
+    "account": "Account",
     "menu": "Menu",
     "openMenu": "Menu openen",
     "closeMenu": "Menu sluiten",
@@ -437,7 +438,7 @@
   },
   "settings": {
     "title": "Instellingen",
-    "subtitle": "Instellingen voor jouw account.",
+    "subtitle": "Instellingen voor de hele webapp.",
     "account": {
       "title": "Account",
       "help": "Je profielfoto, naam, e-mailadres en wachtwoord.",
@@ -517,6 +518,10 @@
         "description": "Volgt je apparaat"
       }
     }
+  },
+  "accountPage": {
+    "title": "Account",
+    "subtitle": "Je gegevens, je wachtwoord en hoe de webapp er voor jou uitziet."
   },
   "preview": {
     "title": "Voorbeeld",

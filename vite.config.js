@@ -22,6 +22,9 @@ function webappPwa(apiUrl) {
   return VitePWA({
     injectRegister: false,
     registerType: 'prompt',
+    // Provides virtual:pwa-register in development too (src/admin/pwa.js
+    // imports it); nothing registers there, as dev isn't the webapp's address
+    devOptions: { enabled: true },
     manifest: false,
     workbox: {
       // The app shell: every page opens offline from index.html

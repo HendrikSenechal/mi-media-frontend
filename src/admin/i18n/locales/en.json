@@ -22,6 +22,7 @@
     "collapse": "Collapse menu",
     "expand": "Expand menu",
     "settings": "Settings",
+    "account": "Account",
     "menu": "Menu",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -437,7 +438,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Settings for your account.",
+    "subtitle": "Settings for the whole webapp.",
     "account": {
       "title": "Account",
       "help": "Your profile picture, name, email address and password.",
@@ -517,6 +518,10 @@
         "description": "Follows your device"
       }
     }
+  },
+  "accountPage": {
+    "title": "Account",
+    "subtitle": "Your details, your password and how the webapp looks for you."
   },
   "preview": {
     "title": "Preview",

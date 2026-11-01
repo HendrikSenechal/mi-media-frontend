@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import useSWR from 'swr';
-import { Briefcase, Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UsersRound } from 'lucide-react';
+import { Briefcase, Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { useAdminPath } from '../paths.js';
-import { canEditSite, canManageUsers } from '../roles.js';
+import { canEditSite, canManageUsers, isAdministrator } from '../roles.js';
 import AltLogo from './alt-logo.jsx';
 
 // Add new admin pages here (labels live in the admin locales under "nav"),
@@ -40,7 +40,8 @@ const groups = [
     key: 'manage',
     links: [
       { to: '/gebruikers', labelKey: 'nav.users', Icon: UsersRound, allow: canManageUsers },
-      { to: '/instellingen', labelKey: 'nav.settings', Icon: Settings },
+      { to: '/instellingen', labelKey: 'nav.settings', Icon: Settings, allow: isAdministrator },
+      { to: '/account', labelKey: 'nav.account', Icon: UserRound },
     ],
   },
 ];
