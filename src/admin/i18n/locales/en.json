@@ -624,7 +624,6 @@
   },
   "clients": {
     "title": "Clients",
-    "subtitle": "Companies and private clients, with their details and address.",
     "add": "Add client",
     "search": "Search by name, contact, email or city",
     "status": "Status",
@@ -696,7 +695,6 @@
   },
   "requests": {
     "title": "Requests",
-    "subtitle": "Everything sent through the website's contact form.",
     "search": "Search by name, email, company or message",
     "status": "Status",
     "statuses": {
@@ -751,7 +749,6 @@
   },
   "commissions": {
     "title": "Commissions",
-    "subtitle": "Commissions with their assignments: photo, video and clips.",
     "add": "New commission",
     "search": "Search by title or client",
     "allStatuses": "All statuses",

@@ -624,7 +624,6 @@
   },
   "clients": {
     "title": "Klanten",
-    "subtitle": "Bedrijven en particulieren, met hun gegevens en adres.",
     "add": "Klant toevoegen",
     "search": "Zoek op naam, contactpersoon, e-mail of gemeente",
     "status": "Status",
@@ -696,7 +695,6 @@
   },
   "requests": {
     "title": "Aanvragen",
-    "subtitle": "Alles wat via het contactformulier van de website binnenkomt.",
     "search": "Zoek op naam, e-mail, bedrijf of bericht",
     "status": "Status",
     "statuses": {
@@ -751,7 +749,6 @@
   },
   "commissions": {
     "title": "Commissies",
-    "subtitle": "Commissies met hun opdrachten: foto, video en clips.",
     "add": "Nieuwe commissie",
     "search": "Zoek op titel of klant",
     "allStatuses": "Alle statussen",

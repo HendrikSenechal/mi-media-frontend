@@ -13,7 +13,7 @@ import { formatAddress } from '../clients.js';
 const STATUSES = ['active', 'inactive', 'all'];
 
 const buttonClass =
-  'flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200';
+  'flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 to-gold-400 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200';
 
 /** Klanten: every client, searchable, active ones by default. */
 export default function ClientsPage() {
@@ -34,45 +34,46 @@ export default function ClientsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <div>
-          <h1 className="text-2xl font-bold">{t('clients.title')}</h1>
-          <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('clients.subtitle')}</p>
+      <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold">{t('clients.title')}</h1>
+          </div>
+          <Link to={adminPath('/klanten/nieuw')} className={buttonClass}>
+            <Plus className="size-4" />
+            {t('clients.add')}
+          </Link>
         </div>
-        <Link to={adminPath('/klanten/nieuw')} className={buttonClass}>
-          <Plus className="size-4" />
-          {t('clients.add')}
-        </Link>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 p-4 shadow-sm">
-        <div className="relative min-w-56 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('clients.search')}
-            aria-label={t('clients.search')}
-            className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 outline-none transition focus:border-gold-300"
-          />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-56 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('clients.search')}
+              aria-label={t('clients.search')}
+              className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 outline-none transition focus:border-gold-300"
+            />
+          </div>
+          <div className="flex rounded-full border border-neutral-200 admin-dark:border-neutral-700 p-0.5" role="group" aria-label={t('clients.status')}>
+            {STATUSES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setStatus(value)}
+                aria-pressed={status === value}
+                className={`cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition ${
+                  status === value ? 'bg-neutral-900 text-white admin-dark:bg-white admin-dark:text-neutral-900' : 'text-neutral-600 admin-dark:text-neutral-300 hover:bg-neutral-100 admin-dark:hover:bg-white/10'
+                }`}
+              >
+                {t(`clients.statuses.${value}`)}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex rounded-full border border-neutral-200 admin-dark:border-neutral-700 p-0.5" role="group" aria-label={t('clients.status')}>
-          {STATUSES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setStatus(value)}
-              aria-pressed={status === value}
-              className={`cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition ${
-                status === value ? 'bg-neutral-900 text-white admin-dark:bg-white admin-dark:text-neutral-900' : 'text-neutral-600 admin-dark:text-neutral-300 hover:bg-neutral-100 admin-dark:hover:bg-white/10'
-              }`}
-            >
-              {t(`clients.statuses.${value}`)}
-            </button>
-          ))}
-        </div>
-      </div>
+      </section>
 
       <ErrorMessage error={error} />
 

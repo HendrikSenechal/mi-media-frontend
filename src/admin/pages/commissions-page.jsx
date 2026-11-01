@@ -32,34 +32,35 @@ export default function CommissionsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <div>
-          <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>
-          <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('commissions.subtitle')}</p>
+      <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>
+          </div>
+          <Link to={adminPath('/commissies/nieuw')} className="flex items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 to-gold-400 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200">
+            <Plus className="size-4" />
+            {t('commissions.add')}
+          </Link>
         </div>
-        <Link to={adminPath('/commissies/nieuw')} className="flex items-center gap-2 rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200">
-          <Plus className="size-4" />
-          {t('commissions.add')}
-        </Link>
-      </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 p-4 shadow-sm">
-        <div className="relative min-w-56 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('commissions.search')}
-            aria-label={t('commissions.search')}
-            className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 outline-none transition focus:border-gold-300"
-          />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-56 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('commissions.search')}
+              aria-label={t('commissions.search')}
+              className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 outline-none transition focus:border-gold-300"
+            />
+          </div>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('commissions.fields.status')} className={selectClass}>
+            <option value="" className={optionClass}>{t('commissions.allStatuses')}</option>
+            {COMMISSION_STATUSES.map((value) => <option key={value} value={value} className={optionClass}>{t(`commissions.statuses.${value}`)}</option>)}
+          </select>
         </div>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('commissions.fields.status')} className={selectClass}>
-          <option value="" className={optionClass}>{t('commissions.allStatuses')}</option>
-          {COMMISSION_STATUSES.map((value) => <option key={value} value={value} className={optionClass}>{t(`commissions.statuses.${value}`)}</option>)}
-        </select>
-      </div>
+      </section>
 
       <ErrorMessage error={error} />
 
