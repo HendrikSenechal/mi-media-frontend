@@ -26,6 +26,12 @@ export async function getAll(url) {
   return data.items;
 }
 
+/** A page of a list: { items, total }. */
+export async function getPage(url) {
+  const { data } = await axios.get(url);
+  return data;
+}
+
 export async function getById(url) {
   const { data } = await axios.get(url);
   return data;

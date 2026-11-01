@@ -837,7 +837,12 @@
     "lookingUpAddress": "Looking up the address…",
     "mapHint": "Click a pin to choose that location, or anywhere else on the map for a new one.",
     "assignmentTitleHint": "e.g. Wedding day, Congress day 1, January club night",
-    "noPrice": "No price yet"
+    "noPrice": "No price yet",
+    "columns": {
+      "dates": "Dates",
+      "assignments": "Assignments",
+      "total": "Total"
+    }
   },
   "pwa": {
     "offline": "You're offline.",

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Pagination from '../components/pagination.jsx';
-import { usePagination } from '../pagination.js';
+import { PAGE_SIZE, usePage } from '../pagination.js';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
@@ -28,8 +28,12 @@ export default function RequestsPage() {
   }, [search]);
 
   const params = new URLSearchParams({ status, ...(query && { search: query }) });
-  const { data: requests, error, isLoading } = useSWR(`requests?${params}`, api.getAll, { keepPreviousData: true });
-  const { pageItems, ...pager } = usePagination(requests, `${query}|${status}`);
+  const { page, setPage, onTotal } = usePage(`${query}|${status}`);
+  const { data, error, isLoading } = useSWR(`requests?${params}&page=${page}&limit=${PAGE_SIZE}`, api.getPage, {
+    keepPreviousData: true,
+    onSuccess: (result) => onTotal(result.total),
+  });
+  const requests = data?.items;
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -75,7 +79,7 @@ export default function RequestsPage() {
       ) : requests?.length ? (
         <>
           <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
-            {pageItems.map((request) => {
+            {requests.map((request) => {
               const Icon = request.type === 'booking' ? CalendarClock : MessageSquare;
               return (
                 <li key={request.id}>
@@ -117,7 +121,7 @@ export default function RequestsPage() {
               );
             })}
           </ul>
-          <Pagination {...pager} />
+          <Pagination page={page} total={data.total} setPage={setPage} />
         </>
       ) : (
         <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">

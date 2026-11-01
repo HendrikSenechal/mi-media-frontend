@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
+import { PAGE_SIZE } from '../pagination.js';
 
 // The page numbers to show: the first, the last and two around the current
 // one, with null where pages are left out
@@ -13,8 +14,9 @@ const buttonClass =
   'flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-full px-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent';
 
 /** "21–40 van 57" with previous, page numbers and next; nothing for a single page. */
-export default function Pagination({ page, pageCount, pageSize, total, setPage }) {
+export default function Pagination({ page, total, setPage, pageSize = PAGE_SIZE }) {
   const { t } = useTranslation(ADMIN_NS);
+  const pageCount = Math.ceil(total / pageSize);
   if (pageCount <= 1) return null;
 
   const go = (next, e) => {

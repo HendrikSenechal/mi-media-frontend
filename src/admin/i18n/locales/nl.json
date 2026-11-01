@@ -837,7 +837,12 @@
     "lookingUpAddress": "Adres opzoeken…",
     "mapHint": "Klik op een pin om die locatie te kiezen, of ergens anders op de kaart voor een nieuwe locatie.",
     "assignmentTitleHint": "bv. Trouwdag, Congres dag 1, Clubnacht januari",
-    "noPrice": "Nog geen prijs"
+    "noPrice": "Nog geen prijs",
+    "columns": {
+      "dates": "Data",
+      "assignments": "Opdrachten",
+      "total": "Totaal"
+    }
   },
   "pwa": {
     "offline": "Je bent offline.",
