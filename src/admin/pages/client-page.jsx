@@ -43,7 +43,7 @@ function ClientCommissions({ clientId }) {
       {commissions?.length > 0 && (
         <ul className="flex flex-col gap-1">
           {commissions.map((commission) => {
-            const amount = commission.quoteAmount;
+            const amount = commission.totalAmount || null;
             return (
               <li key={commission.id}>
                 <Link to={adminPath(`/commissies/${commission.id}`)} className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">

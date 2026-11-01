@@ -786,15 +786,16 @@
       "category": "Categorie",
       "status": "Status",
       "description": "Beschrijving",
-      "quoteAmount": "Offertebedrag (totaal)",
       "invoicedAt": "Gefactureerd op",
-      "amount": "Eigen prijs",
+      "amount": "Prijs",
       "location": "Locatie",
       "periods": "Dagen en periodes",
       "assignmentType": "Soort opdracht",
-      "employee": "Werknemer"
+      "employee": "Werknemer",
+      "assignmentTitle": "Titel van de opdracht",
+      "totalAmount": "Totale opbrengst"
     },
-    "amountHint": "Optioneel: een prijs voor deze opdracht apart.",
+    "amountHint": "Telt mee in de totale opbrengst van de commissie.",
     "assignments": "Opdrachten",
     "addAssignment": "Opdracht toevoegen",
     "newAssignment": "Nieuwe opdracht",
@@ -824,7 +825,8 @@
       "noPeriods": "Een opdracht heeft minstens één dag of periode.",
       "periodTimes": "Vul bij elke dag een begin en een einde in.",
       "endBeforeStart": "Het einde moet na het begin liggen.",
-      "locationName": "Geef de locatie een naam."
+      "locationName": "Geef de locatie een naam.",
+      "assignmentTitle": "Geef de opdracht een titel."
     },
     "assignmentTypes": {
       "photo": "Foto",
@@ -836,7 +838,8 @@
     "noAssignments": "Nog geen opdrachten. Voeg er een toe: foto, video of clips.",
     "noAssignmentsFromRequest": "Nog geen opdrachten. De eerste opdracht krijgt de gevraagde dagen van de aanvraag mee.",
     "lookingUpAddress": "Adres opzoeken…",
-    "mapHint": "Klik op een pin om die locatie te kiezen, of ergens anders op de kaart voor een nieuwe locatie."
+    "mapHint": "Klik op een pin om die locatie te kiezen, of ergens anders op de kaart voor een nieuwe locatie.",
+    "assignmentTitleHint": "bv. Trouwdag, Congres dag 1, Clubnacht januari"
   },
   "pwa": {
     "offline": "Je bent offline.",

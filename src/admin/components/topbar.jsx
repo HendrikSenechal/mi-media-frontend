@@ -11,7 +11,6 @@ import UserAvatar from './user-avatar.jsx';
 import { useAdminPath } from '../paths.js';
 import { isAdministrator } from '../roles.js';
 import { useNotifications } from '../notifications.js';
-import { assignmentName } from '../commissions.js';
 
 // Breadcrumb labels for the admin's URL segments
 const PATH_LABEL_KEYS = {
@@ -53,10 +52,9 @@ export default function Topbar({ onOpenMenu }) {
   const { data: commission } = useSWR(commissionId ? `commissions/${commissionId}` : null, api.getById);
   const label = (part, index) => {
     if (part === commissionId && index === 1) return commission?.title ?? '…';
-    // /commissies/<id>/opdrachten/<id>: that assignment's kind and employee
+    // /commissies/<id>/opdrachten/<id>: that assignment's title
     if (pathParts[index - 1] === 'opdrachten' && /^\d+$/.test(part)) {
-      const assignment = commission?.assignments.find((a) => String(a.id) === part);
-      return assignment ? assignmentName(assignment, t) : '…';
+      return commission?.assignments.find((a) => String(a.id) === part)?.title ?? '…';
     }
     if (part === clientId && index === 1) return client?.name ?? '…';
     if (part === requestId && index === 1) return request ? [request.firstName, request.surname].filter(Boolean).join(' ') : '…';

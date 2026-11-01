@@ -94,7 +94,7 @@ export default function CommissionsPage() {
                   </div>
                   <span className="hidden shrink-0 text-right text-sm text-neutral-500 admin-dark:text-neutral-400 md:block">
                     {formatSpan(commission.firstStart, commission.lastEnd, i18n.language)}
-                    {commission.quoteAmount !== null && <span className="block text-xs">{formatMoney(commission.quoteAmount, i18n.language)}</span>}
+                    {commission.totalAmount > 0 && <span className="block text-xs">{formatMoney(commission.totalAmount, i18n.language)}</span>}
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-neutral-400" />
                 </Link>

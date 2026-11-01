@@ -8,7 +8,7 @@ import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { ASSIGNMENT_TYPE_ICONS, assignmentName, formatLocation, formatMoney, formatPeriod, formatSpan, statusClass } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, formatLocation, formatMoney, formatPeriod, formatSpan, statusClass } from '../commissions.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -50,6 +50,7 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
               <TypeIcon className="size-3.5" />
               {t(`commissions.assignmentTypes.${assignment.type}`)}
             </span>
+            <span className="break-words">{assignment.title}</span>
             <Badge status={assignment.status}>{t(`commissions.assignmentStatuses.${assignment.status}`)}</Badge>
           </h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
@@ -123,7 +124,7 @@ export default function CommissionPage() {
     });
   };
   const removeAssignment = (assignment) => {
-    if (!window.confirm(t('commissions.deleteAssignmentConfirm', { title: assignmentName(assignment, t) }))) return;
+    if (!window.confirm(t('commissions.deleteAssignmentConfirm', { title: assignment.title }))) return;
     run(() => api.deleteById('commissions/assignments', { arg: assignment.id }));
   };
 
@@ -173,7 +174,7 @@ export default function CommissionPage() {
                 <span className="flex items-start gap-1.5"><MapPin className="mt-1 size-3.5 shrink-0 text-neutral-400" />{formatLocation(commission.location)}</span>
               )}
             </Row>
-            <Row label={t('commissions.fields.quoteAmount')}>{commission.quoteAmount !== null && formatMoney(commission.quoteAmount, i18n.language)}</Row>
+            <Row label={t('commissions.fields.totalAmount')}>{formatMoney(commission.totalAmount, i18n.language)}</Row>
             <Row label={t('commissions.fields.invoicedAt')}>{commission.invoicedAt ? date(commission.invoicedAt) : t('commissions.notInvoiced')}</Row>
             <Row label={t('commissions.request')}>
               {commission.requestId && (

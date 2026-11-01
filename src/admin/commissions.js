@@ -105,6 +105,7 @@ export const periodToInput = (period) => ({ startAt: period.startAt, endAt: peri
 export const assignmentToValues = (assignment) => ({
   type: assignment?.type ?? 'photo',
   employeeId: assignment?.employee ? String(assignment.employee.id) : '',
+  title: assignment?.title ?? '',
   description: assignment?.description ?? '',
   status: assignment?.status ?? 'planned',
   amount: assignment?.amount ?? '',
@@ -115,20 +116,16 @@ export const assignmentToValues = (assignment) => ({
 export const assignmentToInput = (values) => ({
   type: values.type,
   employeeId: values.employeeId ? Number(values.employeeId) : null,
+  title: values.title.trim(),
   description: values.description.trim() || null,
   status: values.status,
   amount: values.amount === '' || values.amount === null ? null : Number(values.amount),
   periods: values.periods.map(periodToInput),
 });
 
-/** An assignment's name: its kind, and who does it ("Video – Jan Peeters"). */
-export const assignmentName = (assignment, t) =>
-  [t(`commissions.assignmentTypes.${assignment.type}`), assignment.employee && `${assignment.employee.name} ${assignment.employee.lastname}`.trim()]
-    .filter(Boolean)
-    .join(' – ');
-
 /** What's wrong with the values (a translation key), or null. */
 export function assignmentError(values) {
+  if (!values.title.trim()) return 'commissions.errors.assignmentTitle';
   if (!values.periods.length) return 'commissions.errors.noPeriods';
   if (values.periods.some((p) => !p.startAt || !p.endAt)) return 'commissions.errors.periodTimes';
   if (values.periods.some((p) => p.endAt <= p.startAt)) return 'commissions.errors.endBeforeStart';

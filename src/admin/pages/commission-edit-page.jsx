@@ -39,7 +39,6 @@ const toValues = (commission) => ({
   category: commission.category,
   status: commission.status,
   location: commission.location ?? null,
-  quoteAmount: commission.quoteAmount ?? '',
   invoicedAt: commission.invoicedAt ?? '',
 });
 
@@ -52,7 +51,6 @@ function startValues(request, client) {
     category: request ? categoryFromPage(request.page) : 'other',
     status: 'draft',
     location: null,
-    quoteAmount: '',
     invoicedAt: '',
   };
 }
@@ -68,7 +66,6 @@ function CommissionForm({ commission, request, client }) {
   const [error, setError] = useState(null);
 
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
-  const number = (value) => (value === '' || value === null ? null : Number(value));
 
   const submit = async (e) => {
     e.preventDefault();
@@ -90,7 +87,6 @@ function CommissionForm({ commission, request, client }) {
       category: values.category,
       status: values.status,
       locationId: values.location?.id ?? null,
-      quoteAmount: number(values.quoteAmount),
       invoicedAt: values.invoicedAt || null,
     };
     try {
@@ -159,12 +155,9 @@ function CommissionForm({ commission, request, client }) {
             <textarea id="commission-description" rows={4} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
           </Field>
 
-          {/* Quote and invoice come later: only when editing */}
+          {/* Invoiced later: only when editing */}
           {!creating && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="commission-quote" label={t('commissions.fields.quoteAmount')}>
-                <input id="commission-quote" type="number" min="0" step="0.01" value={values.quoteAmount} onChange={set('quoteAmount')} className={inputClass} />
-              </Field>
               <Field id="commission-invoiced" label={t('commissions.fields.invoicedAt')}>
                 <input id="commission-invoiced" type="date" value={values.invoicedAt} onChange={set('invoicedAt')} className={inputClass} />
               </Field>

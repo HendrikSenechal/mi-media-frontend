@@ -52,6 +52,9 @@ export default function AssignmentFields({ values, onChange, idPrefix = 'assignm
           })}
         </div>
       </div>
+      <Field id={`${idPrefix}-title`} label={t('commissions.fields.assignmentTitle')}>
+        <input id={`${idPrefix}-title`} value={values.title} onChange={set('title')} maxLength={255} placeholder={t('commissions.assignmentTitleHint')} className={inputClass} />
+      </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={`${idPrefix}-employee`} label={t('commissions.fields.employee')}>
           <select id={`${idPrefix}-employee`} value={values.employeeId} onChange={set('employeeId')} className={selectClass}>
