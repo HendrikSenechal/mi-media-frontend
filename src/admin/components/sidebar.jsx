@@ -63,12 +63,13 @@ function readCollapsed() {
 
 // `current`: one of its pages is shown (white text, the page itself gets
 // the gradient)
-const itemClass = (active, collapsed, current = false) => `flex w-full cursor-pointer items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors ${
+// The selected item: well rounded top left and bottom right, slightly on the other corners
+const itemClass = (active, collapsed, current = false) => `flex w-full cursor-pointer items-center gap-3 py-2 text-sm font-medium transition-colors ${
   collapsed ? 'justify-center px-0' : 'px-3'
 } ${
   active
-    ? 'bg-gold-gradient text-(color:--admin-on-accent)'
-    : `${current ? 'text-white' : 'text-white/75'} hover:bg-white/10 hover:text-white`
+    ? 'rounded-tl-xl rounded-br-xl rounded-tr-sm rounded-bl-sm bg-gold-gradient text-(color:--admin-on-accent)'
+    : `rounded-lg ${current ? 'text-white' : 'text-white/75'} hover:bg-white/10 hover:text-white`
 }`;
 
 /**
