@@ -12,6 +12,12 @@
 :root {
   /* Text on top of the accent gradient: always white, in every theme */
   --admin-on-accent: #ffffff;
+  /* A second accent per theme, from its partner theme's main colour
+   * (gold-300): Mi Media's blue with HS Studio's yellow, purple with
+   * orange, red with green. Here for Mi Media (yellow). White text on it,
+   * with a slight shadow so it reads on the light ones. */
+  --admin-complement: #fbb81f;
+  --admin-on-complement: #ffffff;
 }
 
 /* Dark mode (both themes): the screens use admin-dark: classes for their
@@ -46,6 +52,9 @@ html[data-admin-mode='dark'] {
 }
 
 html[data-admin-theme='hsstudio'] {
+  --admin-complement: #5a7bf0;
+  --admin-on-complement: #ffffff;
+
   --color-gold-100: #ffd140;
   --color-gold-200: #fcc431;
   --color-gold-300: #fbb81f;
@@ -62,6 +71,9 @@ html[data-admin-theme='hsstudio'] {
  * gradient a step darker so accent text stays legible on white. */
 
 html[data-admin-theme='red'] {
+  --admin-complement: #059669;
+  --admin-on-complement: #ffffff;
+
   --color-gold-100: #f87171;
   --color-gold-200: #ef4444;
   --color-gold-300: #dc2626;
@@ -74,6 +86,9 @@ html[data-admin-theme='red'] {
 }
 
 html[data-admin-theme='green'] {
+  --admin-complement: #dc2626;
+  --admin-on-complement: #ffffff;
+
   --color-gold-100: #34d399;
   --color-gold-200: #10b981;
   --color-gold-300: #059669;
@@ -86,6 +101,9 @@ html[data-admin-theme='green'] {
 }
 
 html[data-admin-theme='orange'] {
+  --admin-complement: #9333ea;
+  --admin-on-complement: #ffffff;
+
   --color-gold-100: #fb923c;
   --color-gold-200: #f97316;
   --color-gold-300: #ea580c;
@@ -98,6 +116,9 @@ html[data-admin-theme='orange'] {
 }
 
 html[data-admin-theme='purple'] {
+  --admin-complement: #ea580c;
+  --admin-on-complement: #ffffff;
+
   --color-gold-100: #c084fc;
   --color-gold-200: #a855f7;
   --color-gold-300: #9333ea;

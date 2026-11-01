@@ -203,11 +203,11 @@ export function NavItems({ collapsed = false, onNavigate }) {
                   >
                     <span className="relative shrink-0">
                       <Icon className="size-4" />
-                      {count > 0 && collapsed && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-gold-300" />}
+                      {count > 0 && collapsed && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-(--admin-complement)" />}
                     </span>
                     {!collapsed && <span className="truncate">{t(labelKey)}</span>}
                     {count > 0 && !collapsed && (
-                      <span className="ml-auto rounded-full bg-gold-300 px-1.5 text-[11px] font-bold leading-5 text-white" aria-label={badges[badge].label}>
+                      <span className="ml-auto rounded-full bg-(--admin-complement) px-1.5 text-[11px] font-bold leading-5 text-(color:--admin-on-complement) text-shadow-xs text-shadow-black/30" aria-label={badges[badge].label}>
                         {count}
                       </span>
                     )}

@@ -146,7 +146,7 @@ export default function Topbar({ onOpenMenu }) {
         >
           <Bell className="size-4" />
           {unreadNotifications > 0 && (
-            <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-gold-300 px-1 text-center text-[10px] font-bold leading-4 text-white">
+            <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-(--admin-complement) px-1 text-center text-[10px] font-bold leading-4 text-(color:--admin-on-complement) text-shadow-xs text-shadow-black/30">
               {unreadNotifications}
             </span>
           )}
