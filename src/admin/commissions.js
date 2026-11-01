@@ -71,10 +71,10 @@ export function addHours(value, hours) {
 export function newPeriod(after) {
   if (after?.startAt) {
     const start = addHours(after.startAt, 24);
-    return { startAt: start, endAt: addHours(after.endAt || start, 24), label: '', locationId: null, location: null };
+    return { startAt: start, endAt: addHours(after.endAt || start, 24) };
   }
   const tomorrow = addHours(new Date().toISOString().slice(0, 10) + 'T10:00', 24);
-  return { startAt: tomorrow, endAt: addHours(tomorrow, 8), label: '', locationId: null, location: null };
+  return { startAt: tomorrow, endAt: addHours(tomorrow, 8) };
 }
 
 /** The request's wished-for days as periods (dates the visitor typed). */
@@ -86,7 +86,7 @@ export function periodsFromRequest(request) {
     let end = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(day.end ?? '') ? day.end.slice(0, 16) : addHours(start, 4);
     // "23:00 – 03:00" on the same date means the next night
     if (end <= start) end = addHours(end, 24);
-    return { startAt: start, endAt: end, label: '', locationId: null, location: null };
+    return { startAt: start, endAt: end };
   });
 }
 
@@ -98,43 +98,44 @@ export function categoryFromPage(page) {
   return 'other';
 }
 
-/** Period values as the API takes them. */
+/** Period values as the API takes them (a period no longer has a label or place of its own). */
 export const periodToInput = (period) => ({
   startAt: period.startAt,
   endAt: period.endAt,
-  label: period.label?.trim() || null,
-  locationId: period.location?.id ?? period.locationId ?? null,
+  label: null,
+  locationId: null,
 });
 
 /** An assignment's form values from the API's assignment (or empty). */
 export const assignmentToValues = (assignment) => ({
   type: assignment?.type ?? 'photo',
   employeeId: assignment?.employee ? String(assignment.employee.id) : '',
-  title: assignment?.title ?? '',
   description: assignment?.description ?? '',
   status: assignment?.status ?? 'planned',
-  location: assignment?.location ?? null,
   amount: assignment?.amount ?? '',
-  isActive: assignment?.isActive ?? true,
   periods: assignment?.periods ?? [],
 });
 
-/** The form values as the API takes them. */
+/** The form values as the API takes them; the place is the commission's. */
 export const assignmentToInput = (values) => ({
   type: values.type,
   employeeId: values.employeeId ? Number(values.employeeId) : null,
-  title: values.title.trim(),
   description: values.description.trim() || null,
   status: values.status,
-  locationId: values.location?.id ?? null,
+  locationId: null,
   amount: values.amount === '' || values.amount === null ? null : Number(values.amount),
-  isActive: values.isActive,
+  isActive: true,
   periods: values.periods.map(periodToInput),
 });
 
+/** An assignment's name: its kind, and who does it ("Video – Jan Peeters"). */
+export const assignmentName = (assignment, t) =>
+  [t(`commissions.assignmentTypes.${assignment.type}`), assignment.employee && `${assignment.employee.name} ${assignment.employee.lastname}`.trim()]
+    .filter(Boolean)
+    .join(' – ');
+
 /** What's wrong with the values (a translation key), or null. */
 export function assignmentError(values) {
-  if (!values.title.trim()) return 'commissions.errors.assignmentTitle';
   if (!values.periods.length) return 'commissions.errors.noPeriods';
   if (values.periods.some((p) => !p.startAt || !p.endAt)) return 'commissions.errors.periodTimes';
   if (values.periods.some((p) => p.endAt <= p.startAt)) return 'commissions.errors.endBeforeStart';

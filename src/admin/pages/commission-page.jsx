@@ -8,7 +8,7 @@ import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { ASSIGNMENT_TYPE_ICONS, formatLocation, formatMoney, formatPeriod, formatSpan, statusClass } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, assignmentName, formatLocation, formatMoney, formatPeriod, formatSpan, statusClass } from '../commissions.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -37,7 +37,8 @@ function Row({ label, children }) {
 function AssignmentCard({ assignment, commission, onRemove, busy }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
-  const location = assignment.location;
+  // An older assignment can still have a place of its own
+  const location = assignment.location ?? commission.location;
   const hasMap = location?.latitude !== null && location?.latitude !== undefined && location?.longitude !== null;
   const TypeIcon = ASSIGNMENT_TYPE_ICONS[assignment.type];
 
@@ -50,7 +51,6 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
               <TypeIcon className="size-3.5" />
               {t(`commissions.assignmentTypes.${assignment.type}`)}
             </span>
-            <span className="break-words">{assignment.title}</span>
             <Badge status={assignment.status}>{t(`commissions.assignmentStatuses.${assignment.status}`)}</Badge>
             {!assignment.isActive && <Badge status="draft">{t('clients.inactive')}</Badge>}
           </h3>
@@ -84,10 +84,6 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
             {assignment.periods.map((period) => (
               <li key={period.id} className="rounded-xl border border-neutral-100 admin-dark:border-neutral-700 px-4 py-3">
                 <p className="font-medium">{formatPeriod(period, i18n.language)}</p>
-                {period.label && <p className="text-sm text-neutral-600 admin-dark:text-neutral-300">{period.label}</p>}
-                {period.location && (
-                  <p className="mt-1 flex items-center gap-1 text-xs text-neutral-500 admin-dark:text-neutral-400"><MapPin className="size-3" />{formatLocation(period.location)}</p>
-                )}
               </li>
             ))}
           </ul>
@@ -149,7 +145,7 @@ export default function CommissionPage() {
     });
   };
   const removeAssignment = (assignment) => {
-    if (!window.confirm(t('commissions.deleteAssignmentConfirm', { title: assignment.title }))) return;
+    if (!window.confirm(t('commissions.deleteAssignmentConfirm', { title: assignmentName(assignment, t) }))) return;
     run(() => api.deleteById('commissions/assignments', { arg: assignment.id }));
   };
 

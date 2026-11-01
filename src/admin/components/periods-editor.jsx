@@ -1,7 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
-import LocationPicker from './location-picker.jsx';
 import { addHours, newPeriod } from '../commissions.js';
 
 const inputClass =
@@ -9,10 +8,7 @@ const inputClass =
 const smallButton =
   'flex cursor-pointer items-center gap-1.5 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-3 py-1 text-xs font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
 
-/**
- * The days or periods of an assignment: start and end (local date and time),
- * an optional label, and another location that day.
- */
+/** The days or periods of an assignment: start and end (local date and time). */
 export default function PeriodsEditor({ periods, onChange }) {
   const { t } = useTranslation(ADMIN_NS);
 
@@ -55,16 +51,6 @@ export default function PeriodsEditor({ periods, onChange }) {
               </label>
             </div>
             {invalid && <p className="-mt-2 text-xs text-red-600 admin-dark:text-red-400">{t('commissions.errors.endBeforeStart')}</p>}
-            <input value={period.label ?? ''} onChange={(e) => update(index, { label: e.target.value })} maxLength={255} placeholder={t('commissions.periodLabel')} aria-label={t('commissions.periodLabel')} className={inputClass} />
-            <div>
-              <p className="mb-1 text-xs font-semibold">{t('commissions.periodLocation')}</p>
-              <LocationPicker
-                compact
-                value={period.location}
-                onChange={(location) => update(index, { location, locationId: location?.id ?? null })}
-                placeholder={t('commissions.sameLocation')}
-              />
-            </div>
           </div>
         );
       })}

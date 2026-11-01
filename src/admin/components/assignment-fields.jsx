@@ -2,7 +2,6 @@ import useSWR from 'swr';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
-import LocationPicker from './location-picker.jsx';
 import PeriodsEditor from './periods-editor.jsx';
 import { ASSIGNMENT_STATUSES, ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS } from '../commissions.js';
 
@@ -22,11 +21,11 @@ function Field({ id, label, hint, children }) {
   );
 }
 
-/** One assignment: what kind, who does it, status, where, price, and its days. */
+/** One assignment: what kind, who does it, status, price, and its days. */
 export default function AssignmentFields({ values, onChange, idPrefix = 'assignment' }) {
   const { t } = useTranslation(ADMIN_NS);
   const { data: employees } = useSWR('commissions/employees', api.getAll);
-  const set = (key) => (e) => onChange({ ...values, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const set = (key) => (e) => onChange({ ...values, [key]: e.target.value });
 
   return (
     <div className="flex flex-col gap-4">
@@ -53,9 +52,6 @@ export default function AssignmentFields({ values, onChange, idPrefix = 'assignm
           })}
         </div>
       </div>
-      <Field id={`${idPrefix}-title`} label={t('commissions.fields.assignmentTitle')}>
-        <input id={`${idPrefix}-title`} value={values.title} onChange={set('title')} maxLength={255} placeholder={t('commissions.assignmentTitleHint')} className={inputClass} />
-      </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={`${idPrefix}-employee`} label={t('commissions.fields.employee')}>
           <select id={`${idPrefix}-employee`} value={values.employeeId} onChange={set('employeeId')} className={selectClass}>
@@ -81,9 +77,6 @@ export default function AssignmentFields({ values, onChange, idPrefix = 'assignm
         <textarea id={`${idPrefix}-description`} rows={3} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={`${idPrefix}-location`} label={t('commissions.fields.location')}>
-          <LocationPicker value={values.location} onChange={(location) => onChange({ ...values, location })} />
-        </Field>
         <Field id={`${idPrefix}-amount`} label={t('commissions.fields.amount')} hint={t('commissions.amountHint')}>
           <input id={`${idPrefix}-amount`} type="number" min="0" step="0.01" value={values.amount} onChange={set('amount')} className={inputClass} />
         </Field>
@@ -92,10 +85,6 @@ export default function AssignmentFields({ values, onChange, idPrefix = 'assignm
         <p className="mb-2 text-sm font-semibold">{t('commissions.fields.periods')}</p>
         <PeriodsEditor periods={values.periods} onChange={(periods) => onChange({ ...values, periods })} />
       </div>
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
-        <input type="checkbox" checked={values.isActive} onChange={set('isActive')} className="size-4 accent-gold-300" />
-        {t('commissions.fields.assignmentActive')}
-      </label>
     </div>
   );
 }

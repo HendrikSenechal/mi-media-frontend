@@ -9,7 +9,7 @@ import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { assignmentError, assignmentToInput, assignmentToValues, newPeriod, periodsFromRequest } from '../commissions.js';
+import { assignmentError, assignmentName, assignmentToInput, assignmentToValues, newPeriod, periodsFromRequest } from '../commissions.js';
 
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'clients'].some((prefix) => key.startsWith(prefix));
 
@@ -23,7 +23,7 @@ function AssignmentForm({ commission, assignment, request }) {
   const [values, setValues] = useState(() =>
     assignment
       ? assignmentToValues(assignment)
-      : { ...assignmentToValues(null), location: commission.location ?? null, periods: request ? periodsFromRequest(request) : [newPeriod()] },
+      : { ...assignmentToValues(null), periods: request ? periodsFromRequest(request) : [newPeriod()] },
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -58,7 +58,7 @@ function AssignmentForm({ commission, assignment, request }) {
             <ArrowLeft className="size-4" />
           </Link>
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold">{creating ? t('commissions.newAssignment') : t('clients.editTitle', { name: assignment.title })}</h1>
+            <h1 className="text-2xl font-bold">{creating ? t('commissions.newAssignment') : t('clients.editTitle', { name: assignmentName(assignment, t) })}</h1>
             <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{commission.title} · {commission.client.name}</p>
           </div>
         </div>
