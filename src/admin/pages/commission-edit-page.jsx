@@ -104,7 +104,7 @@ function CommissionForm({ commission, request, client }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex items-center gap-4">
           <h1 className="text-2xl font-bold">{creating ? t('commissions.newTitle') : t('clients.editTitle', { name: commission.title })}</h1>
         </div>
@@ -119,13 +119,13 @@ function CommissionForm({ commission, request, client }) {
       </div>
 
       {request && (
-        <p className="rounded-xl border border-gold-200/60 bg-gold-300/10 px-4 py-3 text-sm">
+        <p className="rounded-item border border-gold-200/60 bg-gold-300/10 px-4 py-3 text-sm">
           {t('commissions.fromRequest', { name: requestName(request) })}
         </p>
       )}
       {error && <ErrorMessage error={error} />}
 
-      <section className="grid gap-6 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:grid-cols-2">
+      <section className="grid gap-6 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
           <h2 className="text-lg font-bold">{t('commissions.commission')}</h2>
           <Field id="commission-client" label={t('commissions.fields.client')}>

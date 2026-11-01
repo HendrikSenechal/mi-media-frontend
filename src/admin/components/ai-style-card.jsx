@@ -119,7 +119,7 @@ export default function AiStyleCard() {
   if (!admin) return null;
 
   return (
-    <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <h2 className="text-lg font-bold">{t('aiStyle.title')}</h2>
       <p className="mb-5 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('aiStyle.subtitle')}</p>
 

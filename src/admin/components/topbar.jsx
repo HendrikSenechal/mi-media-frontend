@@ -146,7 +146,7 @@ export default function Topbar({ onOpenMenu }) {
         >
           <Bell className="size-4" />
           {unreadNotifications > 0 && (
-            <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-gold-300 px-1 text-center text-[10px] font-bold leading-4 text-neutral-900">
+            <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-gold-300 px-1 text-center text-[10px] font-bold leading-4 text-white">
               {unreadNotifications}
             </span>
           )}
@@ -171,7 +171,7 @@ export default function Topbar({ onOpenMenu }) {
           </button>
 
           {menuOpen && (
-            <div className="admin-menu-in absolute right-0 z-40 mt-2 w-72 origin-top-right overflow-hidden rounded-2xl border border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 shadow-xl shadow-black/10">
+            <div className="admin-menu-in absolute right-0 z-40 mt-2 w-72 origin-top-right overflow-hidden rounded-card border border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 shadow-xl shadow-black/10">
               {/* Who's signed in */}
               <div className="flex items-center gap-3 border-b border-neutral-100 admin-dark:border-neutral-700 bg-neutral-50 admin-dark:bg-neutral-900 px-4 py-3.5">
                 <UserAvatar user={user} className="size-11 text-sm" />
@@ -190,7 +190,7 @@ export default function Topbar({ onOpenMenu }) {
                 <Link
                   to={adminPath('/account')}
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+                  className="flex items-center gap-3 rounded-item px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
                 >
                   <UserRound className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
                   {t('nav.account')}
@@ -199,14 +199,14 @@ export default function Topbar({ onOpenMenu }) {
                   <Link
                     to={adminPath('/instellingen')}
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+                    className="flex items-center gap-3 rounded-item px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
                   >
                     <Settings className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
                     {t('nav.settings')}
                   </Link>
                 )}
 
-                <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-sm font-medium">
+                <div className="flex items-center justify-between gap-3 rounded-item px-3 py-1.5 text-sm font-medium">
                   <span className="flex items-center gap-3">
                     <Languages className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
                     {t('language')}
@@ -219,7 +219,7 @@ export default function Topbar({ onOpenMenu }) {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-red-600 admin-dark:text-red-400 transition hover:bg-red-50 admin-dark:hover:bg-red-950/40"
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-item px-3 py-2 text-sm font-medium text-red-600 admin-dark:text-red-400 transition hover:bg-red-50 admin-dark:hover:bg-red-950/40"
                 >
                   <LogOut className="size-4" />
                   {t('common.logout')}

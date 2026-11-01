@@ -20,7 +20,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div>
           <h1 className="text-2xl font-bold">{t('notifications.title')}</h1>
           <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('notifications.subtitle')}</p>
@@ -36,7 +36,7 @@ export default function NotificationsPage() {
         </button>
       </div>
 
-      <p className="rounded-2xl border border-dashed border-neutral-300 admin-dark:border-neutral-600 px-4 py-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
+      <p className="rounded-card border border-dashed border-neutral-300 admin-dark:border-neutral-600 px-4 py-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
         {t('notifications.exampleNotice')}
       </p>
 
@@ -60,7 +60,7 @@ export default function NotificationsPage() {
       </div>
 
       {shown.length ? (
-        <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+        <ul className="flex flex-col gap-1 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
           {shown.map((item) => {
             const Icon = TYPE_ICONS[item.type];
             return (
@@ -68,7 +68,7 @@ export default function NotificationsPage() {
                 <Link
                   to={adminPath(item.to)}
                   onClick={() => markRead(item.id)}
-                  className={`flex items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-neutral-100 admin-dark:hover:bg-white/5 ${item.read ? 'opacity-70' : ''}`}
+                  className={`flex items-start gap-3 rounded-item px-3 py-3 transition hover:bg-neutral-100 admin-dark:hover:bg-white/5 ${item.read ? 'opacity-70' : ''}`}
                 >
                   <span className="relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
                     <Icon className="size-4 text-neutral-600 admin-dark:text-neutral-300" />
@@ -88,12 +88,12 @@ export default function NotificationsPage() {
           })}
         </ul>
       ) : (
-        <p className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
+        <p className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
           {t('notifications.empty')}
         </p>
       )}
 
-      <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <BellRing className="mt-0.5 size-5 shrink-0 text-neutral-500 admin-dark:text-neutral-400" />

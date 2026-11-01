@@ -9,7 +9,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 shadow-sm">
+      <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-8 shadow-sm">
         <h1 className="text-2xl font-bold">
           {t('dashboard.welcome')}<span className="bg-gold-gradient-text bg-clip-text text-transparent">{user?.name}</span>
         </h1>

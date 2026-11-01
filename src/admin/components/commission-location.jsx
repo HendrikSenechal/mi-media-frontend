@@ -63,7 +63,7 @@ export default function CommissionLocation({ value, onChange }) {
   return (
     <div className="flex h-full flex-col gap-3">
       {draft?.loading ? (
-        <p className="flex items-center gap-2 rounded-xl border border-neutral-200 admin-dark:border-neutral-700 px-3 py-2 text-sm text-neutral-500 admin-dark:text-neutral-400">
+        <p className="flex items-center gap-2 rounded-item border border-neutral-200 admin-dark:border-neutral-700 px-3 py-2 text-sm text-neutral-500 admin-dark:text-neutral-400">
           <LoaderCircle className="size-4 animate-spin" />
           {t('commissions.lookingUpAddress')}
         </p>
@@ -82,14 +82,14 @@ export default function CommissionLocation({ value, onChange }) {
         <LocationPicker value={value} onChange={choose} />
       )}
       <p className="text-xs text-neutral-500 admin-dark:text-neutral-400">{t('commissions.mapHint')}</p>
-      <Suspense fallback={<div className="h-80 flex-1 animate-pulse rounded-xl bg-neutral-100 admin-dark:bg-neutral-900" />}>
+      <Suspense fallback={<div className="h-80 flex-1 animate-pulse rounded-item bg-neutral-100 admin-dark:bg-neutral-900" />}>
         <LocationMap
           locations={locations}
           selected={value}
           draft={draft}
           onSelect={choose}
           onPick={pick}
-          className="h-80 w-full flex-1 overflow-hidden rounded-xl lg:min-h-96"
+          className="h-80 w-full flex-1 overflow-hidden rounded-item lg:min-h-96"
         />
       </Suspense>
     </div>

@@ -137,7 +137,7 @@ export default function AvatarCropDialog({ file, onCancel, onSave, saving }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onMouseDown={(e) => e.target === e.currentTarget && !saving && onCancel()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="avatar-crop-title" className="admin-menu-in w-full max-w-sm rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-xl">
+      <div role="dialog" aria-modal="true" aria-labelledby="avatar-crop-title" className="admin-menu-in w-full max-w-sm rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-xl">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             <h2 id="avatar-crop-title" className="text-lg font-bold">{t('settings.account.cropTitle')}</h2>
@@ -158,7 +158,7 @@ export default function AvatarCropDialog({ file, onCancel, onSave, saving }) {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onKeyDown={onKeyDown}
-          className="relative mx-auto touch-none select-none overflow-hidden rounded-xl bg-neutral-200 admin-dark:bg-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-gold-300 cursor-grab active:cursor-grabbing"
+          className="relative mx-auto touch-none select-none overflow-hidden rounded-item bg-neutral-200 admin-dark:bg-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-gold-300 cursor-grab active:cursor-grabbing"
           style={{ width: VIEW, height: VIEW }}
         >
           {src && (

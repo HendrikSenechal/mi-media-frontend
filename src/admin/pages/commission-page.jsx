@@ -53,7 +53,7 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
   const TypeIcon = ASSIGNMENT_TYPE_ICONS[assignment.type];
 
   return (
-    <article className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <article className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -148,7 +148,7 @@ export default function CommissionPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="flex flex-col gap-6 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="flex flex-col gap-6 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-4">
             <div className="min-w-0">
@@ -207,8 +207,8 @@ export default function CommissionPage() {
             )}
           </div>
           {hasPoint(commission.location) && (
-            <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-neutral-100 admin-dark:bg-neutral-900 lg:h-full" />}>
-              <ClientMap latitude={commission.location.latitude} longitude={commission.location.longitude} className="h-64 w-full overflow-hidden rounded-xl lg:h-full lg:min-h-72" />
+            <Suspense fallback={<div className="h-64 animate-pulse rounded-item bg-neutral-100 admin-dark:bg-neutral-900 lg:h-full" />}>
+              <ClientMap latitude={commission.location.latitude} longitude={commission.location.longitude} className="h-64 w-full overflow-hidden rounded-item lg:h-full lg:min-h-72" />
             </Suspense>
           )}
         </div>
@@ -221,7 +221,7 @@ export default function CommissionPage() {
           <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} busy={busy} />
         ))
       ) : (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-neutral-300 admin-dark:border-neutral-600 p-8 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-neutral-300 admin-dark:border-neutral-600 p-8 text-center">
           <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">
             {commission.requestId ? t('commissions.noAssignmentsFromRequest') : t('commissions.noAssignments')}
           </p>

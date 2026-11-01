@@ -41,7 +41,7 @@ function CheckBadge() {
   );
 }
 
-const optionClass = (active) => `cursor-pointer rounded-xl border-2 text-left transition disabled:cursor-wait ${
+const optionClass = (active) => `cursor-pointer rounded-item border-2 text-left transition disabled:cursor-wait ${
   active ? 'border-gold-300' : 'border-neutral-200 admin-dark:border-neutral-700 hover:border-neutral-300 admin-dark:hover:border-neutral-500'
 }`;
 
@@ -77,7 +77,7 @@ export default function AccountPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <h1 className="text-2xl font-bold">{t('accountPage.title')}</h1>
         <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('accountPage.subtitle')}</p>
       </div>
@@ -86,7 +86,7 @@ export default function AccountPage() {
 
       {error && <ErrorMessage error={error} />}
 
-      <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <h2 className="text-lg font-bold">{t('settings.theme')}</h2>
         <p className="mb-5 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('settings.themeHelp')}</p>
 
@@ -119,7 +119,7 @@ export default function AccountPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <h2 className="text-lg font-bold">{t('settings.mode')}</h2>
         <p className="mb-5 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('settings.modeHelp')}</p>
 

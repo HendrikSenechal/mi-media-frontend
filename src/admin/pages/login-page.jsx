@@ -59,7 +59,7 @@ export default function LoginPage() {
       {/* The site's own navbar (logo, menu and its language choice) */}
       <Navbar hideLogo />
 
-      <div className="relative w-full max-w-md rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 shadow-2xl md:p-10">
+      <div className="relative w-full max-w-md rounded-card bg-white admin-dark:bg-neutral-800 p-8 shadow-2xl md:p-10">
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
           <div className="mb-2 flex flex-col items-center text-center">
             <div className="mb-5 flex items-center gap-4">

@@ -146,7 +146,7 @@ export function TextGroupForm({ page, group, fields, onSaved, bare = false, prev
   if (bare) return <div className="@container">{body}</div>;
 
   return (
-    <section data-preview={previewTarget} data-nav={group} className="@container rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section data-preview={previewTarget} data-nav={group} className="@container rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <h3 className="mb-4 text-lg font-bold">{textGroupLabel(t, page, group)}</h3>
       {body}
     </section>

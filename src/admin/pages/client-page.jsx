@@ -27,7 +27,7 @@ function ClientCommissions({ clientId }) {
   const { data: commissions, error } = useSWR(`commissions?clientId=${clientId}`, api.getAll);
 
   return (
-    <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">
           {t('commissions.title')}
@@ -47,7 +47,7 @@ function ClientCommissions({ clientId }) {
             const amount = commission.totalAmount || null;
             return (
               <li key={commission.id}>
-                <Link to={adminPath(`/commissies/${commission.id}`)} className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
+                <Link to={adminPath(`/commissies/${commission.id}`)} className="flex items-center gap-3 rounded-item p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
                   <Briefcase className="size-4 shrink-0 text-neutral-400" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{commission.title}</p>
@@ -74,7 +74,7 @@ function ClientRequests({ clientId }) {
   const { data: requests, error } = useSWR(`requests?clientId=${clientId}&status=all`, api.getAll);
 
   return (
-    <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <h2 className="mb-3 text-lg font-bold">
         {t('requests.title')}
         {requests?.length > 0 && <span className="ml-2 text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">{requests.length}</span>}
@@ -88,7 +88,7 @@ function ClientRequests({ clientId }) {
             const Icon = request.type === 'booking' ? CalendarClock : MessageSquare;
             return (
               <li key={request.id}>
-                <Link to={adminPath(`/aanvragen/${request.id}`)} className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
+                <Link to={adminPath(`/aanvragen/${request.id}`)} className="flex items-center gap-3 rounded-item p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
                   <Icon className="size-4 shrink-0 text-neutral-400" />
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
@@ -160,7 +160,7 @@ export default function ClientPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex min-w-0 items-center gap-4">
           <ClientPhotoEditor client={client} onError={setPhotoError} />
           <div className="min-w-0">
@@ -195,7 +195,7 @@ export default function ClientPage() {
       <ErrorMessage error={photoError} />
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="mb-2 text-lg font-bold">{t('clients.details')}</h2>
           <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
             {company && <Row label={t('clients.fields.contactName')}>{client.contactName}</Row>}
@@ -218,7 +218,7 @@ export default function ClientPage() {
           </p>
         </section>
 
-        <section className="flex flex-col rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <section className="flex flex-col rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold">{t('clients.location')}</h2>
             {address && (
@@ -229,11 +229,11 @@ export default function ClientPage() {
             )}
           </div>
           {hasLocation ? (
-            <Suspense fallback={<div className="h-80 animate-pulse rounded-xl bg-neutral-100 admin-dark:bg-neutral-900" />}>
-              <ClientMap latitude={client.latitude} longitude={client.longitude} className="h-80 w-full overflow-hidden rounded-xl" />
+            <Suspense fallback={<div className="h-80 animate-pulse rounded-item bg-neutral-100 admin-dark:bg-neutral-900" />}>
+              <ClientMap latitude={client.latitude} longitude={client.longitude} className="h-80 w-full overflow-hidden rounded-item" />
             </Suspense>
           ) : (
-            <div className="flex h-80 flex-col items-center justify-center gap-2 rounded-xl bg-neutral-50 admin-dark:bg-neutral-900 p-6 text-center text-sm text-neutral-500 admin-dark:text-neutral-400">
+            <div className="flex h-80 flex-col items-center justify-center gap-2 rounded-item bg-neutral-50 admin-dark:bg-neutral-900 p-6 text-center text-sm text-neutral-500 admin-dark:text-neutral-400">
               <MapPin className="size-5" />
               {t('clients.noLocation')}
             </div>

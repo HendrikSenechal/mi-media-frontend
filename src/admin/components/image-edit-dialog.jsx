@@ -180,7 +180,7 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
         role="dialog"
         aria-modal="true"
         aria-labelledby="image-dialog-title"
-        className="admin-menu-in flex max-h-full w-full max-w-2xl lg:max-w-6xl flex-col overflow-y-auto rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-xl"
+        className="admin-menu-in flex max-h-full w-full max-w-2xl lg:max-w-6xl flex-col overflow-y-auto rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-xl"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
@@ -201,7 +201,7 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
         <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           {/* The photo, its file details, replace and remove */}
           <div className="flex flex-col gap-3">
-            <div className="relative overflow-hidden rounded-xl bg-neutral-100 admin-dark:bg-neutral-900">
+            <div className="relative overflow-hidden rounded-item bg-neutral-100 admin-dark:bg-neutral-900">
               <img src={preview} alt="" className="aspect-4/3 w-full object-contain" />
               {uploading && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 admin-dark:bg-neutral-900/80 px-6">

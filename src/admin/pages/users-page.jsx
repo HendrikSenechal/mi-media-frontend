@@ -58,7 +58,7 @@ function Dialog({ title, onClose, busy, onSubmit, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="user-dialog-title"
-        className="admin-menu-in flex max-h-full w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-xl"
+        className="admin-menu-in flex max-h-full w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="user-dialog-title" className="text-lg font-bold">{title}</h2>
@@ -252,7 +252,7 @@ export default function UsersPage() {
   if (me && !isAdmin) {
     return (
       <div className="p-6">
-        <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h1 className="text-2xl font-bold">{t('users.title')}</h1>
           <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('users.adminOnly')}</p>
         </div>
@@ -262,7 +262,7 @@ export default function UsersPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div>
           <h1 className="text-2xl font-bold">{t('users.title')}</h1>
           <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('users.subtitle')}</p>
@@ -278,14 +278,14 @@ export default function UsersPage() {
       {!users && !error ? (
         <Loader />
       ) : (
-        <ul className="flex flex-col gap-2 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+        <ul className="flex flex-col gap-2 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
           {(users ?? []).map((user) => {
             const self = user.id === me?.id;
             // What a manager can't do to this account
             const lockedAdmin = manager && user.role === 'ADMINISTRATOR';
             const noDelete = manager && (user.role === 'ADMINISTRATOR' || user.role === 'MANAGER');
             return (
-              <li key={user.id} className="flex flex-wrap items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
+              <li key={user.id} className="flex flex-wrap items-center gap-4 rounded-item p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
                 <UserAvatar user={user} className={`size-11 text-sm ${user.active ? '' : 'opacity-50 grayscale'}`} />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">

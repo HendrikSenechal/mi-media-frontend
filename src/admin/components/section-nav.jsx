@@ -129,7 +129,7 @@ function NavButton({ navKey, active, onClick }) {
       type="button"
       onClick={onClick}
       aria-current={active ? 'true' : undefined}
-      className={`flex size-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold leading-none transition-colors ${
+      className={`flex size-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-item text-[11px] font-semibold leading-none transition-colors ${
         active
           ? 'bg-gold-gradient text-(color:--admin-on-accent)'
           : 'text-neutral-600 admin-dark:text-neutral-300 hover:bg-neutral-100 admin-dark:hover:bg-white/10'
@@ -176,7 +176,7 @@ function FloatingSectionNav({ keys, active, scrollTo }) {
       {open && (
         <nav
           aria-label={t('pages.nav.label')}
-          className="admin-menu-in max-h-[calc(100vh-10rem)] overflow-y-auto rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-xl ring-1 ring-black/5 admin-dark:ring-white/10"
+          className="admin-menu-in max-h-[calc(100vh-10rem)] overflow-y-auto rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-xl ring-1 ring-black/5 admin-dark:ring-white/10"
         >
           <ul className="flex flex-col gap-1.5">
             {keys.map((key) => (
@@ -223,7 +223,7 @@ export default function SectionNav({ editorRef }) {
     <>
       <nav
         aria-label={t('pages.nav.label')}
-        className="hidden max-h-[calc(100vh-6.5rem)] shrink-0 overflow-y-auto rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm xl:sticky xl:top-20 xl:block"
+        className="hidden max-h-[calc(100vh-6.5rem)] shrink-0 overflow-y-auto rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm xl:sticky xl:top-20 xl:block"
       >
         <ul className="flex flex-col gap-1.5">
           {keys.map((key) => (

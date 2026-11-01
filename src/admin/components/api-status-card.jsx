@@ -51,7 +51,7 @@ export default function ApiStatusCard() {
   const busy = isLoading || refreshing;
 
   return (
-    <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{t('status.title')}</h2>

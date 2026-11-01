@@ -21,7 +21,7 @@ export default function PeriodsEditor({ periods, onChange }) {
       {periods.map((period, index) => {
         const invalid = period.endAt && period.startAt && period.endAt <= period.startAt;
         return (
-          <div key={index} className="flex flex-col gap-3 rounded-xl border border-neutral-200 admin-dark:border-neutral-700 p-4">
+          <div key={index} className="flex flex-col gap-3 rounded-item border border-neutral-200 admin-dark:border-neutral-700 p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-semibold">{t('commissions.periodNumber', { number: index + 1 })}</p>
               {periods.length > 1 && (

@@ -124,7 +124,7 @@ function ClientForm({ client, fromRequest }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex items-center gap-4">
           <h1 className="text-2xl font-bold">{creating ? t('clients.newTitle') : t('clients.editTitle', { name: client.name })}</h1>
         </div>
@@ -145,13 +145,13 @@ function ClientForm({ client, fromRequest }) {
       {error && <ErrorMessage error={error} />}
 
       {fromRequest && (
-        <p className="rounded-xl border border-gold-200/60 bg-gold-50/40 admin-dark:bg-white/5 px-4 py-3 text-sm">
+        <p className="rounded-item border border-gold-200/60 bg-gold-50/40 admin-dark:bg-white/5 px-4 py-3 text-sm">
           {t('clients.fromRequest', { name: requestName(fromRequest) })}
         </p>
       )}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="text-lg font-bold">{t('clients.details')}</h2>
 
           <div className="flex rounded-full border border-neutral-200 admin-dark:border-neutral-700 p-0.5 self-start" role="radiogroup" aria-label={t('clients.fields.type')}>
@@ -210,7 +210,7 @@ function ClientForm({ client, fromRequest }) {
           </label>
         </section>
 
-        <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="text-lg font-bold">{t('clients.fields.address')}</h2>
           <AddressSearch onSelect={pickAddress} disabled={saving} initialQuery={fromRequest?.billingAddress ?? ''} />
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]">

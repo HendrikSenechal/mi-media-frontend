@@ -68,7 +68,7 @@ const itemClass = (active, collapsed, current = false) => `flex w-full cursor-po
   collapsed ? 'justify-center px-0' : 'px-3'
 } ${
   active
-    ? 'rounded-tl-xl rounded-br-xl rounded-tr-sm rounded-bl-sm bg-gold-gradient text-(color:--admin-on-accent)'
+    ? 'rounded-item bg-gold-gradient text-(color:--admin-on-accent)'
     : `rounded-lg ${current ? 'text-white' : 'text-white/75'} hover:bg-white/10 hover:text-white`
 }`;
 
@@ -149,7 +149,7 @@ function PagesNavItem({ to, labelKey, Icon, collapsed, onNavigate }) {
       {open && !collapsed && <ul className="mt-1 ml-5 flex flex-col gap-0.5 border-l border-white/10 pl-3">{pageLinks}</ul>}
 
       {open && collapsed && (
-        <div className="admin-menu-in absolute top-0 left-full z-40 ml-2 w-52 rounded-xl border border-white/10 bg-neutral-900 p-1.5 shadow-xl">
+        <div className="admin-menu-in absolute top-0 left-full z-40 ml-2 w-52 rounded-item border border-white/10 bg-neutral-900 p-1.5 shadow-xl">
           <p className="px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-white/40">{t(labelKey)}</p>
           <ul className="flex flex-col gap-0.5">{pageLinks}</ul>
         </div>
@@ -207,7 +207,7 @@ export function NavItems({ collapsed = false, onNavigate }) {
                     </span>
                     {!collapsed && <span className="truncate">{t(labelKey)}</span>}
                     {count > 0 && !collapsed && (
-                      <span className="ml-auto rounded-full bg-gold-300 px-1.5 text-[11px] font-bold leading-5 text-neutral-900" aria-label={badges[badge].label}>
+                      <span className="ml-auto rounded-full bg-gold-300 px-1.5 text-[11px] font-bold leading-5 text-white" aria-label={badges[badge].label}>
                         {count}
                       </span>
                     )}

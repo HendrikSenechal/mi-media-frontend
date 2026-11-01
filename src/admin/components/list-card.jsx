@@ -124,7 +124,7 @@ export default function ListCard({ page, combo, texts, header, renderPhoto, phot
   const full = items !== null && definition && items.length >= definition.max;
 
   return (
-    <section data-preview={previewTarget} data-nav={navKey} className="@container rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section data-preview={previewTarget} data-nav={navKey} className="@container rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       {header}
       <TextFields fields={groupFields} form={textsForm} sideBySide={combo.sideBySide} />
 
@@ -140,7 +140,7 @@ export default function ListCard({ page, combo, texts, header, renderPhoto, phot
           return (
             // A card per item, on a slightly lighter background (like the
             // parts of a combined card)
-            <div key={item.id} className="@container flex flex-col gap-4 rounded-xl bg-neutral-50 admin-dark:bg-white/5 p-4">
+            <div key={item.id} className="@container flex flex-col gap-4 rounded-item bg-neutral-50 admin-dark:bg-white/5 p-4">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-bold">{t(`pages.lists.${combo.list}.item`, { number: i + 1 })}</h4>
                 <button
@@ -164,7 +164,7 @@ export default function ListCard({ page, combo, texts, header, renderPhoto, phot
             type="button"
             onClick={add}
             disabled={full || form.saving}
-            className="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-200 admin-dark:border-neutral-700 p-4 text-sm font-semibold text-neutral-500 admin-dark:text-neutral-400 transition hover:border-gold-300 hover:text-gold-300 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-item border-2 border-dashed border-neutral-200 admin-dark:border-neutral-700 p-4 text-sm font-semibold text-neutral-500 admin-dark:text-neutral-400 transition hover:border-gold-300 hover:text-gold-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="size-5" />
             {full ? t('pages.lists.full', { max: definition.max }) : t(`pages.lists.${combo.list}.add`)}

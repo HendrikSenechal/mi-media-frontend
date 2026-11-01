@@ -49,7 +49,7 @@ export function NewLocation({ initialName = '', initialAddress = null, onCreated
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-neutral-200 admin-dark:border-neutral-700 p-3">
+    <div className="flex flex-col gap-2 rounded-item border border-neutral-200 admin-dark:border-neutral-700 p-3">
       <input value={name} onChange={(e) => setName(e.target.value)} autoFocus={Boolean(initialAddress)} placeholder={t('commissions.locationName')} aria-label={t('commissions.locationName')} className={inputClass} />
       {address ? (
         <p className="flex items-center gap-1.5 text-xs text-green-700 admin-dark:text-green-400">

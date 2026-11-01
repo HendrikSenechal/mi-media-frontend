@@ -56,7 +56,7 @@ function FilterCard({ filters, setFilters, shown, total }) {
   const isFiltered = filters.search || filters.status !== DEFAULT_FILTERS.status || filters.sort !== DEFAULT_FILTERS.sort;
 
   return (
-    <aside className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:sticky lg:top-20">
+    <aside className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:sticky lg:top-20">
       <h2 className="mb-4 text-lg font-bold">{t('list.filterTitle')}</h2>
 
       <div className="relative mb-5">
@@ -188,7 +188,7 @@ export default function ListPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {showTodo && (
-            <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm md:p-8">
+            <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm md:p-8">
               <div className="mb-6 flex items-baseline justify-between gap-4">
                 <h1 className="text-2xl font-bold">{t('list.todo')}</h1>
                 {!isLoading && <span className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('list.openCount', { count: todo.length })}</span>}
@@ -234,7 +234,7 @@ export default function ListPage() {
           )}
 
           {showDone && done.length > 0 && (
-            <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm md:p-8">
+            <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm md:p-8">
               <div className="mb-4 flex items-center justify-between gap-4">
                 <h2 className="text-xl font-bold">{t('list.done')} <span className="text-base font-normal text-neutral-500 admin-dark:text-neutral-400">({done.length})</span></h2>
                 <button
@@ -259,7 +259,7 @@ export default function ListPage() {
           )}
 
           {!showTodo && done.length === 0 && !isLoading && (
-            <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 text-center text-neutral-500 admin-dark:text-neutral-400 shadow-sm md:p-8">{t('list.nothingDone')}</section>
+            <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 text-center text-neutral-500 admin-dark:text-neutral-400 shadow-sm md:p-8">{t('list.nothingDone')}</section>
           )}
         </div>
 

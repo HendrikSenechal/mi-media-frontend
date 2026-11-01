@@ -108,3 +108,15 @@ html[data-admin-theme='purple'] {
   --background-image-gold-gradient-text: linear-gradient(to right, #9333ea 0%, #7e22ce 50%, #6b21a8 100%);
   --background-image-gold-gradient-mid: linear-gradient(to bottom, #a855f7 0%, #9333ea 100%);
 }
+
+/* The webapp's corners: well rounded top left and bottom right, slightly on
+ * the other two. rounded-card for cards (like rounded-2xl), rounded-item for
+ * what's inside them: rows, boxes, menu items (like rounded-xl). Plain
+ * classes, so they only exist where this file is loaded: the webapp. */
+.rounded-card {
+  border-radius: 1rem 0.375rem; /* 2xl and md */
+}
+
+.rounded-item {
+  border-radius: 0.75rem 0.25rem; /* xl and sm */
+}

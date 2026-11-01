@@ -297,7 +297,7 @@ export default function PagePreview({ url, version, focus }) {
           onClick={toggle}
           title={t('preview.show')}
           aria-label={t('preview.show')}
-          className="flex h-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 px-2 py-4 text-sm font-semibold shadow-sm transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
+          className="flex h-full cursor-pointer flex-col items-center justify-center gap-3 rounded-card bg-white admin-dark:bg-neutral-800 px-2 py-4 text-sm font-semibold shadow-sm transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
         >
           <PanelRightOpen className="size-4" />
           <span className="[writing-mode:vertical-rl] rotate-180">{t('preview.title')}</span>
@@ -320,7 +320,7 @@ export default function PagePreview({ url, version, focus }) {
       style={{ width: width ?? undefined, maxWidth: Number.isFinite(maxWidth) ? maxWidth : undefined }}
     >
       <ResizeHandle panelRef={panelRef} width={width} maxValue={Number.isFinite(maxWidth) ? maxWidth : undefined} onResize={resize} onCollapse={collapseFromDrag} />
-      <aside className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white admin-dark:bg-neutral-800 shadow-sm">
+      <aside className="flex h-full w-full flex-col overflow-hidden rounded-card bg-white admin-dark:bg-neutral-800 shadow-sm">
         <div className="flex items-center gap-2 border-b border-neutral-100 admin-dark:border-neutral-700 px-3 py-2">
           <span className="text-sm font-semibold">{t('preview.title')}</span>
 

@@ -122,7 +122,7 @@ export default function RequestPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex min-w-0 items-start gap-4">
           <div className="min-w-0">
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
@@ -160,12 +160,12 @@ export default function RequestPage() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-4">
-          <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
             <h2 className="mb-3 text-lg font-bold">{t('requests.message')}</h2>
             <p className="whitespace-pre-line">{request.message}</p>
           </section>
 
-          <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
             <h2 className="mb-2 text-lg font-bold">{t('requests.contact')}</h2>
             <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
               <Row label={t('clients.fields.email')}><a href={`mailto:${request.email}`} className={linkClass}>{request.email}</a></Row>
@@ -192,12 +192,12 @@ export default function RequestPage() {
         </div>
 
         <div className="flex flex-col gap-4 self-start">
-          <section className="flex flex-col gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
             <h2 className="text-lg font-bold">{t('commissions.commission')}</h2>
             {request.commission ? (
               <Link
                 to={adminPath(`/commissies/${request.commission.id}`)}
-                className="flex items-center gap-3 rounded-xl border border-neutral-200 admin-dark:border-neutral-700 p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
+                className="flex items-center gap-3 rounded-item border border-neutral-200 admin-dark:border-neutral-700 p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
                   <Briefcase className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
@@ -220,13 +220,13 @@ export default function RequestPage() {
             )}
           </section>
 
-          <section className="flex flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
             <h2 className="text-lg font-bold">{t('requests.client')}</h2>
             {request.client ? (
               <>
                 <Link
                   to={adminPath(`/klanten/${request.client.id}`)}
-                  className="flex items-center gap-3 rounded-xl border border-neutral-200 admin-dark:border-neutral-700 p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
+                  className="flex items-center gap-3 rounded-item border border-neutral-200 admin-dark:border-neutral-700 p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
                     <Building2 className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />

@@ -37,7 +37,7 @@ export default function RequestsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="flex flex-col gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div>
           <h1 className="text-2xl font-bold">{t('requests.title')}</h1>
         </div>
@@ -79,7 +79,7 @@ export default function RequestsPage() {
         <Loader />
       ) : requests?.length ? (
         <>
-          <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+          <ul className="flex flex-col gap-1 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
             {requests.map((request) => {
               const Icon = request.type === 'booking' ? CalendarClock : MessageSquare;
               return (
@@ -87,7 +87,7 @@ export default function RequestsPage() {
                   <Link
                     to={adminPath(`/aanvragen/${request.id}`)}
                     // Turned into a commission: done here, shown greyed out
-                    className={`flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${request.status === 'converted' ? 'opacity-55 grayscale' : ''}`}
+                    className={`flex items-center gap-4 rounded-item p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${request.status === 'converted' ? 'opacity-55 grayscale' : ''}`}
                   >
                     <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
                       <Icon className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
@@ -125,7 +125,7 @@ export default function RequestsPage() {
           <Pagination page={page} total={data.total} setPage={setPage} pageSize={pageSize} />
         </>
       ) : (
-        <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
+        <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
           {query ? t('requests.noneFound') : t(`requests.none.${status}`)}
         </div>
       )}

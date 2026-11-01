@@ -51,7 +51,7 @@ function AssignmentForm({ commission, assignment, request }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex min-w-0 items-center gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold">{creating ? t('commissions.newAssignment') : t('clients.editTitle', { name: assignment.title })}</h1>
@@ -70,7 +70,7 @@ function AssignmentForm({ commission, assignment, request }) {
 
       {error && <ErrorMessage error={error} />}
 
-      <section className="max-w-4xl rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="max-w-4xl rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <AssignmentFields values={values} onChange={setValues} />
       </section>
     </form>

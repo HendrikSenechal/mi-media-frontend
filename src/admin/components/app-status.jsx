@@ -32,7 +32,7 @@ export default function AppStatus() {
         </div>
       )}
       {updateReady && (
-        <div role="status" className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 py-3 pr-3 pl-4 text-sm shadow-lg ring-1 ring-black/5">
+        <div role="status" className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-card bg-white admin-dark:bg-neutral-800 py-3 pr-3 pl-4 text-sm shadow-lg ring-1 ring-black/5">
           {t('pwa.updateReady')}
           <button type="button" onClick={applyUpdate} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-4 py-1.5 font-semibold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200">
             <RefreshCw className="size-3.5" />

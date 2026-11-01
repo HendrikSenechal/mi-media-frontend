@@ -42,7 +42,7 @@ export default function CommissionsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="flex flex-col gap-3 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>
@@ -79,7 +79,7 @@ export default function CommissionsPage() {
         <Loader />
       ) : commissions?.length ? (
         <>
-          <div className="overflow-hidden rounded-2xl bg-white admin-dark:bg-neutral-800 shadow-sm">
+          <div className="overflow-hidden rounded-card bg-white admin-dark:bg-neutral-800 shadow-sm">
             <div className={`${rowClass} hidden border-b border-neutral-200 admin-dark:border-white/10 py-2.5 text-xs font-semibold uppercase tracking-wide text-neutral-500 admin-dark:text-neutral-400 md:grid`}>
               <span>{t('commissions.fields.title')}</span>
               <span>{t('commissions.fields.client')}</span>
@@ -118,7 +118,7 @@ export default function CommissionsPage() {
           <Pagination page={page} total={data.total} setPage={setPage} pageSize={pageSize} />
         </>
       ) : (
-        <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
+        <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
           {query || status ? t('commissions.noneFound') : t('commissions.none')}
         </div>
       )}

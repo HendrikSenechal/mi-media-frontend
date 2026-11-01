@@ -401,7 +401,7 @@ function Slot({ kind, position, item, progress, size, onUpload, onRemove, onEdit
   return (
     <div className="inline-flex flex-col gap-1">
       <div
-        className={`group relative overflow-hidden rounded-xl border border-neutral-200 admin-dark:border-neutral-700 ${
+        className={`group relative overflow-hidden rounded-item border border-neutral-200 admin-dark:border-neutral-700 ${
           isVideo ? 'bg-neutral-950' : 'bg-neutral-50 admin-dark:bg-neutral-900'
         }`}
         style={isVideo ? { height: size, width: Math.round(size * videoRatio) } : { height: size, width: size }}
@@ -601,7 +601,7 @@ function SectionCard({ page, section, items, onChanged, only, title, beside = fa
   };
 
   return (
-    <section data-preview={previewTarget} data-nav={embedded ? undefined : navKey} className={embedded ? '' : 'rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm'}>
+    <section data-preview={previewTarget} data-nav={embedded ? undefined : navKey} className={embedded ? '' : 'rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm'}>
       {embedded ? (
         <p className="mb-2 text-sm font-semibold">{label}</p>
       ) : (
@@ -759,7 +759,7 @@ function CombinedCard({ page, combo, sectionsByName, content, texts, onChanged, 
   const wide = combo.parts.length === 4 ? '@4xl:grid-cols-4' : '@4xl:grid-cols-3';
 
   return (
-    <section data-preview={previewTarget} data-nav={navKey} className="@container rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section data-preview={previewTarget} data-nav={navKey} className="@container rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <CombinedHeader page={page} combo={combo} extra={headerExtra} />
       <TextFields fields={groupFields(combo.group)} form={form} sideBySide={combo.sideBySide} />
 
@@ -768,7 +768,7 @@ function CombinedCard({ page, combo, sectionsByName, content, texts, onChanged, 
           {combo.parts.map((part, i) => (
           // A card per part, on a slightly lighter background than the card
           // around it (no border)
-            <div key={part} className="@container flex flex-col gap-4 rounded-xl bg-neutral-50 admin-dark:bg-white/5 p-4">
+            <div key={part} className="@container flex flex-col gap-4 rounded-item bg-neutral-50 admin-dark:bg-white/5 p-4">
               <h4 className="font-bold">{textGroupLabel(t, page, part)}</h4>
               {combo.photos?.length > 0 && (
                 <PartPhotos page={page} combo={combo} i={i} sectionsByName={sectionsByName} content={content} onChanged={onChanged} />
@@ -1002,7 +1002,7 @@ export default function PagesPage() {
           {/* As wide as a card's content (the card's 24px padding off each
             side): measures the shared tile size */}
           <div ref={tileWidthRef} aria-hidden="true" className="mx-6 -mb-4 h-0" />
-          <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500 admin-dark:text-neutral-400">{t('pages.title')}</p>
             <h1 className="text-2xl font-bold">
               {definition ? t(`pages.pageNames.${definition.page}`, { defaultValue: definition.label }) : '…'}
