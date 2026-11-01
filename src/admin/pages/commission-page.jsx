@@ -46,11 +46,10 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold">
-            <span className="flex items-center gap-1 rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2.5 py-0.5 text-xs font-semibold">
-              <TypeIcon className="size-3.5" />
-              {t(`commissions.assignmentTypes.${assignment.type}`)}
+            <span className="flex min-w-0 items-center gap-2">
+              <TypeIcon className="size-5 shrink-0 text-neutral-500 admin-dark:text-neutral-400" aria-label={t(`commissions.assignmentTypes.${assignment.type}`)} role="img" />
+              <span className="break-words">{assignment.title}</span>
             </span>
-            <span className="break-words">{assignment.title}</span>
             <Badge status={assignment.status}>{t(`commissions.assignmentStatuses.${assignment.status}`)}</Badge>
           </h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
