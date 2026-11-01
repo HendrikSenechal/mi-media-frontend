@@ -858,7 +858,6 @@
   },
   "notifications": {
     "title": "Meldingen",
-    "subtitle": "Wat er gebeurd is dat jou aangaat, het nieuwste eerst.",
     "markAllRead": "Alles als gelezen markeren",
     "exampleNotice": "Voorbeeldmeldingen: echte meldingen (nieuwe aanvragen, ingepland worden, herinneringen) komen later.",
     "filter": "Tonen",

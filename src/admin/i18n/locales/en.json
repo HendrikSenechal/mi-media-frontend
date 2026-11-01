@@ -858,7 +858,6 @@
   },
   "notifications": {
     "title": "Notifications",
-    "subtitle": "What happened that concerns you, newest first.",
     "markAllRead": "Mark all as read",
     "exampleNotice": "Example notifications: real ones (new requests, being scheduled, reminders) come later.",
     "filter": "Show",

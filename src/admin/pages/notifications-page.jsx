@@ -24,7 +24,6 @@ export default function NotificationsPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{t('notifications.title')}</h1>
-            <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('notifications.subtitle')}</p>
           </div>
           <button
             type="button"
