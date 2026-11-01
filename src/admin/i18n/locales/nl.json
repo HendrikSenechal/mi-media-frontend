@@ -804,7 +804,6 @@
     "viewRequest": "Bekijk de aanvraag",
     "notInvoiced": "Nog niet gefactureerd",
     "invoicedOn": "Gefactureerd op {{date}}",
-    "noLocation": "Geen locatie gekozen.",
     "deleteConfirm": "{{title}} verwijderen, met al zijn opdrachten? Dit kan niet ongedaan worden.",
     "deleteAssignment": "Opdracht verwijderen",
     "deleteAssignmentConfirm": "De opdracht {{title}} verwijderen?",

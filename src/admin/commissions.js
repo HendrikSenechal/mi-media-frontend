@@ -98,13 +98,8 @@ export function categoryFromPage(page) {
   return 'other';
 }
 
-/** Period values as the API takes them (a period no longer has a label or place of its own). */
-export const periodToInput = (period) => ({
-  startAt: period.startAt,
-  endAt: period.endAt,
-  label: null,
-  locationId: null,
-});
+/** Period values as the API takes them. */
+export const periodToInput = (period) => ({ startAt: period.startAt, endAt: period.endAt });
 
 /** An assignment's form values from the API's assignment (or empty). */
 export const assignmentToValues = (assignment) => ({
@@ -116,15 +111,13 @@ export const assignmentToValues = (assignment) => ({
   periods: assignment?.periods ?? [],
 });
 
-/** The form values as the API takes them; the place is the commission's. */
+/** The form values as the API takes them. */
 export const assignmentToInput = (values) => ({
   type: values.type,
   employeeId: values.employeeId ? Number(values.employeeId) : null,
   description: values.description.trim() || null,
   status: values.status,
-  locationId: null,
   amount: values.amount === '' || values.amount === null ? null : Number(values.amount),
-  isActive: true,
   periods: values.periods.map(periodToInput),
 });
 

@@ -804,7 +804,6 @@
     "viewRequest": "View the request",
     "notInvoiced": "Not invoiced yet",
     "invoicedOn": "Invoiced on {{date}}",
-    "noLocation": "No location chosen.",
     "deleteConfirm": "Delete {{title}} with all its assignments? This cannot be undone.",
     "deleteAssignment": "Delete assignment",
     "deleteAssignmentConfirm": "Delete the assignment {{title}}?",

@@ -19,6 +19,8 @@ const dangerClass = `${secondaryClass} hover:border-red-200 hover:bg-red-50! hov
 const linkClass = 'text-gold-400 underline-offset-2 hover:underline admin-dark:text-gold-200';
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients'].some((prefix) => key.startsWith(prefix));
 
+const hasPoint = (location) => location?.latitude !== null && location?.latitude !== undefined && location?.longitude !== null;
+
 function Badge({ status, children }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(status)}`}>{children}</span>;
 }
@@ -33,17 +35,14 @@ function Row({ label, children }) {
   );
 }
 
-// One assignment: what, who, status, price, location (with map) and its days
+// One assignment: what, who, status, price and its days
 function AssignmentCard({ assignment, commission, onRemove, busy }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
-  // An older assignment can still have a place of its own
-  const location = assignment.location ?? commission.location;
-  const hasMap = location?.latitude !== null && location?.latitude !== undefined && location?.longitude !== null;
   const TypeIcon = ASSIGNMENT_TYPE_ICONS[assignment.type];
 
   return (
-    <article className={`rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm ${assignment.isActive ? '' : 'opacity-60'}`}>
+    <article className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold">
@@ -52,7 +51,6 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
               {t(`commissions.assignmentTypes.${assignment.type}`)}
             </span>
             <Badge status={assignment.status}>{t(`commissions.assignmentStatuses.${assignment.status}`)}</Badge>
-            {!assignment.isActive && <Badge status="draft">{t('clients.inactive')}</Badge>}
           </h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
             <span className="flex items-center gap-1">
@@ -77,34 +75,14 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
 
       {assignment.description && <p className="mb-4 whitespace-pre-line text-sm">{assignment.description}</p>}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4" />{t('commissions.fields.periods')}</p>
-          <ul className="flex flex-col gap-2">
-            {assignment.periods.map((period) => (
-              <li key={period.id} className="rounded-xl border border-neutral-100 admin-dark:border-neutral-700 px-4 py-3">
-                <p className="font-medium">{formatPeriod(period, i18n.language)}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><MapPin className="size-4" />{t('commissions.fields.location')}</p>
-          {location ? (
-            <>
-              <p className="mb-2 text-sm">{formatLocation(location)}</p>
-              {location.notes && <p className="mb-2 whitespace-pre-line text-xs text-neutral-500 admin-dark:text-neutral-400">{location.notes}</p>}
-              {hasMap && (
-                <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-neutral-100 admin-dark:bg-neutral-900" />}>
-                  <ClientMap latitude={location.latitude} longitude={location.longitude} className="h-48 w-full overflow-hidden rounded-xl" />
-                </Suspense>
-              )}
-            </>
-          ) : (
-            <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('commissions.noLocation')}</p>
-          )}
-        </div>
-      </div>
+      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold"><CalendarDays className="size-4" />{t('commissions.fields.periods')}</p>
+      <ul className="flex flex-col gap-2">
+        {assignment.periods.map((period) => (
+          <li key={period.id} className="rounded-xl border border-neutral-100 admin-dark:border-neutral-700 px-4 py-3">
+            <p className="font-medium">{formatPeriod(period, i18n.language)}</p>
+          </li>
+        ))}
+      </ul>
     </article>
   );
 }
@@ -204,6 +182,11 @@ export default function CommissionPage() {
             )}
           </Row>
         </dl>
+        {hasPoint(commission.location) && (
+          <Suspense fallback={<div className="mt-2 h-56 animate-pulse rounded-xl bg-neutral-100 admin-dark:bg-neutral-900" />}>
+            <ClientMap latitude={commission.location.latitude} longitude={commission.location.longitude} className="mt-2 h-56 w-full overflow-hidden rounded-xl" />
+          </Suspense>
+        )}
         {commission.createdBy && (
           <p className="mt-4 text-xs text-neutral-500 admin-dark:text-neutral-400">
             {t('clients.createdBy', { name: commission.createdBy.name, date: date(commission.createdAt.replace(' ', 'T') + 'Z') })}
