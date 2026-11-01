@@ -9,18 +9,21 @@ import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { assignmentError, assignmentToInput, assignmentToValues, newPeriod } from '../commissions.js';
+import { assignmentError, assignmentToInput, assignmentToValues, newPeriod, periodsFromRequest } from '../commissions.js';
 
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'clients'].some((prefix) => key.startsWith(prefix));
 
-function AssignmentForm({ commission, assignment }) {
+function AssignmentForm({ commission, assignment, request }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const navigate = useNavigate();
   const { mutate } = useSWRConfig();
   const creating = !assignment;
+  // The commission's first assignment, made from a request: its requested days
   const [values, setValues] = useState(() =>
-    assignment ? assignmentToValues(assignment) : { ...assignmentToValues(null), periods: [newPeriod()] },
+    assignment
+      ? assignmentToValues(assignment)
+      : { ...assignmentToValues(null), periods: request ? periodsFromRequest(request) : [newPeriod()] },
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -72,7 +75,7 @@ function AssignmentForm({ commission, assignment }) {
       {error && <ErrorMessage error={error} />}
 
       <section className="max-w-4xl rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <AssignmentFields values={values} onChange={setValues} contract={commission.type === 'contract'} rateAmount={commission.rateAmount} />
+        <AssignmentFields values={values} onChange={setValues} />
       </section>
     </form>
   );
@@ -83,12 +86,15 @@ export default function AssignmentEditPage() {
   const { id, assignmentId } = useParams();
   const adminPath = useAdminPath();
   const { data: commission, error } = useSWR(`commissions/${id}`, api.getById);
+  // A commission from a request, still without assignments: start from its days
+  const fromRequest = !assignmentId && commission?.requestId && !commission.assignments.length;
+  const { data: request, error: requestError } = useSWR(fromRequest ? `requests/${commission.requestId}` : null, api.getById);
 
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/commissies')} />;
   if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
-  if (!commission) return <Loader />;
+  if (!commission || (fromRequest && !request && !requestError)) return <Loader />;
 
   const assignment = assignmentId ? commission.assignments.find((a) => String(a.id) === assignmentId) : null;
   if (assignmentId && !assignment) return <Navigate replace to={adminPath(`/commissies/${id}`)} />;
-  return <AssignmentForm key={assignment?.id ?? 'new'} commission={commission} assignment={assignment} />;
+  return <AssignmentForm key={assignment?.id ?? 'new'} commission={commission} assignment={assignment} request={fromRequest ? request : null} />;
 }

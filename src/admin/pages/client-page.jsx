@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { ArrowLeft, Building2, CalendarClock, ChevronRight, FileText, MapPin, MessageSquare, Navigation, Pencil, Plus, Repeat, Trash2, User } from 'lucide-react';
+import { ArrowLeft, Briefcase, Building2, CalendarClock, ChevronRight, MapPin, MessageSquare, Navigation, Pencil, Plus, Trash2, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -43,12 +43,11 @@ function ClientCommissions({ clientId }) {
       {commissions?.length > 0 && (
         <ul className="flex flex-col gap-1">
           {commissions.map((commission) => {
-            const Icon = commission.type === 'contract' ? Repeat : FileText;
-            const amount = commission.type === 'contract' ? commission.rateAmount : commission.quoteAmount;
+            const amount = commission.quoteAmount;
             return (
               <li key={commission.id}>
                 <Link to={adminPath(`/commissies/${commission.id}`)} className={`flex items-center gap-3 rounded-xl p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${commission.isActive ? '' : 'opacity-60'}`}>
-                  <Icon className="size-4 shrink-0 text-neutral-400" />
+                  <Briefcase className="size-4 shrink-0 text-neutral-400" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{commission.title}</p>
                     <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">

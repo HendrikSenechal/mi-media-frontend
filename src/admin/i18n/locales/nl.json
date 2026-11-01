@@ -751,25 +751,16 @@
   },
   "commissions": {
     "title": "Commissies",
-    "subtitle": "Projecten en contracten met hun opdrachten.",
+    "subtitle": "Commissies met hun opdrachten: foto, video en clips.",
     "add": "Nieuwe commissie",
     "search": "Zoek op titel of klant",
-    "allTypes": "Alle soorten",
     "allStatuses": "Alle statussen",
     "none": "Nog geen commissies.",
     "noneFound": "Geen commissies gevonden.",
     "noneForClient": "Nog geen commissies voor deze klant.",
     "commission": "Commissie",
     "newTitle": "Nieuwe commissie",
-    "fromRequest": "Nieuwe commissie uit de aanvraag van {{name}}. De gevraagde dagen staan al bij de eerste opdracht; vul aan en sla op. De aanvraag wordt daarna als omgezet getoond.",
-    "types": {
-      "project": "Project",
-      "contract": "Contract"
-    },
-    "typeHints": {
-      "project": "Eén afgebakende vraag met een totaalprijs (bv. een huwelijk of congres).",
-      "contract": "Een terugkerende samenwerking met een prijs per opdracht (bv. maandelijkse clubnachten)."
-    },
+    "fromRequest": "Nieuwe commissie uit de aanvraag van {{name}}. Daarna voeg je de opdrachten toe; de eerste krijgt de gevraagde dagen al mee. De aanvraag wordt als omgezet getoond.",
     "categories": {
       "corporate": "Corporate",
       "event": "Event",
@@ -789,51 +780,35 @@
       "done": "Afgerond",
       "cancelled": "Geannuleerd"
     },
-    "roles": {
-      "photographer": "Fotograaf",
-      "videographer": "Videograaf",
-      "assistant": "Assistent"
-    },
     "fields": {
       "client": "Klant",
-      "type": "Soort",
       "title": "Titel",
       "category": "Categorie",
       "status": "Status",
       "description": "Beschrijving",
       "quoteAmount": "Offertebedrag (totaal)",
-      "rateAmount": "Prijs per opdracht",
-      "startsOn": "Loopt van",
-      "endsOn": "Tot",
       "invoicedAt": "Gefactureerd op",
       "isActive": "Actieve commissie",
       "assignmentTitle": "Titel van de opdracht",
       "amount": "Eigen prijs",
       "location": "Locatie",
       "periods": "Dagen en periodes",
-      "assignmentActive": "Actieve opdracht"
+      "assignmentActive": "Actieve opdracht",
+      "assignmentType": "Soort opdracht",
+      "employee": "Werknemer"
     },
-    "rateHint": "Wordt gebruikt voor elke opdracht zonder eigen prijs.",
     "amountHint": "Optioneel: een prijs voor deze opdracht apart.",
-    "amountHintRate": "Leeg = de contractprijs ({{rate}}).",
-    "invoicedHint": "Bij een contract wordt elke opdracht apart gefactureerd.",
-    "firstAssignment": "Eerste opdracht",
-    "firstAssignmentHint": "Elke commissie heeft minstens één opdracht. Meer opdrachten voeg je toe op de commissiepagina.",
     "assignmentTitleHint": "bv. Trouwdag, Congres dag 1, Clubnacht januari",
     "assignments": "Opdrachten",
     "addAssignment": "Opdracht toevoegen",
     "newAssignment": "Nieuwe opdracht",
     "assignmentCount_one": "{{count}} opdracht",
     "assignmentCount_other": "{{count}} opdrachten",
-    "perAssignment": "per opdracht",
-    "rate": "contractprijs",
-    "runs": "Looptijd",
     "request": "Aanvraag",
     "viewRequest": "Bekijk de aanvraag",
     "notInvoiced": "Nog niet gefactureerd",
     "invoicedOn": "Gefactureerd op {{date}}",
     "noLocation": "Geen locatie gekozen.",
-    "noCrew": "Nog niemand ingepland",
     "deleteConfirm": "{{title}} verwijderen, met al zijn opdrachten? Dit kan niet ongedaan worden.",
     "deleteAssignment": "Opdracht verwijderen",
     "deleteAssignmentConfirm": "De opdracht {{title}} verwijderen?",
@@ -844,11 +819,7 @@
     "periodLabel": "Omschrijving (optioneel), bv. Ceremonie",
     "periodLocation": "Andere locatie deze dag (optioneel)",
     "sameLocation": "Zelfde locatie als de opdracht",
-    "crew": "Wie werkt er",
-    "crewRole": "Rol van {{name}}",
-    "noCrewOptions": "Geen teamleden gevonden.",
     "addPeriod": "Dag of periode toevoegen",
-    "sameCrew": "Ploeg van dag 1 op alle dagen",
     "findLocation": "Zoek een locatie",
     "newLocation": "Nieuwe locatie",
     "createLocation": "Nieuwe locatie \"{{name}}\" toevoegen",
@@ -863,7 +834,16 @@
       "periodTimes": "Vul bij elke dag een begin en een einde in.",
       "endBeforeStart": "Het einde moet na het begin liggen.",
       "locationName": "Geef de locatie een naam."
-    }
+    },
+    "assignmentTypes": {
+      "photo": "Foto",
+      "video": "Video",
+      "clips": "Clips"
+    },
+    "noEmployee": "Nog niemand toegewezen",
+    "noEmployeeYet": "Nog niemand",
+    "noAssignments": "Nog geen opdrachten. Voeg er een toe: foto, video of clips.",
+    "noAssignmentsFromRequest": "Nog geen opdrachten. De eerste opdracht krijgt de gevraagde dagen van de aanvraag mee."
   },
   "pwa": {
     "offline": "Je bent offline.",

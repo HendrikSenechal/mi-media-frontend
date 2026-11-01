@@ -1,10 +1,12 @@
+import { Camera, Clapperboard, Video } from 'lucide-react';
+
 // Shared by the commission screens (Commissies), the client and the request.
 
-export const COMMISSION_TYPES = ['project', 'contract'];
 export const COMMISSION_STATUSES = ['draft', 'confirmed', 'done', 'cancelled'];
 export const ASSIGNMENT_STATUSES = ['planned', 'confirmed', 'done', 'cancelled'];
 export const CATEGORIES = ['corporate', 'event', 'wedding', 'nightlife', 'other'];
-export const CREW_ROLES = ['photographer', 'videographer', 'assistant'];
+export const ASSIGNMENT_TYPES = ['photo', 'video', 'clips'];
+export const ASSIGNMENT_TYPE_ICONS = { photo: Camera, video: Video, clips: Clapperboard };
 
 // Badge colours per status: grey draft/planned, blue confirmed, green done
 const STATUS_CLASSES = {
@@ -69,10 +71,10 @@ export function addHours(value, hours) {
 export function newPeriod(after) {
   if (after?.startAt) {
     const start = addHours(after.startAt, 24);
-    return { startAt: start, endAt: addHours(after.endAt || start, 24), label: '', locationId: null, location: null, crew: after.crew ?? [] };
+    return { startAt: start, endAt: addHours(after.endAt || start, 24), label: '', locationId: null, location: null };
   }
   const tomorrow = addHours(new Date().toISOString().slice(0, 10) + 'T10:00', 24);
-  return { startAt: tomorrow, endAt: addHours(tomorrow, 8), label: '', locationId: null, location: null, crew: [] };
+  return { startAt: tomorrow, endAt: addHours(tomorrow, 8), label: '', locationId: null, location: null };
 }
 
 /** The request's wished-for days as periods (dates the visitor typed). */
@@ -84,7 +86,7 @@ export function periodsFromRequest(request) {
     let end = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(day.end ?? '') ? day.end.slice(0, 16) : addHours(start, 4);
     // "23:00 – 03:00" on the same date means the next night
     if (end <= start) end = addHours(end, 24);
-    return { startAt: start, endAt: end, label: '', locationId: null, location: null, crew: [] };
+    return { startAt: start, endAt: end, label: '', locationId: null, location: null };
   });
 }
 
@@ -102,29 +104,30 @@ export const periodToInput = (period) => ({
   endAt: period.endAt,
   label: period.label?.trim() || null,
   locationId: period.location?.id ?? period.locationId ?? null,
-  crew: (period.crew ?? []).map(({ userId, role }) => ({ userId, role })),
 });
 
 /** An assignment's form values from the API's assignment (or empty). */
 export const assignmentToValues = (assignment) => ({
+  type: assignment?.type ?? 'photo',
+  employeeId: assignment?.employee ? String(assignment.employee.id) : '',
   title: assignment?.title ?? '',
   description: assignment?.description ?? '',
   status: assignment?.status ?? 'planned',
   location: assignment?.location ?? null,
   amount: assignment?.amount ?? '',
-  invoicedAt: assignment?.invoicedAt ?? '',
   isActive: assignment?.isActive ?? true,
   periods: assignment?.periods ?? [],
 });
 
 /** The form values as the API takes them. */
 export const assignmentToInput = (values) => ({
+  type: values.type,
+  employeeId: values.employeeId ? Number(values.employeeId) : null,
   title: values.title.trim(),
   description: values.description.trim() || null,
   status: values.status,
   locationId: values.location?.id ?? null,
   amount: values.amount === '' || values.amount === null ? null : Number(values.amount),
-  invoicedAt: values.invoicedAt || null,
   isActive: values.isActive,
   periods: values.periods.map(periodToInput),
 });

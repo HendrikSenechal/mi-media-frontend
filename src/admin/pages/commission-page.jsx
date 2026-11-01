@@ -1,14 +1,14 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { ArrowLeft, Building2, CalendarDays, FileText, Inbox, MapPin, Pencil, Plus, Repeat, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, Building2, CalendarDays, Inbox, MapPin, Pencil, Plus, Trash2, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { formatLocation, formatMoney, formatPeriod, formatSpan, statusClass } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, formatLocation, formatMoney, formatPeriod, formatSpan, statusClass } from '../commissions.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -33,28 +33,35 @@ function Row({ label, children }) {
   );
 }
 
-// One assignment: status, price, location (with map) and its days with crew
+// One assignment: what, who, status, price, location (with map) and its days
 function AssignmentCard({ assignment, commission, onRemove, busy }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const location = assignment.location;
   const hasMap = location?.latitude !== null && location?.latitude !== undefined && location?.longitude !== null;
-  const price = assignment.amount ?? (commission.type === 'contract' ? commission.rateAmount : null);
+  const TypeIcon = ASSIGNMENT_TYPE_ICONS[assignment.type];
 
   return (
     <article className={`rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm ${assignment.isActive ? '' : 'opacity-60'}`}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold">
+            <span className="flex items-center gap-1 rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2.5 py-0.5 text-xs font-semibold">
+              <TypeIcon className="size-3.5" />
+              {t(`commissions.assignmentTypes.${assignment.type}`)}
+            </span>
             <span className="break-words">{assignment.title}</span>
             <Badge status={assignment.status}>{t(`commissions.assignmentStatuses.${assignment.status}`)}</Badge>
             {!assignment.isActive && <Badge status="draft">{t('clients.inactive')}</Badge>}
           </h3>
-          <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
-            {price !== null && <span>{formatMoney(price, i18n.language)}{assignment.amount === null && ` (${t('commissions.rate')})`}</span>}
-            {commission.type === 'contract' && (
-              <span>{assignment.invoicedAt ? t('commissions.invoicedOn', { date: new Date(assignment.invoicedAt).toLocaleDateString(i18n.language) }) : t('commissions.notInvoiced')}</span>
-            )}
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
+            <span className="flex items-center gap-1">
+              <User className="size-3.5" />
+              {assignment.employee
+                ? `${assignment.employee.name} ${assignment.employee.lastname}`
+                : <span className="text-amber-600 admin-dark:text-amber-400">{t('commissions.noEmployee')}</span>}
+            </span>
+            {assignment.amount !== null && <span>{formatMoney(assignment.amount, i18n.language)}</span>}
           </p>
         </div>
         <div className="flex gap-2">
@@ -62,11 +69,9 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
             <Pencil className="size-4" />
             {t('clients.edit')}
           </Link>
-          {commission.assignments.length > 1 && (
-            <button type="button" onClick={() => onRemove(assignment)} disabled={busy} className={dangerClass} aria-label={t('commissions.deleteAssignment')}>
-              <Trash2 className="size-4" />
-            </button>
-          )}
+          <button type="button" onClick={() => onRemove(assignment)} disabled={busy} className={dangerClass} aria-label={t('commissions.deleteAssignment')}>
+            <Trash2 className="size-4" />
+          </button>
         </div>
       </div>
 
@@ -83,12 +88,6 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
                 {period.location && (
                   <p className="mt-1 flex items-center gap-1 text-xs text-neutral-500 admin-dark:text-neutral-400"><MapPin className="size-3" />{formatLocation(period.location)}</p>
                 )}
-                <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-neutral-500 admin-dark:text-neutral-400">
-                  <Users className="size-3" />
-                  {period.crew.length
-                    ? period.crew.map((member) => `${member.name} ${member.lastname} (${t(`commissions.roles.${member.role}`)})`).join(', ')
-                    : <span className="text-amber-600 admin-dark:text-amber-400">{t('commissions.noCrew')}</span>}
-                </p>
               </li>
             ))}
           </ul>
@@ -154,8 +153,6 @@ export default function CommissionPage() {
     run(() => api.deleteById('commissions/assignments', { arg: assignment.id }));
   };
 
-  const contract = commission.type === 'contract';
-  const TypeIcon = contract ? Repeat : FileText;
   const date = (value) => new Date(value).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
@@ -172,7 +169,7 @@ export default function CommissionPage() {
               {!commission.isActive && <Badge status="draft">{t('clients.inactive')}</Badge>}
             </h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-500 admin-dark:text-neutral-400">
-              <span className="flex items-center gap-1.5"><TypeIcon className="size-3.5" />{t(`commissions.types.${commission.type}`)} · {t(`commissions.categories.${commission.category}`)}</span>
+              <span>{t(`commissions.categories.${commission.category}`)}</span>
               <Link to={adminPath(`/klanten/${commission.client.id}`)} className={`flex items-center gap-1.5 ${linkClass}`}><Building2 className="size-3.5" />{commission.client.name}</Link>
               {commission.firstStart && <span>{formatSpan(commission.firstStart, commission.lastEnd, i18n.language)}</span>}
             </p>
@@ -196,19 +193,8 @@ export default function CommissionPage() {
         <h2 className="mb-2 text-lg font-bold">{t('clients.details')}</h2>
         <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
           <Row label={t('commissions.fields.description')}>{commission.description && <span className="whitespace-pre-line">{commission.description}</span>}</Row>
-          {contract ? (
-            <>
-              <Row label={t('commissions.fields.rateAmount')}>{commission.rateAmount !== null && formatMoney(commission.rateAmount, i18n.language)}</Row>
-              <Row label={t('commissions.runs')}>
-                {(commission.startsOn || commission.endsOn) && `${commission.startsOn ? date(commission.startsOn) : '…'} – ${commission.endsOn ? date(commission.endsOn) : '…'}`}
-              </Row>
-            </>
-          ) : (
-            <>
-              <Row label={t('commissions.fields.quoteAmount')}>{commission.quoteAmount !== null && formatMoney(commission.quoteAmount, i18n.language)}</Row>
-              <Row label={t('commissions.fields.invoicedAt')}>{commission.invoicedAt ? date(commission.invoicedAt) : t('commissions.notInvoiced')}</Row>
-            </>
-          )}
+          <Row label={t('commissions.fields.quoteAmount')}>{commission.quoteAmount !== null && formatMoney(commission.quoteAmount, i18n.language)}</Row>
+          <Row label={t('commissions.fields.invoicedAt')}>{commission.invoicedAt ? date(commission.invoicedAt) : t('commissions.notInvoiced')}</Row>
           <Row label={t('commissions.request')}>
             {commission.requestId && (
               <Link to={adminPath(`/aanvragen/${commission.requestId}`)} className={`inline-flex items-center gap-1.5 ${linkClass}`}>
@@ -232,9 +218,21 @@ export default function CommissionPage() {
           {t('commissions.addAssignment')}
         </Link>
       </div>
-      {commission.assignments.map((assignment) => (
-        <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} busy={busy} />
-      ))}
+      {commission.assignments.length ? (
+        commission.assignments.map((assignment) => (
+          <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} busy={busy} />
+        ))
+      ) : (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-neutral-300 admin-dark:border-neutral-600 p-8 text-center">
+          <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">
+            {commission.requestId ? t('commissions.noAssignmentsFromRequest') : t('commissions.noAssignments')}
+          </p>
+          <Link to={adminPath(`/commissies/${commission.id}/opdrachten/nieuw`)} className="flex items-center gap-2 rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200">
+            <Plus className="size-4" />
+            {t('commissions.addAssignment')}
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

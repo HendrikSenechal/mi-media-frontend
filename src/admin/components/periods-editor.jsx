@@ -1,78 +1,24 @@
-import useSWR from 'swr';
-import { CopyCheck, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import LocationPicker from './location-picker.jsx';
-import { CREW_ROLES, addHours, newPeriod } from '../commissions.js';
+import { addHours, newPeriod } from '../commissions.js';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-gold-300';
 const smallButton =
   'flex cursor-pointer items-center gap-1.5 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-3 py-1 text-xs font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
 
-// Who works that day: a chip per person, with their role once picked
-function CrewPicker({ crew, options, onChange }) {
-  const { t } = useTranslation(ADMIN_NS);
-  const chosen = new Map(crew.map((member) => [member.userId, member]));
-
-  const toggle = (option) =>
-    onChange(
-      chosen.has(option.id)
-        ? crew.filter((member) => member.userId !== option.id)
-        : [...crew, { userId: option.id, name: option.name, lastname: option.lastname, role: 'photographer' }],
-    );
-  const setRole = (userId, role) => onChange(crew.map((member) => (member.userId === userId ? { ...member, role } : member)));
-
-  if (!options?.length) return <p className="text-xs text-neutral-500">{t('commissions.noCrewOptions')}</p>;
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((option) => {
-        const member = chosen.get(option.id);
-        return (
-          <span
-            key={option.id}
-            className={`flex items-center gap-1 rounded-full border text-xs transition ${
-              member ? 'border-gold-300 bg-gold-300/15' : 'border-neutral-200 admin-dark:border-neutral-700'
-            }`}
-          >
-            <button type="button" onClick={() => toggle(option)} aria-pressed={Boolean(member)} className="cursor-pointer rounded-full px-3 py-1 font-medium">
-              {option.name} {option.lastname}
-            </button>
-            {member && (
-              <select
-                value={member.role}
-                onChange={(e) => setRole(option.id, e.target.value)}
-                aria-label={t('commissions.crewRole', { name: option.name })}
-                className="mr-1 cursor-pointer rounded-full bg-white admin-dark:bg-neutral-800 py-0.5 pl-1 text-xs outline-none"
-              >
-                {CREW_ROLES.map((role) => (
-                  <option key={role} value={role} className="bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white">
-                    {t(`commissions.roles.${role}`)}
-                  </option>
-                ))}
-              </select>
-            )}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 /**
  * The days or periods of an assignment: start and end (local date and time),
- * an optional label, another location that day, and the crew.
+ * an optional label, and another location that day.
  */
 export default function PeriodsEditor({ periods, onChange }) {
   const { t } = useTranslation(ADMIN_NS);
-  const { data: crewOptions } = useSWR('commissions/crew-options', api.getAll);
 
   const update = (index, changes) => onChange(periods.map((period, i) => (i === index ? { ...period, ...changes } : period)));
   const remove = (index) => onChange(periods.filter((_, i) => i !== index));
   const add = () => onChange([...periods, newPeriod(periods.at(-1))]);
-  const sameCrew = () => onChange(periods.map((period) => ({ ...period, crew: periods[0].crew })));
 
   return (
     <div className="flex flex-col gap-3">
@@ -119,10 +65,6 @@ export default function PeriodsEditor({ periods, onChange }) {
                 placeholder={t('commissions.sameLocation')}
               />
             </div>
-            <div>
-              <p className="mb-1.5 text-xs font-semibold">{t('commissions.crew')}</p>
-              <CrewPicker crew={period.crew ?? []} options={crewOptions} onChange={(crew) => update(index, { crew })} />
-            </div>
           </div>
         );
       })}
@@ -131,12 +73,6 @@ export default function PeriodsEditor({ periods, onChange }) {
           <Plus className="size-3.5" />
           {t('commissions.addPeriod')}
         </button>
-        {periods.length > 1 && (
-          <button type="button" onClick={sameCrew} className={smallButton}>
-            <CopyCheck className="size-3.5" />
-            {t('commissions.sameCrew')}
-          </button>
-        )}
       </div>
     </div>
   );
