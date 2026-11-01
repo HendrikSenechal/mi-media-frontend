@@ -13,10 +13,10 @@
   /* Text on top of the accent gradient: always white, in every theme */
   --admin-on-accent: #ffffff;
   /* A second accent per theme, from its partner theme's main colour
-   * (gold-300): Mi Media's blue with HS Studio's yellow, purple with
-   * orange, red with green. Here for Mi Media (yellow). White text on it,
-   * with a slight shadow so it reads on the light ones. */
-  --admin-complement: #fbb81f;
+   * (gold-300): purple with orange, red with green, HS Studio with Mi
+   * Media's blue. Here for Mi Media: Facebook's notification red. White
+   * text on it, with a slight shadow so it reads on the light ones. */
+  --admin-complement: #e41e3f;
   --admin-on-complement: #ffffff;
 }
 

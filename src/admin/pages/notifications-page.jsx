@@ -74,7 +74,7 @@ export default function NotificationsPage() {
                 >
                   <span className="relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
                     <Icon className="size-4 text-neutral-600 admin-dark:text-neutral-300" />
-                    {!item.read && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-gold-300 ring-2 ring-white admin-dark:ring-neutral-800" />}
+                    {!item.read && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-(--admin-complement) ring-2 ring-white admin-dark:ring-neutral-800" />}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">

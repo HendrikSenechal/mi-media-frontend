@@ -91,7 +91,7 @@ export default function RequestsPage() {
                   >
                     <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
                       <Icon className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
-                      {request.status === 'new' && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-gold-300 ring-2 ring-white admin-dark:ring-neutral-800" aria-label={t('requests.statuses.new')} />}
+                      {request.status === 'new' && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-(--admin-complement) ring-2 ring-white admin-dark:ring-neutral-800" aria-label={t('requests.statuses.new')} />}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className={`flex flex-wrap items-center gap-x-2 ${request.status === 'new' ? 'font-bold' : 'font-semibold'}`}>
