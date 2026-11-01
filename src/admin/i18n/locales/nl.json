@@ -691,7 +691,12 @@
       "telephone": "Dit is geen geldig telefoonnummer.",
       "website": "Dit is geen geldig websiteadres."
     },
-    "fromRequest": "Nieuwe klant uit de aanvraag van {{name}}. Controleer de gegevens en kies het adres uit de zoeklijst; bij het opslaan wordt de aanvraag aan deze klant gekoppeld."
+    "fromRequest": "Nieuwe klant uit de aanvraag van {{name}}. Controleer de gegevens en kies het adres uit de zoeklijst; bij het opslaan wordt de aanvraag aan deze klant gekoppeld.",
+    "photo": {
+      "choose": "Profielfoto kiezen",
+      "change": "Profielfoto wijzigen",
+      "remove": "Profielfoto verwijderen"
+    }
   },
   "requests": {
     "title": "Aanvragen",

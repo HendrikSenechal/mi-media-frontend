@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
+import { ClientPhotoEditor } from '../components/client-photo.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { displayWebsite, formatAddress, formatEnterpriseNumber, formatTelephone, routeUrl } from '../clients.js';
@@ -130,6 +131,7 @@ export default function ClientPage() {
   const { data: client, error } = useSWR(`clients/${id}`, api.getById);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
+  const [photoError, setPhotoError] = useState(null);
 
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/klanten')} />;
   if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
@@ -159,7 +161,8 @@ export default function ClientPage() {
   return (
     <div className="flex flex-col gap-4 p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <div className="flex min-w-0 items-start gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <ClientPhotoEditor client={client} onError={setPhotoError} />
           <div className="min-w-0">
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
               <span className="break-words">{client.name}</span>
@@ -189,6 +192,7 @@ export default function ClientPage() {
       </div>
 
       <ErrorMessage error={deleteError} />
+      <ErrorMessage error={photoError} />
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">

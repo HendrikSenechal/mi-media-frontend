@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { Building2, ChevronRight, MapPin, Plus, Search, User } from 'lucide-react';
+import { ChevronRight, MapPin, Plus, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Pagination, { PageSizeSelect } from '../components/pagination.jsx';
 import { usePage } from '../pagination.js';
 import Loader from '../components/loader.jsx';
+import ClientPhoto from '../components/client-photo.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { formatAddress } from '../clients.js';
@@ -91,7 +92,6 @@ export default function ClientsPage() {
         <>
           <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
             {clients.map((client) => {
-              const Icon = client.type === 'company' ? Building2 : User;
               const address = formatAddress(client);
               return (
                 <li key={client.id}>
@@ -99,9 +99,7 @@ export default function ClientsPage() {
                     to={adminPath(`/klanten/${client.id}`)}
                     className={`flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${client.isActive ? '' : 'opacity-60'}`}
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
-                      <Icon className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
-                    </span>
+                    <ClientPhoto client={client} />
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2 font-semibold">
                         <span className="truncate">{client.name}</span>

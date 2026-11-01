@@ -691,7 +691,12 @@
       "telephone": "This is not a valid phone number.",
       "website": "This is not a valid website address."
     },
-    "fromRequest": "New client from {{name}}'s request. Check the details and pick the address from the search list; saving links the request to this client."
+    "fromRequest": "New client from {{name}}'s request. Check the details and pick the address from the search list; saving links the request to this client.",
+    "photo": {
+      "choose": "Choose a profile picture",
+      "change": "Change profile picture",
+      "remove": "Remove profile picture"
+    }
   },
   "requests": {
     "title": "Requests",
