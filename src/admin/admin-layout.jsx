@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './components/sidebar.jsx';
 import MobileNav from './components/mobile-nav.jsx';
 import Topbar from './components/topbar.jsx';
+import AppStatus from './components/app-status.jsx';
 
 export default function AdminLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -13,9 +14,13 @@ export default function AdminLayout() {
       <Sidebar />
       <MobileNav open={mobileNavOpen} onClose={closeMobileNav} />
 
-      <div className="flex-1 overflow-auto">
-        <Topbar onOpenMenu={() => setMobileNavOpen(true)} />
-        <Outlet />
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Above the scrolling screen, so "offline" stays in view */}
+        <AppStatus />
+        <div className="flex-1 overflow-auto">
+          <Topbar onOpenMenu={() => setMobileNavOpen(true)} />
+          <Outlet />
+        </div>
       </div>
     </div>
   );

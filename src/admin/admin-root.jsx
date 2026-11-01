@@ -5,6 +5,7 @@ import { AuthProvider } from './contexts/auth-context.jsx';
 import { useAuth } from './contexts/auth.js';
 import { ADMIN_LANGUAGES, ADMIN_NS, setAdminLanguage } from './i18n/index.js';
 import { withLang } from './paths.js';
+import { startWebappPwa } from './pwa.js';
 import { applyMode, applyTheme, clearTheme, readCachedMode, readCachedTheme } from './theme.js';
 import './theme.css';
 
@@ -48,6 +49,8 @@ export default function AdminRoot() {
   // look; the site's own look comes back when leaving the webapp
   useState(() => applyLook(isLoginPath(pathname)));
   useEffect(() => clearTheme, []);
+  // Installable and readable offline (only on app.mircophoto.com)
+  useEffect(startWebappPwa, []);
   useEffect(() => {
     if (supported) setAdminLanguage(lang);
   }, [lang, supported]);

@@ -858,5 +858,12 @@
       "endBeforeStart": "The end must be after the start.",
       "locationName": "Give the location a name."
     }
+  },
+  "pwa": {
+    "offline": "You're offline.",
+    "offlineHint": "You're seeing the data as it was last loaded. Saving works again once you're back online.",
+    "offlineSave": "You're offline: this can be saved once you're back online.",
+    "updateReady": "A new version of the webapp is available.",
+    "reload": "Reload"
   }
 }

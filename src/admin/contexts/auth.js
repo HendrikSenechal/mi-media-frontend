@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { API_CACHE } from '../pwa.js';
 
 export const JWT_TOKEN_KEY = 'jwtToken';
 export const AuthContext = createContext();
@@ -34,4 +35,6 @@ export function clearToken() {
   } catch {
     // Nothing stored
   }
+  // The data kept for offline use belongs to the account that signs out
+  globalThis.caches?.delete(API_CACHE).catch(() => {});
 }

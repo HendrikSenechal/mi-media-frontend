@@ -858,5 +858,12 @@
       "endBeforeStart": "Het einde moet na het begin liggen.",
       "locationName": "Geef de locatie een naam."
     }
+  },
+  "pwa": {
+    "offline": "Je bent offline.",
+    "offlineHint": "Je ziet de gegevens zoals ze het laatst geladen zijn. Opslaan kan weer zodra je online bent.",
+    "offlineSave": "Je bent offline: dit kan pas opgeslagen worden als je weer online bent.",
+    "updateReady": "Er is een nieuwe versie van de webapp.",
+    "reload": "Vernieuwen"
   }
 }
