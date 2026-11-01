@@ -20,44 +20,46 @@ export default function NotificationsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <div>
-          <h1 className="text-2xl font-bold">{t('notifications.title')}</h1>
-          <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('notifications.subtitle')}</p>
+      <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold">{t('notifications.title')}</h1>
+            <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('notifications.subtitle')}</p>
+          </div>
+          <button
+            type="button"
+            onClick={markAllRead}
+            disabled={!unread}
+            className="flex cursor-pointer items-center gap-2 rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-4 py-2 text-sm font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
+          >
+            <CheckCheck className="size-4" />
+            {t('notifications.markAllRead')}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={markAllRead}
-          disabled={!unread}
-          className="flex cursor-pointer items-center gap-2 rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-4 py-2 text-sm font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
-        >
-          <CheckCheck className="size-4" />
-          {t('notifications.markAllRead')}
-        </button>
-      </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex rounded-full border border-neutral-200 admin-dark:border-neutral-700 p-0.5" role="group" aria-label={t('notifications.filter')}>
+            {FILTERS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setFilter(value)}
+                aria-pressed={filter === value}
+                className={`cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition ${
+                  filter === value ? 'bg-neutral-900 text-white admin-dark:bg-white admin-dark:text-neutral-900' : 'text-neutral-600 admin-dark:text-neutral-300 hover:bg-neutral-100 admin-dark:hover:bg-white/10'
+                }`}
+              >
+                {t(`notifications.filters.${value}`)}
+                {value === 'unread' && unread > 0 && ` (${unread})`}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <p className="rounded-card border border-dashed border-neutral-300 admin-dark:border-neutral-600 px-4 py-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
         {t('notifications.exampleNotice')}
       </p>
-
-      <div className="flex items-center gap-3">
-        <div className="flex rounded-full border border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 p-0.5" role="group" aria-label={t('notifications.filter')}>
-          {FILTERS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setFilter(value)}
-              aria-pressed={filter === value}
-              className={`cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition ${
-                filter === value ? 'bg-neutral-900 text-white admin-dark:bg-white admin-dark:text-neutral-900' : 'text-neutral-600 admin-dark:text-neutral-300 hover:bg-neutral-100 admin-dark:hover:bg-white/10'
-              }`}
-            >
-              {t(`notifications.filters.${value}`)}
-              {value === 'unread' && unread > 0 && ` (${unread})`}
-            </button>
-          ))}
-        </div>
-      </div>
 
       {shown.length ? (
         <ul className="flex flex-col gap-1 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
