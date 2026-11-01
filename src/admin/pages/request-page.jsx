@@ -192,34 +192,6 @@ export default function RequestPage() {
         </div>
 
         <div className="flex flex-col gap-4 self-start">
-          <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-            <h2 className="text-lg font-bold">{t('commissions.commission')}</h2>
-            {request.commission ? (
-              <Link
-                to={adminPath(`/commissies/${request.commission.id}`)}
-                className="flex items-center gap-3 rounded-item border border-neutral-200 admin-dark:border-neutral-700 p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
-                  <Briefcase className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">{request.commission.title}</span>
-                  <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{t('requests.convertedTo')}</span>
-                </span>
-              </Link>
-            ) : request.client ? (
-              <>
-                <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.convertHint')}</p>
-                <Link to={`${adminPath('/commissies/nieuw')}?aanvraag=${request.id}`} className={`${primaryClass} self-start`}>
-                  <Briefcase className="size-4" />
-                  {t('requests.convert')}
-                </Link>
-              </>
-            ) : (
-              <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.convertNeedsClient')}</p>
-            )}
-          </section>
-
           <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
             <h2 className="text-lg font-bold">{t('requests.client')}</h2>
             {request.client ? (
@@ -255,6 +227,34 @@ export default function RequestPage() {
                   <ClientPicker busy={busy} onPick={(client) => update({ clientId: client.id })} />
                 </div>
               </>
+            )}
+          </section>
+
+          <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+            <h2 className="text-lg font-bold">{t('commissions.commission')}</h2>
+            {request.commission ? (
+              <Link
+                to={adminPath(`/commissies/${request.commission.id}`)}
+                className="flex items-center gap-3 rounded-item border border-neutral-200 admin-dark:border-neutral-700 p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
+                  <Briefcase className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{request.commission.title}</span>
+                  <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{t('requests.convertedTo')}</span>
+                </span>
+              </Link>
+            ) : request.client ? (
+              <>
+                <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.convertHint')}</p>
+                <Link to={`${adminPath('/commissies/nieuw')}?aanvraag=${request.id}`} className={`${primaryClass} self-start`}>
+                  <Briefcase className="size-4" />
+                  {t('requests.convert')}
+                </Link>
+              </>
+            ) : (
+              <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.convertNeedsClient')}</p>
             )}
           </section>
         </div>

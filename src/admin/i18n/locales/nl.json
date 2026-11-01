@@ -750,7 +750,7 @@
     "convertedTo": "Deze aanvraag werd omgezet naar deze commissie.",
     "convert": "Omzetten naar commissie",
     "convertHint": "Maak van deze aanvraag een commissie met een eerste opdracht, ingevuld met de gevraagde dagen. De aanvraag wordt dan als omgezet getoond.",
-    "convertNeedsClient": "Koppel eerst een klant (hieronder) om deze aanvraag om te zetten naar een commissie."
+    "convertNeedsClient": "Koppel eerst een klant (hierboven) om deze aanvraag om te zetten naar een commissie."
   },
   "commissions": {
     "title": "Commissies",

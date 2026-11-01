@@ -750,7 +750,7 @@
     "convertedTo": "This request was converted to this commission.",
     "convert": "Convert to commission",
     "convertHint": "Turn this request into a commission with a first assignment, filled in with the requested days. The request then shows as converted.",
-    "convertNeedsClient": "Link a client first (below) to convert this request to a commission."
+    "convertNeedsClient": "Link a client first (above) to convert this request to a commission."
   },
   "commissions": {
     "title": "Commissions",
