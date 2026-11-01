@@ -843,7 +843,9 @@
     "noEmployee": "Nog niemand toegewezen",
     "noEmployeeYet": "Nog niemand",
     "noAssignments": "Nog geen opdrachten. Voeg er een toe: foto, video of clips.",
-    "noAssignmentsFromRequest": "Nog geen opdrachten. De eerste opdracht krijgt de gevraagde dagen van de aanvraag mee."
+    "noAssignmentsFromRequest": "Nog geen opdrachten. De eerste opdracht krijgt de gevraagde dagen van de aanvraag mee.",
+    "lookingUpAddress": "Adres opzoeken…",
+    "mapHint": "Klik op een pin om die locatie te kiezen, of ergens anders op de kaart voor een nieuwe locatie."
   },
   "pwa": {
     "offline": "Je bent offline.",

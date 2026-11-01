@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ClientSelect from '../components/client-select.jsx';
+import CommissionLocation from '../components/commission-location.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -37,6 +38,7 @@ const toValues = (commission) => ({
   description: commission.description ?? '',
   category: commission.category,
   status: commission.status,
+  location: commission.location ?? null,
   quoteAmount: commission.quoteAmount ?? '',
   invoicedAt: commission.invoicedAt ?? '',
   isActive: commission.isActive,
@@ -50,6 +52,7 @@ function startValues(request, client) {
     description: request?.message ?? '',
     category: request ? categoryFromPage(request.page) : 'other',
     status: 'draft',
+    location: null,
     quoteAmount: '',
     invoicedAt: '',
     isActive: true,
@@ -88,6 +91,7 @@ function CommissionForm({ commission, request, client }) {
       description: values.description.trim() || null,
       category: values.category,
       status: values.status,
+      locationId: values.location?.id ?? null,
       quoteAmount: number(values.quoteAmount),
       invoicedAt: values.invoicedAt || null,
       isActive: values.isActive,
@@ -132,46 +136,53 @@ function CommissionForm({ commission, request, client }) {
       )}
       {error && <ErrorMessage error={error} />}
 
-      <section className="flex max-w-3xl flex-col gap-4 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <h2 className="text-lg font-bold">{t('commissions.commission')}</h2>
-        <Field id="commission-client" label={t('commissions.fields.client')}>
-          <ClientSelect value={values.client} onChange={(c) => setValues((v) => ({ ...v, client: c }))} disabled={Boolean(request?.client)} />
-        </Field>
-
-        <Field id="commission-title" label={t('commissions.fields.title')}>
-          <input id="commission-title" value={values.title} onChange={set('title')} maxLength={255} className={inputClass} />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="commission-category" label={t('commissions.fields.category')}>
-            <select id="commission-category" value={values.category} onChange={set('category')} className={selectClass}>
-              {CATEGORIES.map((category) => <option key={category} value={category} className={optionClass}>{t(`commissions.categories.${category}`)}</option>)}
-            </select>
+      <section className="grid gap-6 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          <h2 className="text-lg font-bold">{t('commissions.commission')}</h2>
+          <Field id="commission-client" label={t('commissions.fields.client')}>
+            <ClientSelect value={values.client} onChange={(c) => setValues((v) => ({ ...v, client: c }))} disabled={Boolean(request?.client)} />
           </Field>
-          <Field id="commission-status" label={t('commissions.fields.status')}>
-            <select id="commission-status" value={values.status} onChange={set('status')} className={selectClass}>
-              {COMMISSION_STATUSES.map((status) => <option key={status} value={status} className={optionClass}>{t(`commissions.statuses.${status}`)}</option>)}
-            </select>
-          </Field>
-        </div>
-        <Field id="commission-description" label={t('commissions.fields.description')}>
-          <textarea id="commission-description" rows={4} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
-        </Field>
 
-        {/* Quote and invoice come later: only when editing */}
-        {!creating && (
+          <Field id="commission-title" label={t('commissions.fields.title')}>
+            <input id="commission-title" value={values.title} onChange={set('title')} maxLength={255} className={inputClass} />
+          </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="commission-quote" label={t('commissions.fields.quoteAmount')}>
-              <input id="commission-quote" type="number" min="0" step="0.01" value={values.quoteAmount} onChange={set('quoteAmount')} className={inputClass} />
+            <Field id="commission-category" label={t('commissions.fields.category')}>
+              <select id="commission-category" value={values.category} onChange={set('category')} className={selectClass}>
+                {CATEGORIES.map((category) => <option key={category} value={category} className={optionClass}>{t(`commissions.categories.${category}`)}</option>)}
+              </select>
             </Field>
-            <Field id="commission-invoiced" label={t('commissions.fields.invoicedAt')}>
-              <input id="commission-invoiced" type="date" value={values.invoicedAt} onChange={set('invoicedAt')} className={inputClass} />
+            <Field id="commission-status" label={t('commissions.fields.status')}>
+              <select id="commission-status" value={values.status} onChange={set('status')} className={selectClass}>
+                {COMMISSION_STATUSES.map((status) => <option key={status} value={status} className={optionClass}>{t(`commissions.statuses.${status}`)}</option>)}
+              </select>
             </Field>
           </div>
-        )}
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
-          <input type="checkbox" checked={values.isActive} onChange={set('isActive')} className="size-4 accent-gold-300" />
-          {t('commissions.fields.isActive')}
-        </label>
+          <Field id="commission-description" label={t('commissions.fields.description')}>
+            <textarea id="commission-description" rows={4} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
+          </Field>
+
+          {/* Quote and invoice come later: only when editing */}
+          {!creating && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field id="commission-quote" label={t('commissions.fields.quoteAmount')}>
+                <input id="commission-quote" type="number" min="0" step="0.01" value={values.quoteAmount} onChange={set('quoteAmount')} className={inputClass} />
+              </Field>
+              <Field id="commission-invoiced" label={t('commissions.fields.invoicedAt')}>
+                <input id="commission-invoiced" type="date" value={values.invoicedAt} onChange={set('invoicedAt')} className={inputClass} />
+              </Field>
+            </div>
+          )}
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" checked={values.isActive} onChange={set('isActive')} className="size-4 accent-gold-300" />
+            {t('commissions.fields.isActive')}
+          </label>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <h2 className="text-lg font-bold">{t('commissions.fields.location')}</h2>
+          <CommissionLocation value={values.location} onChange={(location) => setValues((v) => ({ ...v, location }))} />
+        </div>
       </section>
     </form>
   );

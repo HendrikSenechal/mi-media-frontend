@@ -193,6 +193,11 @@ export default function CommissionPage() {
         <h2 className="mb-2 text-lg font-bold">{t('clients.details')}</h2>
         <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
           <Row label={t('commissions.fields.description')}>{commission.description && <span className="whitespace-pre-line">{commission.description}</span>}</Row>
+          <Row label={t('commissions.fields.location')}>
+            {commission.location && (
+              <span className="flex items-start gap-1.5"><MapPin className="mt-1 size-3.5 shrink-0 text-neutral-400" />{formatLocation(commission.location)}</span>
+            )}
+          </Row>
           <Row label={t('commissions.fields.quoteAmount')}>{commission.quoteAmount !== null && formatMoney(commission.quoteAmount, i18n.language)}</Row>
           <Row label={t('commissions.fields.invoicedAt')}>{commission.invoicedAt ? date(commission.invoicedAt) : t('commissions.notInvoiced')}</Row>
           <Row label={t('commissions.request')}>

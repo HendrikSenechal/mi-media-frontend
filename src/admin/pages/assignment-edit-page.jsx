@@ -23,7 +23,7 @@ function AssignmentForm({ commission, assignment, request }) {
   const [values, setValues] = useState(() =>
     assignment
       ? assignmentToValues(assignment)
-      : { ...assignmentToValues(null), periods: request ? periodsFromRequest(request) : [newPeriod()] },
+      : { ...assignmentToValues(null), location: commission.location ?? null, periods: request ? periodsFromRequest(request) : [newPeriod()] },
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);

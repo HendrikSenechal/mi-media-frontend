@@ -13,11 +13,11 @@ const inputClass =
 const smallButton =
   'flex cursor-pointer items-center gap-1.5 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-3 py-1 text-xs font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
 
-// A new location: its name and an address from the lookup
-function NewLocation({ initialName = '', onCreated, onCancel }) {
+/** A new location: its name and an address from the lookup (or a spot picked on a map). */
+export function NewLocation({ initialName = '', initialAddress = null, onCreated, onCancel }) {
   const { t } = useTranslation(ADMIN_NS);
   const [name, setName] = useState(initialName);
-  const [address, setAddress] = useState(null);
+  const [address, setAddress] = useState(initialAddress);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -50,7 +50,7 @@ function NewLocation({ initialName = '', onCreated, onCancel }) {
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-neutral-200 admin-dark:border-neutral-700 p-3">
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('commissions.locationName')} aria-label={t('commissions.locationName')} className={inputClass} />
+      <input value={name} onChange={(e) => setName(e.target.value)} autoFocus={Boolean(initialAddress)} placeholder={t('commissions.locationName')} aria-label={t('commissions.locationName')} className={inputClass} />
       {address ? (
         <p className="flex items-center gap-1.5 text-xs text-green-700 admin-dark:text-green-400">
           <MapPin className="size-3.5" />

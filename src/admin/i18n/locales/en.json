@@ -843,7 +843,9 @@
     "noEmployee": "Nobody assigned yet",
     "noEmployeeYet": "Nobody yet",
     "noAssignments": "No assignments yet. Add one: photo, video or clips.",
-    "noAssignmentsFromRequest": "No assignments yet. The first one starts with the days from the request."
+    "noAssignmentsFromRequest": "No assignments yet. The first one starts with the days from the request.",
+    "lookingUpAddress": "Looking up the address…",
+    "mapHint": "Click a pin to choose that location, or anywhere else on the map for a new one."
   },
   "pwa": {
     "offline": "You're offline.",
