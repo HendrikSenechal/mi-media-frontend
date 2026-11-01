@@ -18,7 +18,7 @@ export default function AdminLanguageSwitch({ className = '' }) {
   };
 
   return (
-    <div role="group" aria-label={t('language')} className={`flex rounded-full border border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 p-0.5 ${className}`}>
+    <div role="group" aria-label={t('language')} className={`flex rounded-item border border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 p-0.5 ${className}`}>
       {ADMIN_LANGUAGES.map((code) => {
         const active = i18n.resolvedLanguage === code;
 
@@ -29,7 +29,7 @@ export default function AdminLanguageSwitch({ className = '' }) {
             onClick={() => switchTo(code)}
             aria-pressed={active}
             lang={code}
-            className={`flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase transition ${
+            className={`flex cursor-pointer items-center gap-1.5 rounded-[0.625rem_0.1875rem] px-2.5 py-1 text-xs font-semibold uppercase transition ${
               active ? 'bg-neutral-900 text-white admin-dark:bg-neutral-100 admin-dark:text-neutral-900' : 'text-neutral-500 admin-dark:text-neutral-400 hover:text-neutral-900 admin-dark:hover:text-white'
             }`}
           >

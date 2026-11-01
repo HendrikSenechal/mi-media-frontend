@@ -219,7 +219,7 @@ export default function Topbar({ onOpenMenu }) {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-item px-3 py-2 text-sm font-medium text-red-600 admin-dark:text-red-400 transition hover:bg-red-50 admin-dark:hover:bg-red-950/40"
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-item px-3 py-2 text-sm font-medium text-[#d4475e] transition hover:bg-[#d4475e]/10"
                 >
                   <LogOut className="size-4" />
                   {t('common.logout')}

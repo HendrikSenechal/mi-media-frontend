@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Bell, Briefcase, Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
+import { Bell, Briefcase, Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, LogOut, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -63,13 +63,13 @@ function readCollapsed() {
 
 // `current`: one of its pages is shown (white text, the page itself gets
 // the gradient)
-// The selected item: well rounded top left and bottom right, slightly on the other corners
-const itemClass = (active, collapsed, current = false) => `flex w-full cursor-pointer items-center gap-3 py-2 text-sm font-medium transition-colors ${
+// Every item (and its hover): well rounded top left and bottom right, slightly on the other corners
+const itemClass = (active, collapsed, current = false) => `flex w-full cursor-pointer items-center gap-3 rounded-item py-2 text-sm font-medium transition-colors ${
   collapsed ? 'justify-center px-0' : 'px-3'
 } ${
   active
-    ? 'rounded-item bg-gold-gradient text-(color:--admin-on-accent)'
-    : `rounded-lg ${current ? 'text-white' : 'text-white/75'} hover:bg-white/10 hover:text-white`
+    ? 'bg-gold-gradient text-(color:--admin-on-accent)'
+    : `${current ? 'text-white' : 'text-white/75'} hover:bg-white/10 hover:text-white`
 }`;
 
 /**
@@ -118,7 +118,7 @@ function PagesNavItem({ to, labelKey, Icon, collapsed, onNavigate }) {
       <NavLink
         to={adminPath(`${to}/${d.page}`)}
         onClick={choose}
-        className={({ isActive }) => `block truncate rounded-lg px-3 py-1.5 text-sm transition-colors ${
+        className={({ isActive }) => `block truncate rounded-item px-3 py-1.5 text-sm transition-colors ${
           isActive ? 'bg-gold-gradient font-medium text-(color:--admin-on-accent)' : 'text-white/70 hover:bg-white/10 hover:text-white'
         }`}
       >
@@ -226,6 +226,9 @@ export function NavItems({ collapsed = false, onNavigate }) {
 export default function Sidebar() {
   const { t } = useTranslation(ADMIN_NS);
   const [collapsed, setCollapsed] = useState(readCollapsed);
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const { lang } = useParams();
 
   const toggle = () => {
     setCollapsed((current) => {
@@ -241,6 +244,11 @@ export default function Sidebar() {
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   const toggleLabel = t(collapsed ? 'nav.expand' : 'nav.collapse');
 
+  const handleLogout = () => {
+    logout();
+    navigate(`/${lang}/login`, { replace: true });
+  };
+
   return (
     <nav
       className={`hidden shrink-0 flex-col rounded-br-3xl bg-neutral-950 text-white transition-[width] duration-300 ease-in-out md:flex ${
@@ -254,6 +262,20 @@ export default function Sidebar() {
 
       <NavItems collapsed={collapsed} />
 
+      <button
+        type="button"
+        onClick={handleLogout}
+        title={collapsed ? t('common.logout') : undefined}
+        aria-label={collapsed ? t('common.logout') : undefined}
+        // As far above the line as the collapse button is below it (the band's padding)
+        className={`mt-4 flex w-full cursor-pointer items-center gap-3 rounded-item py-2 text-sm font-medium text-[#d4475e] transition-colors hover:bg-[#d4475e]/15 ${
+          collapsed ? 'mb-2 justify-center px-0' : 'mb-3 px-3'
+        }`}
+      >
+        <LogOut className="size-4 shrink-0" />
+        {!collapsed && <span>{t('common.logout')}</span>}
+      </button>
+
       {/* A band of its own at the bottom, like a footer */}
       <div className={`mt-auto rounded-br-3xl border-t border-white/10 ${collapsed ? '-mx-2 -mb-2 p-2' : '-mx-4 -mb-4 p-3'}`}>
         <button
@@ -262,7 +284,7 @@ export default function Sidebar() {
           title={toggleLabel}
           aria-label={toggleLabel}
           aria-expanded={!collapsed}
-          className={`flex w-full cursor-pointer items-center gap-3 rounded-lg py-2 text-sm text-white/60 transition-colors hover:bg-white/10 hover:text-white ${
+          className={`flex w-full cursor-pointer items-center gap-3 rounded-item py-2 text-sm text-white/60 transition-colors hover:bg-white/10 hover:text-white ${
             collapsed ? 'justify-center px-0' : 'px-3'
           }`}
         >
