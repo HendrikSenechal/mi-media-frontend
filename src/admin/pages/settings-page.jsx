@@ -14,8 +14,8 @@ export default function SettingsPage() {
         <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('settings.subtitle')}</p>
       </div>
 
-      <AiStyleCard />
       <ApiStatusCard />
+      <AiStyleCard />
     </div>
   );
 }
