@@ -20,7 +20,7 @@ const selectClass =
   'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300 disabled:cursor-not-allowed disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900';
 const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 const buttonClass =
-  'cursor-pointer rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200 disabled:cursor-wait disabled:opacity-70';
+  'cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70';
 const secondaryClass =
   'cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-5 py-2 font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10';
 const actionClass =

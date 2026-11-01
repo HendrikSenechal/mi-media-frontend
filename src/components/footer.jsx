@@ -132,9 +132,9 @@ export default function Footer() {
                 type="submit"
                 disabled={newsletterStatus === 'sending'}
                 aria-label={t('footer.newsletterButton')}
-                className="shrink-0 disabled:opacity-60 w-11 h-11 rounded-full bg-linear-to-r from-gold-100 to-gold-400 hover:from-gold-500 hover:to-gold-200 text-black flex items-center justify-center transition"
+                className="shrink-0 cursor-pointer disabled:cursor-wait disabled:opacity-60 w-11 h-11 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 text-white flex items-center justify-center transition"
               >
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
               </button>
             </form>
             {(newsletterStatus === 'success' || newsletterStatus === 'error') && (

@@ -47,7 +47,7 @@ export default function CommissionsPage() {
           <div>
             <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>
           </div>
-          <Link to={adminPath('/commissies/nieuw')} className="flex items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 to-gold-400 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200">
+          <Link to={adminPath('/commissies/nieuw')} className="flex items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400">
             <Plus className="size-4" />
             {t('commissions.add')}
           </Link>

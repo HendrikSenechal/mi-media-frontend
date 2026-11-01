@@ -225,7 +225,7 @@ export default function CommissionPage() {
           <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">
             {commission.requestId ? t('commissions.noAssignmentsFromRequest') : t('commissions.noAssignments')}
           </p>
-          <Link to={adminPath(`/commissies/${commission.id}/opdrachten/nieuw`)} className="flex items-center gap-2 rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200">
+          <Link to={adminPath(`/commissies/${commission.id}/opdrachten/nieuw`)} className="flex items-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400">
             <Plus className="size-4" />
             {t('commissions.addAssignment')}
           </Link>

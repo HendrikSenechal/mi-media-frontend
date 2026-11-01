@@ -112,7 +112,7 @@ export function TextsSaveBar({ form }) {
           type="button"
           onClick={form.save}
           disabled={form.saving || form.changed.length === 0}
-          className="cursor-pointer rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200 disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {form.saving ? t('settings.saving') : t('pages.texts.save')}
         </button>

@@ -274,9 +274,9 @@ export default function Navbar({ hideLogo = false }) {
                   <button
                     type="submit"
                     aria-label={t('footer.newsletterButton')}
-                    className="shrink-0 flex h-11 w-11 items-center justify-center rounded-full bg-linear-to-r from-gold-100 to-gold-400 text-neutral-800 transition hover:from-gold-500 hover:to-gold-200"
+                    className="shrink-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 text-white transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400"
                   >
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRight className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
                   </button>
                 </form>
 

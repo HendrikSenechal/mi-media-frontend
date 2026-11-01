@@ -16,7 +16,7 @@ import { formatAddress } from '../clients.js';
 const STATUSES = ['active', 'inactive', 'all'];
 
 const buttonClass =
-  'flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 to-gold-400 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200';
+  'flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400';
 
 /** Klanten: every client, searchable, active ones by default. */
 export default function ClientsPage() {

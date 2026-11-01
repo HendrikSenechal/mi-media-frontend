@@ -96,7 +96,7 @@ function StyleForm({ language, style, onSaved }) {
         <button
           type="submit"
           disabled={busy || !changed || tooMany || tooLong}
-          className="cursor-pointer rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200 disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? t('settings.saving') : t('aiStyle.save')}
         </button>

@@ -33,7 +33,7 @@ export default function NotFound() {
 
         <Link
           to={`/${lang}/contact`}
-          className="gold-bg inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-bold uppercase tracking-tight text-white text-shadow-xs text-shadow-black/30 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-gold-300/30"
+          className="inline-flex bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 items-center justify-center rounded-full px-6 py-3 text-sm font-bold uppercase tracking-tight text-white text-shadow-xs text-shadow-black/30 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-gold-300/30"
         >
           {t('notFound.cta', 'Book a session')}
         </Link>

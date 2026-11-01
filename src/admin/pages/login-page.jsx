@@ -112,7 +112,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-2 cursor-pointer rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-5 py-2.5 font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200 disabled:cursor-wait disabled:opacity-70"
+            className="mt-2 cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2.5 font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70"
           >
             {isSubmitting ? t('login.submitting') : t('login.submit')}
           </button>

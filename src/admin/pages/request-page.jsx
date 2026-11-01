@@ -13,7 +13,7 @@ import { formatEventMoment, formatReceived, requestName } from '../requests.js';
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
 const primaryClass =
-  'flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 to-gold-400 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-500 hover:to-gold-200 disabled:opacity-60';
+  'flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:opacity-60';
 const linkClass = 'text-gold-400 underline-offset-2 hover:underline admin-dark:text-gold-200';
 
 // Every cached list or view of requests and clients is out of date
