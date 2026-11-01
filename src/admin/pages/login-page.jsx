@@ -61,7 +61,7 @@ export default function LoginPage() {
       <Navbar hideLogo />
 
       {/* The logos on a small card of their own, top left, shaped like the login card */}
-      <div className="absolute top-4 left-4 z-10 flex items-center gap-3 rounded-[1.25rem_0.375rem] bg-white px-5 py-2.5 shadow-2xl shadow-black/30 sm:top-6 sm:left-6">
+      <div className="absolute top-4 left-4 z-10 flex items-center gap-3 rounded-item bg-white px-5 py-2.5 shadow-2xl shadow-black/30 sm:top-6 sm:left-6">
         <SnapLogo className="h-6 w-auto" />
         <span className="h-7 w-px bg-neutral-200" />
         <img src={mircoLogo} alt="Mirco Photo" className="h-6 w-auto" />
