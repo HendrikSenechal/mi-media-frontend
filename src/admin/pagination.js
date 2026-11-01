@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 // total (?page=2&limit=20)
 
 export const PAGE_SIZE = 20;
-export const PAGE_SIZES = [10, 20, 50, 100];
+export const PAGE_SIZES = [10, 15, 20, 50, 100];
 
 // The chosen size, remembered in this browser for every list
 const STORAGE_KEY = 'admin.pageSize';
