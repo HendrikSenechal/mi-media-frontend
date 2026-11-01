@@ -13,10 +13,10 @@ const HEIGHT = 282.11;
  * inline so its colours can be set: the mark gets the theme's gradient (the
  * gold-* tokens, which every webapp theme redefines), the word takes the
  * text colour. Without `withWord`, just the mark; `gap` widens the space
- * between the two (1 = as drawn). `className` sets its size (it keeps its
+ * between the two (1 = as drawn; a bit more by default). `className` sets its size (it keeps its
  * aspect ratio).
  */
-export default function SnapLogo({ withWord = true, gap = 1, className = '', title = 'Snap' }) {
+export default function SnapLogo({ withWord = true, gap = 1.75, className = '', title = 'Snap' }) {
   const wordOffset = MARK_WIDTH + GAP * gap;
   // A unique id per logo, so two logos on one page don't share a gradient
   const gradientId = `snap-logo-gradient-${useId().replace(/:/g, '')}`;

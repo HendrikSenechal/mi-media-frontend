@@ -65,7 +65,7 @@ export default function LoginPage() {
             <div className="mb-5 flex items-center gap-4">
               <SnapLogo className="h-10 w-auto" />
               <span className="h-10 w-px bg-neutral-200 admin-dark:bg-neutral-700" />
-              <img src={mircoLogo} alt="Mirco Photo" className="h-12 w-12" />
+              <img src={mircoLogo} alt="Mirco Photo" className="h-15 w-15" />
             </div>
             <h1 className="text-2xl font-bold">{t('login.title')}</h1>
             <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('login.subtitle')}</p>

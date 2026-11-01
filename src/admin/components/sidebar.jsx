@@ -248,7 +248,7 @@ export default function Sidebar() {
     >
       {/* The mark on the left, the word next to it; collapsed, only the mark */}
       <div className={`flex justify-center ${collapsed ? 'mb-6 pt-3' : 'mb-5 pt-4'}`}>
-        <SnapLogo withWord={!collapsed} gap={2.5} className="h-8 w-auto" />
+        <SnapLogo withWord={!collapsed} className="h-8 w-auto" />
       </div>
 
       <NavItems collapsed={collapsed} />
