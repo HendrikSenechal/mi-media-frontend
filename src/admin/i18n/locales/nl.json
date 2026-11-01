@@ -906,6 +906,8 @@
     "label": "Paginering",
     "range": "{{from}}–{{to}} van {{total}}",
     "previous": "Vorige pagina",
-    "next": "Volgende pagina"
+    "next": "Volgende pagina",
+    "pageSize": "Aantal per pagina",
+    "perPage": "{{count}} per pagina"
   }
 }

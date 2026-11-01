@@ -5,8 +5,8 @@ import { Building2, CalendarClock, ChevronRight, MessageSquare, Search } from 'l
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
-import Pagination from '../components/pagination.jsx';
-import { PAGE_SIZE, usePage } from '../pagination.js';
+import Pagination, { PageSizeSelect } from '../components/pagination.jsx';
+import { usePage } from '../pagination.js';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
@@ -28,8 +28,8 @@ export default function RequestsPage() {
   }, [search]);
 
   const params = new URLSearchParams({ status, ...(query && { search: query }) });
-  const { page, setPage, onTotal } = usePage(`${query}|${status}`);
-  const { data, error, isLoading } = useSWR(`requests?${params}&page=${page}&limit=${PAGE_SIZE}`, api.getPage, {
+  const { page, setPage, pageSize, setPageSize, onTotal } = usePage(`${query}|${status}`);
+  const { data, error, isLoading } = useSWR(`requests?${params}&page=${page}&limit=${pageSize}`, api.getPage, {
     keepPreviousData: true,
     onSuccess: (result) => onTotal(result.total),
   });
@@ -69,6 +69,7 @@ export default function RequestsPage() {
               </button>
             ))}
           </div>
+          <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} />
         </div>
       </section>
 
@@ -121,7 +122,7 @@ export default function RequestsPage() {
               );
             })}
           </ul>
-          <Pagination page={page} total={data.total} setPage={setPage} />
+          <Pagination page={page} total={data.total} setPage={setPage} pageSize={pageSize} />
         </>
       ) : (
         <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">

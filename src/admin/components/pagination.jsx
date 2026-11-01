@@ -1,7 +1,26 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
-import { PAGE_SIZE } from '../pagination.js';
+import { PAGE_SIZE, PAGE_SIZES } from '../pagination.js';
+
+/** "20 per pagina": how many rows a list shows at a time. */
+export function PageSizeSelect({ pageSize, setPageSize }) {
+  const { t } = useTranslation(ADMIN_NS);
+  return (
+    <select
+      value={pageSize}
+      onChange={(e) => setPageSize(Number(e.target.value))}
+      aria-label={t('pagination.pageSize')}
+      className="h-8.5 cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-1.5 text-sm outline-none transition focus:border-gold-300"
+    >
+      {PAGE_SIZES.map((size) => (
+        <option key={size} value={size} className="bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white">
+          {t('pagination.perPage', { count: size })}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 // The page numbers to show: the first, the last and two around the current
 // one, with null where pages are left out
