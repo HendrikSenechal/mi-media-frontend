@@ -5,6 +5,8 @@ import { Briefcase, ChevronRight, Plus, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
+import Pagination from '../components/pagination.jsx';
+import { usePagination } from '../pagination.js';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
@@ -29,6 +31,7 @@ export default function CommissionsPage() {
 
   const params = new URLSearchParams({ ...(query && { search: query }), ...(status && { status }) });
   const { data: commissions, error, isLoading } = useSWR(`commissions?${params}`, api.getAll, { keepPreviousData: true });
+  const { pageItems, ...pager } = usePagination(commissions, `${query}|${status}`);
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -67,42 +70,45 @@ export default function CommissionsPage() {
       {isLoading && !commissions ? (
         <Loader />
       ) : commissions?.length ? (
-        <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
-          {commissions.map((commission) => {
-            return (
-              <li key={commission.id}>
-                <Link to={adminPath(`/commissies/${commission.id}`)} className="flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
-                    <Briefcase className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 font-semibold">
-                      <span className="truncate">{commission.title}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${statusClass(commission.status)}`}>{t(`commissions.statuses.${commission.status}`)}</span>
-                    </p>
-                    <p className="flex flex-wrap items-center gap-x-2 text-sm text-neutral-500 admin-dark:text-neutral-400">
-                      <span className="truncate">{commission.client.name} · {t('commissions.assignmentCount', { count: commission.assignmentCount })}</span>
-                      {commission.assignmentTypes.map((type) => {
-                        const Icon = ASSIGNMENT_TYPE_ICONS[type];
-                        return (
-                          <span key={type} className="flex items-center gap-1 text-xs">
-                            <Icon className="size-3.5" />
-                            {t(`commissions.assignmentTypes.${type}`)}
-                          </span>
-                        );
-                      })}
-                    </p>
-                  </div>
-                  <span className="hidden shrink-0 text-right text-sm text-neutral-500 admin-dark:text-neutral-400 md:block">
-                    {formatSpan(commission.firstStart, commission.lastEnd, i18n.language)}
-                    {commission.totalAmount > 0 && <span className="block text-xs">{formatMoney(commission.totalAmount, i18n.language)}</span>}
-                  </span>
-                  <ChevronRight className="size-4 shrink-0 text-neutral-400" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+            {pageItems.map((commission) => {
+              return (
+                <li key={commission.id}>
+                  <Link to={adminPath(`/commissies/${commission.id}`)} className="flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
+                      <Briefcase className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-2 font-semibold">
+                        <span className="truncate">{commission.title}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${statusClass(commission.status)}`}>{t(`commissions.statuses.${commission.status}`)}</span>
+                      </p>
+                      <p className="flex flex-wrap items-center gap-x-2 text-sm text-neutral-500 admin-dark:text-neutral-400">
+                        <span className="truncate">{commission.client.name} · {t('commissions.assignmentCount', { count: commission.assignmentCount })}</span>
+                        {commission.assignmentTypes.map((type) => {
+                          const Icon = ASSIGNMENT_TYPE_ICONS[type];
+                          return (
+                            <span key={type} className="flex items-center gap-1 text-xs">
+                              <Icon className="size-3.5" />
+                              {t(`commissions.assignmentTypes.${type}`)}
+                            </span>
+                          );
+                        })}
+                      </p>
+                    </div>
+                    <span className="hidden shrink-0 text-right text-sm text-neutral-500 admin-dark:text-neutral-400 md:block">
+                      {formatSpan(commission.firstStart, commission.lastEnd, i18n.language)}
+                      {commission.totalAmount > 0 && <span className="block text-xs">{formatMoney(commission.totalAmount, i18n.language)}</span>}
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-neutral-400" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Pagination {...pager} />
+        </>
       ) : (
         <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
           {query || status ? t('commissions.noneFound') : t('commissions.none')}

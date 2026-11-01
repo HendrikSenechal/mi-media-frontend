@@ -5,6 +5,8 @@ import { Building2, ChevronRight, MapPin, Plus, Search, User } from 'lucide-reac
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
+import Pagination from '../components/pagination.jsx';
+import { usePagination } from '../pagination.js';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
@@ -31,6 +33,7 @@ export default function ClientsPage() {
 
   const params = new URLSearchParams({ status, ...(query && { search: query }) });
   const { data: clients, error, isLoading } = useSWR(`clients?${params}`, api.getAll, { keepPreviousData: true });
+  const { pageItems, ...pager } = usePagination(clients, `${query}|${status}`);
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -80,42 +83,45 @@ export default function ClientsPage() {
       {isLoading && !clients ? (
         <Loader />
       ) : clients?.length ? (
-        <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
-          {clients.map((client) => {
-            const Icon = client.type === 'company' ? Building2 : User;
-            const address = formatAddress(client);
-            return (
-              <li key={client.id}>
-                <Link
-                  to={adminPath(`/klanten/${client.id}`)}
-                  className={`flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${client.isActive ? '' : 'opacity-60'}`}
-                >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
-                    <Icon className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 font-semibold">
-                      <span className="truncate">{client.name}</span>
-                      {!client.isActive && (
-                        <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('clients.inactive')}</span>
-                      )}
-                    </p>
-                    <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">
-                      {[client.contactName, client.email].filter(Boolean).join(' · ') || t(`clients.types.${client.type}`)}
-                    </p>
-                  </div>
-                  {address && (
-                    <span className="hidden max-w-64 items-center gap-1.5 truncate text-sm text-neutral-500 admin-dark:text-neutral-400 md:flex">
-                      <MapPin className="size-3.5 shrink-0" />
-                      <span className="truncate">{client.city || address}</span>
+        <>
+          <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+            {pageItems.map((client) => {
+              const Icon = client.type === 'company' ? Building2 : User;
+              const address = formatAddress(client);
+              return (
+                <li key={client.id}>
+                  <Link
+                    to={adminPath(`/klanten/${client.id}`)}
+                    className={`flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${client.isActive ? '' : 'opacity-60'}`}
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
+                      <Icon className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
                     </span>
-                  )}
-                  <ChevronRight className="size-4 shrink-0 text-neutral-400" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-2 font-semibold">
+                        <span className="truncate">{client.name}</span>
+                        {!client.isActive && (
+                          <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('clients.inactive')}</span>
+                        )}
+                      </p>
+                      <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">
+                        {[client.contactName, client.email].filter(Boolean).join(' · ') || t(`clients.types.${client.type}`)}
+                      </p>
+                    </div>
+                    {address && (
+                      <span className="hidden max-w-64 items-center gap-1.5 truncate text-sm text-neutral-500 admin-dark:text-neutral-400 md:flex">
+                        <MapPin className="size-3.5 shrink-0" />
+                        <span className="truncate">{client.city || address}</span>
+                      </span>
+                    )}
+                    <ChevronRight className="size-4 shrink-0 text-neutral-400" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Pagination {...pager} />
+        </>
       ) : (
         <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
           {query || status !== 'active' ? t('clients.noneFound') : t('clients.none')}

@@ -896,5 +896,11 @@
       "description": "Meldingen op je gsm of computer, ook als de webapp dicht is. Werkt met de geïnstalleerde app.",
       "soon": "Binnenkort"
     }
+  },
+  "pagination": {
+    "label": "Paginering",
+    "range": "{{from}}–{{to}} van {{total}}",
+    "previous": "Vorige pagina",
+    "next": "Volgende pagina"
   }
 }

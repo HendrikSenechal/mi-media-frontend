@@ -5,6 +5,8 @@ import { Building2, CalendarClock, ChevronRight, MessageSquare, Search } from 'l
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
+import Pagination from '../components/pagination.jsx';
+import { usePagination } from '../pagination.js';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
@@ -27,6 +29,7 @@ export default function RequestsPage() {
 
   const params = new URLSearchParams({ status, ...(query && { search: query }) });
   const { data: requests, error, isLoading } = useSWR(`requests?${params}`, api.getAll, { keepPreviousData: true });
+  const { pageItems, ...pager } = usePagination(requests, `${query}|${status}`);
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -70,49 +73,52 @@ export default function RequestsPage() {
       {isLoading && !requests ? (
         <Loader />
       ) : requests?.length ? (
-        <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
-          {requests.map((request) => {
-            const Icon = request.type === 'booking' ? CalendarClock : MessageSquare;
-            return (
-              <li key={request.id}>
-                <Link
-                  to={adminPath(`/aanvragen/${request.id}`)}
-                  // Turned into a commission: done here, shown greyed out
-                  className={`flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${request.status === 'converted' ? 'opacity-55 grayscale' : ''}`}
-                >
-                  <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
-                    <Icon className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
-                    {request.status === 'new' && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-gold-300 ring-2 ring-white admin-dark:ring-neutral-800" aria-label={t('requests.statuses.new')} />}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className={`flex flex-wrap items-center gap-x-2 ${request.status === 'new' ? 'font-bold' : 'font-semibold'}`}>
-                      <span className="truncate">{requestName(request)}</span>
-                      {request.companyName && <span className="truncate text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">· {request.companyName}</span>}
-                    </p>
-                    <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{request.message}</p>
-                  </div>
-                  <span className="hidden shrink-0 text-right text-xs text-neutral-500 admin-dark:text-neutral-400 md:block">
-                    {formatReceived(request.createdAt, i18n.language)}
-                    <span className="mt-1 flex items-center justify-end gap-1">
-                      {request.status === 'converted' && (
-                        <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('requests.statuses.converted')}</span>
-                      )}
-                      {request.client ? (
-                        <span className="flex items-center gap-1 rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium text-neutral-700 admin-dark:text-neutral-200">
-                          <Building2 className="size-3" />
-                          <span className="max-w-40 truncate">{request.client.name}</span>
-                        </span>
-                      ) : (
-                        <span className="rounded-full bg-amber-50 admin-dark:bg-amber-950/40 px-2 py-0.5 text-[11px] font-medium text-amber-700 admin-dark:text-amber-300">{t('requests.noClient')}</span>
-                      )}
+        <>
+          <ul className="flex flex-col gap-1 rounded-2xl bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+            {pageItems.map((request) => {
+              const Icon = request.type === 'booking' ? CalendarClock : MessageSquare;
+              return (
+                <li key={request.id}>
+                  <Link
+                    to={adminPath(`/aanvragen/${request.id}`)}
+                    // Turned into a commission: done here, shown greyed out
+                    className={`flex items-center gap-4 rounded-xl p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${request.status === 'converted' ? 'opacity-55 grayscale' : ''}`}
+                  >
+                    <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
+                      <Icon className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
+                      {request.status === 'new' && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-gold-300 ring-2 ring-white admin-dark:ring-neutral-800" aria-label={t('requests.statuses.new')} />}
                     </span>
-                  </span>
-                  <ChevronRight className="size-4 shrink-0 text-neutral-400" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                    <div className="min-w-0 flex-1">
+                      <p className={`flex flex-wrap items-center gap-x-2 ${request.status === 'new' ? 'font-bold' : 'font-semibold'}`}>
+                        <span className="truncate">{requestName(request)}</span>
+                        {request.companyName && <span className="truncate text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">· {request.companyName}</span>}
+                      </p>
+                      <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{request.message}</p>
+                    </div>
+                    <span className="hidden shrink-0 text-right text-xs text-neutral-500 admin-dark:text-neutral-400 md:block">
+                      {formatReceived(request.createdAt, i18n.language)}
+                      <span className="mt-1 flex items-center justify-end gap-1">
+                        {request.status === 'converted' && (
+                          <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('requests.statuses.converted')}</span>
+                        )}
+                        {request.client ? (
+                          <span className="flex items-center gap-1 rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium text-neutral-700 admin-dark:text-neutral-200">
+                            <Building2 className="size-3" />
+                            <span className="max-w-40 truncate">{request.client.name}</span>
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-amber-50 admin-dark:bg-amber-950/40 px-2 py-0.5 text-[11px] font-medium text-amber-700 admin-dark:text-amber-300">{t('requests.noClient')}</span>
+                        )}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-neutral-400" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Pagination {...pager} />
+        </>
       ) : (
         <div className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
           {query ? t('requests.noneFound') : t(`requests.none.${status}`)}

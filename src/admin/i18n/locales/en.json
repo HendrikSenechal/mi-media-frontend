@@ -896,5 +896,11 @@
       "description": "Notifications on your phone or computer, also when the webapp is closed. Works with the installed app.",
       "soon": "Coming soon"
     }
+  },
+  "pagination": {
+    "label": "Pagination",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page"
   }
 }
