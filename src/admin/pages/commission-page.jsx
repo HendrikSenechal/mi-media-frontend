@@ -162,35 +162,38 @@ export default function CommissionPage() {
 
       <ErrorMessage error={actionError} />
 
-      <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <h2 className="mb-2 text-lg font-bold">{t('clients.details')}</h2>
-        <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
-          <Row label={t('commissions.fields.description')}>{commission.description && <span className="whitespace-pre-line">{commission.description}</span>}</Row>
-          <Row label={t('commissions.fields.location')}>
-            {commission.location && (
-              <span className="flex items-start gap-1.5"><MapPin className="mt-1 size-3.5 shrink-0 text-neutral-400" />{formatLocation(commission.location)}</span>
-            )}
-          </Row>
-          <Row label={t('commissions.fields.quoteAmount')}>{commission.quoteAmount !== null && formatMoney(commission.quoteAmount, i18n.language)}</Row>
-          <Row label={t('commissions.fields.invoicedAt')}>{commission.invoicedAt ? date(commission.invoicedAt) : t('commissions.notInvoiced')}</Row>
-          <Row label={t('commissions.request')}>
-            {commission.requestId && (
-              <Link to={adminPath(`/aanvragen/${commission.requestId}`)} className={`inline-flex items-center gap-1.5 ${linkClass}`}>
-                <Inbox className="size-3.5" />
-                {t('commissions.viewRequest')}
-              </Link>
-            )}
-          </Row>
-        </dl>
+      {/* The details beside the map of the place (when it has one) */}
+      <section className={`grid gap-6 rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm ${hasPoint(commission.location) ? 'lg:grid-cols-2' : ''}`}>
+        <div className="min-w-0">
+          <h2 className="mb-2 text-lg font-bold">{t('clients.details')}</h2>
+          <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
+            <Row label={t('commissions.fields.description')}>{commission.description && <span className="whitespace-pre-line">{commission.description}</span>}</Row>
+            <Row label={t('commissions.fields.location')}>
+              {commission.location && (
+                <span className="flex items-start gap-1.5"><MapPin className="mt-1 size-3.5 shrink-0 text-neutral-400" />{formatLocation(commission.location)}</span>
+              )}
+            </Row>
+            <Row label={t('commissions.fields.quoteAmount')}>{commission.quoteAmount !== null && formatMoney(commission.quoteAmount, i18n.language)}</Row>
+            <Row label={t('commissions.fields.invoicedAt')}>{commission.invoicedAt ? date(commission.invoicedAt) : t('commissions.notInvoiced')}</Row>
+            <Row label={t('commissions.request')}>
+              {commission.requestId && (
+                <Link to={adminPath(`/aanvragen/${commission.requestId}`)} className={`inline-flex items-center gap-1.5 ${linkClass}`}>
+                  <Inbox className="size-3.5" />
+                  {t('commissions.viewRequest')}
+                </Link>
+              )}
+            </Row>
+          </dl>
+          {commission.createdBy && (
+            <p className="mt-4 text-xs text-neutral-500 admin-dark:text-neutral-400">
+              {t('clients.createdBy', { name: commission.createdBy.name, date: date(commission.createdAt.replace(' ', 'T') + 'Z') })}
+            </p>
+          )}
+        </div>
         {hasPoint(commission.location) && (
-          <Suspense fallback={<div className="mt-2 h-56 animate-pulse rounded-xl bg-neutral-100 admin-dark:bg-neutral-900" />}>
-            <ClientMap latitude={commission.location.latitude} longitude={commission.location.longitude} className="mt-2 h-56 w-full overflow-hidden rounded-xl" />
+          <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-neutral-100 admin-dark:bg-neutral-900 lg:h-full" />}>
+            <ClientMap latitude={commission.location.latitude} longitude={commission.location.longitude} className="h-64 w-full overflow-hidden rounded-xl lg:h-full lg:min-h-72" />
           </Suspense>
-        )}
-        {commission.createdBy && (
-          <p className="mt-4 text-xs text-neutral-500 admin-dark:text-neutral-400">
-            {t('clients.createdBy', { name: commission.createdBy.name, date: date(commission.createdAt.replace(' ', 'T') + 'Z') })}
-          </p>
         )}
       </section>
 
