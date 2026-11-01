@@ -157,14 +157,17 @@ function CommissionForm({ commission, request, client }) {
           <textarea id="commission-description" rows={4} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
         </Field>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="commission-quote" label={t('commissions.fields.quoteAmount')}>
-            <input id="commission-quote" type="number" min="0" step="0.01" value={values.quoteAmount} onChange={set('quoteAmount')} className={inputClass} />
-          </Field>
-          <Field id="commission-invoiced" label={t('commissions.fields.invoicedAt')}>
-            <input id="commission-invoiced" type="date" value={values.invoicedAt} onChange={set('invoicedAt')} className={inputClass} />
-          </Field>
-        </div>
+        {/* Quote and invoice come later: only when editing */}
+        {!creating && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="commission-quote" label={t('commissions.fields.quoteAmount')}>
+              <input id="commission-quote" type="number" min="0" step="0.01" value={values.quoteAmount} onChange={set('quoteAmount')} className={inputClass} />
+            </Field>
+            <Field id="commission-invoiced" label={t('commissions.fields.invoicedAt')}>
+              <input id="commission-invoiced" type="date" value={values.invoicedAt} onChange={set('invoicedAt')} className={inputClass} />
+            </Field>
+          </div>
+        )}
         <label className="flex cursor-pointer items-center gap-2 text-sm">
           <input type="checkbox" checked={values.isActive} onChange={set('isActive')} className="size-4 accent-gold-300" />
           {t('commissions.fields.isActive')}
