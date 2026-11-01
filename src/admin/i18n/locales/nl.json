@@ -788,7 +788,6 @@
       "description": "Beschrijving",
       "quoteAmount": "Offertebedrag (totaal)",
       "invoicedAt": "Gefactureerd op",
-      "isActive": "Actieve commissie",
       "amount": "Eigen prijs",
       "location": "Locatie",
       "periods": "Dagen en periodes",

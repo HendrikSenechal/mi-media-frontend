@@ -41,7 +41,6 @@ const toValues = (commission) => ({
   location: commission.location ?? null,
   quoteAmount: commission.quoteAmount ?? '',
   invoicedAt: commission.invoicedAt ?? '',
-  isActive: commission.isActive,
 });
 
 // A new commission's starting values, from a request or a client
@@ -55,7 +54,6 @@ function startValues(request, client) {
     location: null,
     quoteAmount: '',
     invoicedAt: '',
-    isActive: true,
   };
 }
 
@@ -69,7 +67,7 @@ function CommissionForm({ commission, request, client }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
-  const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+  const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
   const number = (value) => (value === '' || value === null ? null : Number(value));
 
   const submit = async (e) => {
@@ -94,7 +92,6 @@ function CommissionForm({ commission, request, client }) {
       locationId: values.location?.id ?? null,
       quoteAmount: number(values.quoteAmount),
       invoicedAt: values.invoicedAt || null,
-      isActive: values.isActive,
     };
     try {
       const saved = creating
@@ -173,10 +170,6 @@ function CommissionForm({ commission, request, client }) {
               </Field>
             </div>
           )}
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" checked={values.isActive} onChange={set('isActive')} className="size-4 accent-gold-300" />
-            {t('commissions.fields.isActive')}
-          </label>
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">

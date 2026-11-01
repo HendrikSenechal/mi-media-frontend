@@ -23,7 +23,7 @@ const linkClass = 'text-gold-400 underline-offset-2 hover:underline admin-dark:t
 function ClientCommissions({ clientId }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
-  const { data: commissions, error } = useSWR(`commissions?clientId=${clientId}&all=true`, api.getAll);
+  const { data: commissions, error } = useSWR(`commissions?clientId=${clientId}`, api.getAll);
 
   return (
     <section className="rounded-2xl bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
@@ -46,7 +46,7 @@ function ClientCommissions({ clientId }) {
             const amount = commission.quoteAmount;
             return (
               <li key={commission.id}>
-                <Link to={adminPath(`/commissies/${commission.id}`)} className={`flex items-center gap-3 rounded-xl p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5 ${commission.isActive ? '' : 'opacity-60'}`}>
+                <Link to={adminPath(`/commissies/${commission.id}`)} className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
                   <Briefcase className="size-4 shrink-0 text-neutral-400" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{commission.title}</p>

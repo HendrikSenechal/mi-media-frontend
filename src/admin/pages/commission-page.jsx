@@ -162,7 +162,6 @@ export default function CommissionPage() {
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
               <span className="break-words">{commission.title}</span>
               <Badge status={commission.status}>{t(`commissions.statuses.${commission.status}`)}</Badge>
-              {!commission.isActive && <Badge status="draft">{t('clients.inactive')}</Badge>}
             </h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-neutral-500 admin-dark:text-neutral-400">
               <span>{t(`commissions.categories.${commission.category}`)}</span>

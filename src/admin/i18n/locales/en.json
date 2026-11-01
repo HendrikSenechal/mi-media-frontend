@@ -788,7 +788,6 @@
       "description": "Description",
       "quoteAmount": "Quote (total)",
       "invoicedAt": "Invoiced on",
-      "isActive": "Active commission",
       "amount": "Own price",
       "location": "Location",
       "periods": "Days and periods",
