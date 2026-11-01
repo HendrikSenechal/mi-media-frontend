@@ -142,7 +142,7 @@ export default function Navbar({ hideLogo = false }) {
             src={logo}
             alt="Mirco Photo"
             className={cx(
-              'absolute inset-0 block h-20 w-20 transition duration-300 group-hover:scale-105',
+              'absolute inset-0 m-auto block h-auto w-20 transition duration-300 group-hover:scale-105',
               darkLogo ? 'opacity-0' : 'opacity-100',
             )}
           />
@@ -150,7 +150,7 @@ export default function Navbar({ hideLogo = false }) {
             src={logoDark}
             alt="Mirco Photo"
             className={cx(
-              'absolute inset-0 block h-20 w-20 transition duration-300 group-hover:scale-105',
+              'absolute inset-0 m-auto block h-auto w-20 transition duration-300 group-hover:scale-105',
               darkLogo ? 'opacity-100' : 'opacity-0',
             )}
           />
