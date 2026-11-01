@@ -20,7 +20,7 @@ DirectorySlash Off
   # 302 rather than 301, so browsers don't remember it for good while the
   # subdomain is new.
   RewriteCond %{HTTP_HOST} !^app\. [NC]
-  RewriteRule ^((?:(?:nl|en)/)?(?:login|dashboard|paginas|lijst|aanvragen|klanten|commissies|gebruikers|instellingen|account)(?:/.*)?)$ https://app.mircophoto.com/$1 [R=302,L]
+  RewriteRule ^((?:(?:nl|en)/)?(?:login|dashboard|paginas|lijst|aanvragen|klanten|commissies|gebruikers|instellingen|account|meldingen)(?:/.*)?)$ https://app.mircophoto.com/$1 [R=302,L]
 
   # A copy of the build in an "app" folder under the website (DirectAdmin's
   # default subdomain folder) isn't for visitors of the website

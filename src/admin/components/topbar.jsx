@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, Languages, LogOut, Menu, Settings, UserRound } from 'lucide-react';
+import { ArrowLeft, Bell, ChevronDown, Languages, LogOut, Menu, Settings, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import * as api from '../api/index.js';
@@ -10,6 +10,7 @@ import AdminLanguageSwitch from './admin-language-switch.jsx';
 import UserAvatar from './user-avatar.jsx';
 import { useAdminPath } from '../paths.js';
 import { isAdministrator } from '../roles.js';
+import { useNotifications } from '../notifications.js';
 
 // Breadcrumb labels for the admin's URL segments
 const PATH_LABEL_KEYS = {
@@ -25,10 +26,12 @@ const PATH_LABEL_KEYS = {
   gebruikers: 'nav.users',
   instellingen: 'nav.settings',
   account: 'nav.account',
+  meldingen: 'nav.notifications',
 };
 
 export default function Topbar({ onOpenMenu }) {
   const { user, logout } = useAuth();
+  const unreadNotifications = useNotifications().filter((item) => !item.read).length;
   const { t } = useTranslation(ADMIN_NS);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -134,81 +137,97 @@ export default function Topbar({ onOpenMenu }) {
         })}
       </div>
 
-      <div ref={menuRef} className="relative">
-        <button
-          type="button"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-expanded={menuOpen}
-          aria-haspopup="true"
-          aria-label={fullName}
-          // Small screens: just the profile picture
-          className="flex cursor-pointer items-center gap-3 rounded-full transition md:border md:border-neutral-200 md:admin-dark:border-neutral-700 md:bg-neutral-50 md:admin-dark:bg-neutral-900 md:py-0.5 md:pr-1.5 md:pl-3 md:hover:bg-neutral-100 md:admin-dark:hover:bg-white/10"
+      <div className="flex items-center gap-3">
+        <Link
+          to={adminPath('/meldingen')}
+          title={t('nav.notifications')}
+          aria-label={unreadNotifications ? t('notifications.unreadCount', { count: unreadNotifications }) : t('nav.notifications')}
+          className="relative flex size-9 items-center justify-center rounded-full border border-neutral-200 admin-dark:border-neutral-700 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
         >
-          <ChevronDown className={`hidden size-4 text-neutral-500 admin-dark:text-neutral-400 transition md:block ${menuOpen ? 'rotate-180' : ''}`} />
-          <span className="hidden flex-col text-right leading-tight md:flex">
-            <span className="text-sm font-semibold">{fullName}</span>
-            <span className="text-xs text-neutral-500 admin-dark:text-neutral-400">{roleLabel}</span>
-          </span>
-          <UserAvatar user={user} className="size-8 text-xs" />
-        </button>
+          <Bell className="size-4" />
+          {unreadNotifications > 0 && (
+            <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-gold-300 px-1 text-center text-[10px] font-bold leading-4 text-neutral-900">
+              {unreadNotifications}
+            </span>
+          )}
+        </Link>
 
-        {menuOpen && (
-          <div className="admin-menu-in absolute right-0 z-40 mt-2 w-72 origin-top-right overflow-hidden rounded-2xl border border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 shadow-xl shadow-black/10">
-            {/* Who's signed in */}
-            <div className="flex items-center gap-3 border-b border-neutral-100 admin-dark:border-neutral-700 bg-neutral-50 admin-dark:bg-neutral-900 px-4 py-3.5">
-              <UserAvatar user={user} className="size-11 text-sm" />
-              <span className="min-w-0">
-                <span className="block truncate font-semibold">{fullName}</span>
-                <span className="block truncate text-sm text-neutral-500 admin-dark:text-neutral-400" title={user?.email}>{user?.email}</span>
-                {user?.role && (
-                  <span className="mt-1 inline-block rounded-full bg-gold-gradient px-2 py-0.5 text-[11px] font-semibold text-(color:--admin-on-accent)">
-                    {roleLabel}
-                  </span>
-                )}
-              </span>
-            </div>
+        <div ref={menuRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-haspopup="true"
+            aria-label={fullName}
+            // Small screens: just the profile picture
+            className="flex cursor-pointer items-center gap-3 rounded-full transition md:border md:border-neutral-200 md:admin-dark:border-neutral-700 md:bg-neutral-50 md:admin-dark:bg-neutral-900 md:py-0.5 md:pr-1.5 md:pl-3 md:hover:bg-neutral-100 md:admin-dark:hover:bg-white/10"
+          >
+            <ChevronDown className={`hidden size-4 text-neutral-500 admin-dark:text-neutral-400 transition md:block ${menuOpen ? 'rotate-180' : ''}`} />
+            <span className="hidden flex-col text-right leading-tight md:flex">
+              <span className="text-sm font-semibold">{fullName}</span>
+              <span className="text-xs text-neutral-500 admin-dark:text-neutral-400">{roleLabel}</span>
+            </span>
+            <UserAvatar user={user} className="size-8 text-xs" />
+          </button>
 
-            <div className="p-1.5">
-              <Link
-                to={adminPath('/account')}
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
-              >
-                <UserRound className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
-                {t('nav.account')}
-              </Link>
-              {isAdministrator(user?.role) && (
+          {menuOpen && (
+            <div className="admin-menu-in absolute right-0 z-40 mt-2 w-72 origin-top-right overflow-hidden rounded-2xl border border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 shadow-xl shadow-black/10">
+              {/* Who's signed in */}
+              <div className="flex items-center gap-3 border-b border-neutral-100 admin-dark:border-neutral-700 bg-neutral-50 admin-dark:bg-neutral-900 px-4 py-3.5">
+                <UserAvatar user={user} className="size-11 text-sm" />
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{fullName}</span>
+                  <span className="block truncate text-sm text-neutral-500 admin-dark:text-neutral-400" title={user?.email}>{user?.email}</span>
+                  {user?.role && (
+                    <span className="mt-1 inline-block rounded-full bg-gold-gradient px-2 py-0.5 text-[11px] font-semibold text-(color:--admin-on-accent)">
+                      {roleLabel}
+                    </span>
+                  )}
+                </span>
+              </div>
+
+              <div className="p-1.5">
                 <Link
-                  to={adminPath('/instellingen')}
+                  to={adminPath('/account')}
                   onClick={() => setMenuOpen(false)}
                   className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
                 >
-                  <Settings className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
-                  {t('nav.settings')}
+                  <UserRound className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
+                  {t('nav.account')}
                 </Link>
-              )}
+                {isAdministrator(user?.role) && (
+                  <Link
+                    to={adminPath('/instellingen')}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+                  >
+                    <Settings className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
+                    {t('nav.settings')}
+                  </Link>
+                )}
 
-              <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-sm font-medium">
-                <span className="flex items-center gap-3">
-                  <Languages className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
-                  {t('language')}
-                </span>
-                <AdminLanguageSwitch />
+                <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-1.5 text-sm font-medium">
+                  <span className="flex items-center gap-3">
+                    <Languages className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
+                    {t('language')}
+                  </span>
+                  <AdminLanguageSwitch />
+                </div>
+              </div>
+
+              <div className="border-t border-neutral-100 admin-dark:border-neutral-700 p-1.5">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-red-600 admin-dark:text-red-400 transition hover:bg-red-50 admin-dark:hover:bg-red-950/40"
+                >
+                  <LogOut className="size-4" />
+                  {t('common.logout')}
+                </button>
               </div>
             </div>
-
-            <div className="border-t border-neutral-100 admin-dark:border-neutral-700 p-1.5">
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-red-600 admin-dark:text-red-400 transition hover:bg-red-50 admin-dark:hover:bg-red-950/40"
-              >
-                <LogOut className="size-4" />
-                {t('common.logout')}
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </header>
   );

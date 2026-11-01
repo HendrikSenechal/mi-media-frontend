@@ -17,6 +17,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "notifications": "Notifications",
     "pages": "Pages",
     "list": "List",
     "collapse": "Collapse menu",
@@ -870,5 +871,56 @@
     "offlineSave": "You're offline: this can be saved once you're back online.",
     "updateReady": "A new version of the webapp is available.",
     "reload": "Reload"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "What happened that concerns you, newest first.",
+    "markAllRead": "Mark all as read",
+    "exampleNotice": "Example notifications: real ones (new requests, being scheduled, reminders) come later.",
+    "filter": "Show",
+    "filters": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "empty": "No unread notifications.",
+    "unreadCount_one": "{{count}} unread notification",
+    "unreadCount_other": "{{count}} unread notifications",
+    "types": {
+      "request": "Request",
+      "crew": "Schedule",
+      "reminder": "Reminder",
+      "commission": "Commission"
+    },
+    "examples": {
+      "request-new": {
+        "title": "New request from Ruben Vermeulen",
+        "body": "Vermeulen Bouw is looking for a photographer for their anniversary evening."
+      },
+      "crew-added": {
+        "title": "You’re scheduled as photographer",
+        "body": "Group photos beforehand, Brouwerij De Kaai: Sun 1 Nov, 10:00 – 18:00."
+      },
+      "reminder-tomorrow": {
+        "title": "Tomorrow: November club night",
+        "body": "Club Volta, Overpoortstraat 40, Ghent. From 23:00."
+      },
+      "commission-confirmed": {
+        "title": "Two-day congress Leiezicht is confirmed",
+        "body": "The quote of € 2,850.00 was approved."
+      },
+      "request-booking": {
+        "title": "New booking request from Lotte Maes",
+        "body": "Wedding next year in Laarne, ceremony and party."
+      },
+      "crew-changed": {
+        "title": "Your schedule changed",
+        "body": "Wedding day Lotte & Pieter: your role is now photographer."
+      }
+    },
+    "push": {
+      "title": "Push notifications on this device",
+      "description": "Notifications on your phone or computer, also when the webapp is closed. Works with the installed app.",
+      "soon": "Coming soon"
+    }
   }
 }

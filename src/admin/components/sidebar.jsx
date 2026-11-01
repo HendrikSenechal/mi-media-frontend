@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import useSWR from 'swr';
-import { Briefcase, Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
+import { Bell, Briefcase, Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { useAdminPath } from '../paths.js';
 import { canEditSite, canManageUsers, isAdministrator } from '../roles.js';
+import { useNotifications } from '../notifications.js';
 import AltLogo from './alt-logo.jsx';
 
 // Add new admin pages here (labels live in the admin locales under "nav"),
@@ -15,16 +16,20 @@ import AltLogo from './alt-logo.jsx';
 // without visible links doesn't show).
 // `pages`: a menu of the website pages instead of a link of its own.
 // `allow`: only shown to the roles it lets in (admin/roles.js).
-// `badge`: shows the number of new website requests.
+// `badge`: shows a count: 'requests' the new website requests,
+// 'notifications' the unread notifications.
 const groups = [
   {
     key: 'start',
-    links: [{ to: '/dashboard', labelKey: 'nav.dashboard', Icon: LayoutDashboard }],
+    links: [
+      { to: '/dashboard', labelKey: 'nav.dashboard', Icon: LayoutDashboard },
+      { to: '/meldingen', labelKey: 'nav.notifications', Icon: Bell, badge: 'notifications' },
+    ],
   },
   {
     key: 'work',
     links: [
-      { to: '/aanvragen', labelKey: 'nav.requests', Icon: Inbox, allow: canEditSite, badge: true },
+      { to: '/aanvragen', labelKey: 'nav.requests', Icon: Inbox, allow: canEditSite, badge: 'requests' },
       { to: '/klanten', labelKey: 'nav.clients', Icon: Building2, allow: canEditSite },
       { to: '/commissies', labelKey: 'nav.commissions', Icon: Briefcase, allow: canEditSite },
     ],
@@ -160,6 +165,11 @@ export function NavItems({ collapsed = false, onNavigate }) {
   // New website requests, checked again every minute
   const { data: requestCount } = useSWR(canEditSite(user?.role) ? 'requests/count' : null, api.getById, { refreshInterval: 60_000 });
   const newRequests = requestCount?.new ?? 0;
+  const unreadNotifications = useNotifications().filter((item) => !item.read).length;
+  const badges = {
+    requests: { count: newRequests, label: t('requests.newCount', { count: newRequests }) },
+    notifications: { count: unreadNotifications, label: t('notifications.unreadCount', { count: unreadNotifications }) },
+  };
 
   const visible = groups
     .map((group) => ({ ...group, links: group.links.filter((link) => !link.allow || link.allow(user?.role)) }))
@@ -176,8 +186,9 @@ export function NavItems({ collapsed = false, onNavigate }) {
               <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">{t(`nav.groups.${group.key}`)}</p>
             ))}
           <ul className="flex flex-col gap-1">
-            {group.links.map(({ to, labelKey, Icon, pages, badge }) =>
-              pages ? (
+            {group.links.map(({ to, labelKey, Icon, pages, badge }) => {
+              const count = badge ? badges[badge].count : 0;
+              return pages ? (
                 <PagesNavItem key={to} to={to} labelKey={labelKey} Icon={Icon} collapsed={collapsed} onNavigate={onNavigate} />
               ) : (
                 <li key={to}>
@@ -191,18 +202,18 @@ export function NavItems({ collapsed = false, onNavigate }) {
                   >
                     <span className="relative shrink-0">
                       <Icon className="size-4" />
-                      {badge && newRequests > 0 && collapsed && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-gold-300" />}
+                      {count > 0 && collapsed && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-gold-300" />}
                     </span>
                     {!collapsed && <span className="truncate">{t(labelKey)}</span>}
-                    {badge && newRequests > 0 && !collapsed && (
-                      <span className="ml-auto rounded-full bg-gold-300 px-1.5 text-[11px] font-bold leading-5 text-neutral-900" aria-label={t('requests.newCount', { count: newRequests })}>
-                        {newRequests}
+                    {count > 0 && !collapsed && (
+                      <span className="ml-auto rounded-full bg-gold-300 px-1.5 text-[11px] font-bold leading-5 text-neutral-900" aria-label={badges[badge].label}>
+                        {count}
                       </span>
                     )}
                   </NavLink>
                 </li>
-              ),
-            )}
+              );
+            })}
           </ul>
         </li>
       ))}

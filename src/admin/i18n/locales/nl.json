@@ -17,6 +17,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "notifications": "Meldingen",
     "pages": "Pagina's",
     "list": "Lijst",
     "collapse": "Menu inklappen",
@@ -870,5 +871,56 @@
     "offlineSave": "Je bent offline: dit kan pas opgeslagen worden als je weer online bent.",
     "updateReady": "Er is een nieuwe versie van de webapp.",
     "reload": "Vernieuwen"
+  },
+  "notifications": {
+    "title": "Meldingen",
+    "subtitle": "Wat er gebeurd is dat jou aangaat, het nieuwste eerst.",
+    "markAllRead": "Alles als gelezen markeren",
+    "exampleNotice": "Voorbeeldmeldingen: echte meldingen (nieuwe aanvragen, ingepland worden, herinneringen) komen later.",
+    "filter": "Tonen",
+    "filters": {
+      "all": "Alle",
+      "unread": "Ongelezen"
+    },
+    "empty": "Geen ongelezen meldingen.",
+    "unreadCount_one": "{{count}} ongelezen melding",
+    "unreadCount_other": "{{count}} ongelezen meldingen",
+    "types": {
+      "request": "Aanvraag",
+      "crew": "Planning",
+      "reminder": "Herinnering",
+      "commission": "Commissie"
+    },
+    "examples": {
+      "request-new": {
+        "title": "Nieuwe aanvraag van Ruben Vermeulen",
+        "body": "Vermeulen Bouw zoekt een fotograaf voor hun jubileumavond."
+      },
+      "crew-added": {
+        "title": "Je bent ingepland als fotograaf",
+        "body": "Groepsfoto’s vooraf, Brouwerij De Kaai: zo 1 nov, 10:00 – 18:00."
+      },
+      "reminder-tomorrow": {
+        "title": "Morgen: Clubnacht november",
+        "body": "Club Volta, Overpoortstraat 40, Gent. Vanaf 23:00."
+      },
+      "commission-confirmed": {
+        "title": "Tweedaags congres Leiezicht is bevestigd",
+        "body": "De offerte van € 2.850,00 is goedgekeurd."
+      },
+      "request-booking": {
+        "title": "Nieuwe boekingsaanvraag van Lotte Maes",
+        "body": "Huwelijk volgend jaar in Laarne, ceremonie en feest."
+      },
+      "crew-changed": {
+        "title": "Je planning is gewijzigd",
+        "body": "Trouwdag Lotte & Pieter: je rol is nu fotograaf."
+      }
+    },
+    "push": {
+      "title": "Pushmeldingen op dit toestel",
+      "description": "Meldingen op je gsm of computer, ook als de webapp dicht is. Werkt met de geïnstalleerde app.",
+      "soon": "Binnenkort"
+    }
   }
 }
