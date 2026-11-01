@@ -7,6 +7,7 @@ import { ADMIN_LANGUAGES, ADMIN_NS, setAdminLanguage } from './i18n/index.js';
 import { withLang } from './paths.js';
 import { startWebappPwa } from './pwa.js';
 import { applyMode, applyTheme, clearTheme, readCachedMode, readCachedTheme } from './theme.js';
+import webIcon from '../assets/snap-web-icon.png';
 import './theme.css';
 
 // The login screen always has the standard look; the rest of the webapp
@@ -60,6 +61,16 @@ export default function AdminRoot() {
   useEffect(() => {
     document.title = t('title');
   }, [t, i18n.resolvedLanguage]);
+
+  useEffect(() => {
+    // The webapp's own icon in the browser tab; the site's comes back when
+    // leaving the webapp
+    const icon = document.querySelector('link[rel=\'icon\']');
+    if (!icon) return undefined;
+    const siteIcon = icon.getAttribute('href');
+    icon.setAttribute('href', webIcon);
+    return () => icon.setAttribute('href', siteIcon);
+  }, []);
 
   useEffect(() => {
     // Keep the admin out of search engines
