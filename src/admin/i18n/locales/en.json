@@ -54,8 +54,20 @@
     "remember": "Stay signed in on this device"
   },
   "dashboard": {
-    "welcome": "Welcome, ",
-    "intro": "This is the Mirco Photo admin. The management pages will appear here soon."
+    "figures": {
+      "revenue": "Revenue",
+      "toReceive": "To receive",
+      "costs": "Costs",
+      "profit": "Profit",
+      "thisYear": "{{year}}, confirmed and finished commissions",
+      "example": "Example",
+      "exampleHint": "Example figure: payments and costs aren't tracked yet."
+    },
+    "upcoming": {
+      "title": "Your upcoming commissions",
+      "subtitle": "What you work on, the next one first.",
+      "empty": "No upcoming commissions you work on."
+    }
   },
   "list": {
     "todo": "To do",

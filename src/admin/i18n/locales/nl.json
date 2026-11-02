@@ -54,8 +54,20 @@
     "remember": "Ingelogd blijven op dit apparaat"
   },
   "dashboard": {
-    "welcome": "Welkom, ",
-    "intro": "Dit is het beheergedeelte van Mirco Photo. Hier komen binnenkort de beheerpagina's."
+    "figures": {
+      "revenue": "Omzet",
+      "toReceive": "Te ontvangen",
+      "costs": "Kosten",
+      "profit": "Winst",
+      "thisYear": "{{year}}, bevestigde en afgeronde commissies",
+      "example": "Voorbeeld",
+      "exampleHint": "Voorbeeldcijfer: betalingen en kosten worden nog niet bijgehouden."
+    },
+    "upcoming": {
+      "title": "Jouw aankomende commissies",
+      "subtitle": "Waar je aan meewerkt, de eerstvolgende bovenaan.",
+      "empty": "Geen aankomende commissies waar je aan meewerkt."
+    }
   },
   "list": {
     "todo": "Te doen",
