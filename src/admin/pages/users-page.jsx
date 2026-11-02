@@ -25,6 +25,9 @@ const selectClass =
 const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 const buttonClass =
   'cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70';
+// The add button, as on the clients' page
+const addClass =
+  'flex cursor-pointer items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400';
 const secondaryClass =
   'cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-5 py-2 font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10';
 const actionClass =
@@ -269,16 +272,14 @@ export default function UsersPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <div>
-          <h1 className="text-2xl font-bold">{t('users.title')}</h1>
-          <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('users.subtitle')}</p>
-        </div>
-        <button type="button" onClick={() => setDialog({ type: 'create' })} className={`${buttonClass} flex items-center gap-2`}>
+      {/* Like the clients' first card: the title, and the button beside it */}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <h1 className="text-2xl font-bold">{t('users.title')}</h1>
+        <button type="button" onClick={() => setDialog({ type: 'create' })} className={addClass}>
           <Plus className="size-4" />
           {t('users.add')}
         </button>
-      </div>
+      </section>
 
       <ErrorMessage error={error || actionError} />
 

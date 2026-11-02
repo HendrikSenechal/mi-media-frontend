@@ -556,7 +556,6 @@
   },
   "users": {
     "title": "Users",
-    "subtitle": "The accounts that can sign in to this webapp.",
     "add": "Add user",
     "you": "You",
     "active": "Active",

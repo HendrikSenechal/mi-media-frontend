@@ -556,7 +556,6 @@
   },
   "users": {
     "title": "Gebruikers",
-    "subtitle": "De accounts die in deze webapp kunnen inloggen.",
     "add": "Gebruiker toevoegen",
     "you": "Jij",
     "active": "Actief",
