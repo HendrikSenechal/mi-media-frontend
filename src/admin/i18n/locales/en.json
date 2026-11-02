@@ -760,7 +760,6 @@
       "manual": "Linked manually"
     },
     "unlink": "Unlink",
-    "noClientYet": "This request doesn't belong to a client yet: there's no company with this VAT number or private client with this email.",
     "createClient": "Create client",
     "linkExisting": "Or link to an existing client",
     "findClient": "Search a client",

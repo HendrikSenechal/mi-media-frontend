@@ -760,7 +760,6 @@
       "manual": "Handmatig gekoppeld"
     },
     "unlink": "Ontkoppelen",
-    "noClientYet": "Deze aanvraag hoort nog bij geen enkele klant: er is geen bedrijf met dit btw-nummer of particulier met dit e-mailadres.",
     "createClient": "Klant aanmaken",
     "linkExisting": "Of koppel aan een bestaande klant",
     "findClient": "Zoek een klant",

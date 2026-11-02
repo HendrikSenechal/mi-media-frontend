@@ -54,7 +54,7 @@ function ClientPicker({ onPick, busy }) {
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('requests.findClient')}
           aria-label={t('requests.findClient')}
-          className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 text-sm outline-none transition focus:border-gold-300"
+          className="w-full rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-gold-300"
         />
       </div>
       {clients && (
@@ -247,27 +247,24 @@ export default function RequestPage() {
                 )}
               </>
             ) : (
-              // Three areas, evenly apart: a suggested client, a new one, or a search
+              // Areas, evenly apart: a suggested client (when one matches), a new
+              // one, or a search
               <div className="flex flex-col divide-y divide-neutral-100 admin-dark:divide-neutral-700 *:py-5 *:first:pt-0 *:last:pb-0">
+                {request.suggestions.length > 0 && (
+                  <div>
+                    <p className={areaTitleClass}>
+                      <Sparkles className="size-4 text-gold-200" />
+                      {t('requests.suggested', { count: request.suggestions.length })}
+                    </p>
+                    <ul className="flex flex-col gap-2">
+                      {request.suggestions.map((client) => (
+                        <Suggestion key={client.id} client={client} busy={busy} onLink={(picked) => update({ clientId: picked.id })} />
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <div>
-                  {request.suggestions.length > 0 ? (
-                    <>
-                      <p className={areaTitleClass}>
-                        <Sparkles className="size-4 text-gold-200" />
-                        {t('requests.suggested', { count: request.suggestions.length })}
-                      </p>
-                      <ul className="flex flex-col gap-2">
-                        {request.suggestions.map((client) => (
-                          <Suggestion key={client.id} client={client} busy={busy} onLink={(picked) => update({ clientId: picked.id })} />
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noClientYet')}</p>
-                  )}
-                </div>
-                <div>
-                  <p className={areaTitleClass}>{t('requests.newClient')}</p>
+                  {request.suggestions.length > 0 && <p className={areaTitleClass}>{t('requests.newClient')}</p>}
                   <Link to={`${adminPath('/klanten/nieuw')}?aanvraag=${request.id}`} className={`${request.suggestions.length > 0 ? secondaryClass : primaryClass} w-fit`}>
                     <UserPlus className="size-4" />
                     {t('requests.createClient')}
