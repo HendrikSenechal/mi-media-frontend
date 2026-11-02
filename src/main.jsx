@@ -65,6 +65,11 @@ const router = createBrowserRouter([
                 lazy: async () => ({ Component: (await import('./admin/pages/dashboard-page.jsx')).default }),
               },
               {
+                // For every account
+                path: 'baco',
+                lazy: async () => ({ Component: (await import('./admin/pages/baco-page.jsx')).default }),
+              },
+              {
                 // Not for employees and clients (admin/roles.js)
                 lazy: async () => ({ element: await roleGuard('canEditSite') }),
                 children: [

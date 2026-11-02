@@ -36,8 +36,10 @@
       "start": "Start",
       "work": "Work",
       "website": "Website",
+      "extras": "Extras",
       "manage": "Manage"
-    }
+    },
+    "baco": "Baco counter"
   },
   "login": {
     "title": "Welcome back",
@@ -962,5 +964,14 @@
     "next": "Next page",
     "pageSize": "Rows per page",
     "perPage": "{{count}} per page"
+  },
+  "baco": {
+    "title": "How many Baco's does Mirco drink?",
+    "click": "One more Baco",
+    "total_one": "Baco in total",
+    "total_other": "Baco's in total",
+    "recent": "Latest Baco's",
+    "none": "No Baco counted yet.",
+    "unknown": "Deleted account"
   }
 }

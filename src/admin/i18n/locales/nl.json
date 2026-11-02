@@ -36,8 +36,10 @@
       "start": "Start",
       "work": "Werk",
       "website": "Website",
+      "extras": "Extra's",
       "manage": "Beheer"
-    }
+    },
+    "baco": "Baco counter"
   },
   "login": {
     "title": "Welkom terug",
@@ -962,5 +964,14 @@
     "next": "Volgende pagina",
     "pageSize": "Aantal per pagina",
     "perPage": "{{count}} per pagina"
+  },
+  "baco": {
+    "title": "Hoeveel Baco's drinkt Mirco?",
+    "click": "Nog een Baco",
+    "total_one": "Baco in totaal",
+    "total_other": "Baco's in totaal",
+    "recent": "Laatste Baco's",
+    "none": "Nog geen enkele Baco geteld.",
+    "unknown": "Verwijderd account"
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Bell, Briefcase, Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, LogOut, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
+import { Bell, Briefcase, Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -38,7 +38,13 @@ const groups = [
     key: 'website',
     links: [
       { to: '/paginas', labelKey: 'nav.pages', Icon: Images, pages: true, allow: canEditSite },
+    ],
+  },
+  {
+    key: 'extras',
+    links: [
       { to: '/lijst', labelKey: 'nav.list', Icon: ListChecks, allow: canEditSite },
+      { to: '/baco', labelKey: 'nav.baco', Icon: GlassWater },
     ],
   },
   {

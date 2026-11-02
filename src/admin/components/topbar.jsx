@@ -17,6 +17,7 @@ const PATH_LABEL_KEYS = {
   dashboard: 'nav.dashboard',
   paginas: 'nav.pages',
   lijst: 'nav.list',
+  baco: 'nav.baco',
   aanvragen: 'nav.requests',
   klanten: 'nav.clients',
   commissies: 'nav.commissions',

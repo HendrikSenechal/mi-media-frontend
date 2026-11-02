@@ -51,6 +51,73 @@ html[data-admin-mode='dark'] {
   }
 }
 
+/* Baco counter. Each click's emoji and "+1" fly up from the glass, each
+   sideways (--dx) and turning (--rot) its own way, and fade */
+@keyframes baco-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 1rem) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), -7rem) rotate(var(--rot, 0deg)) scale(1.15);
+  }
+}
+
+.baco-pop {
+  animation: baco-pop 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+/* The glass bobs gently, and squishes on a click */
+@keyframes baco-bob {
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+
+.baco-bob {
+  animation: baco-bob 3s ease-in-out infinite;
+}
+
+@keyframes baco-squish {
+  30% {
+    transform: scale(1.18, 0.82) rotate(-6deg);
+  }
+  60% {
+    transform: scale(0.92, 1.08) rotate(4deg);
+  }
+}
+
+.baco-squish {
+  animation: baco-squish 0.35s ease-out;
+}
+
+/* The lemon, ice and sparkle floating around it */
+@keyframes baco-drift {
+  50% {
+    transform: translateY(-10px) rotate(12deg);
+  }
+}
+
+.baco-drift {
+  animation: baco-drift 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .baco-bob,
+  .baco-drift,
+  .baco-squish {
+    animation: none;
+  }
+
+  .baco-pop {
+    animation-duration: 0.01s;
+  }
+}
+
 html[data-admin-theme='hsstudio'] {
   --admin-complement: #e41e3f;
   --admin-on-complement: #ffffff;
