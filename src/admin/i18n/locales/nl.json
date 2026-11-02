@@ -775,7 +775,8 @@
       "vat": "Bedrijf met hetzelfde btw-nummer",
       "email": "Particulier met hetzelfde e-mailadres"
     },
-    "link": "Koppelen"
+    "link": "Koppelen",
+    "newClient": "Of maak een nieuwe klant"
   },
   "commissions": {
     "title": "Commissies",

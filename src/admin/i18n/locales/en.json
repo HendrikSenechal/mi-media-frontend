@@ -775,7 +775,8 @@
       "vat": "Company with the same VAT number",
       "email": "Private client with the same email"
     },
-    "link": "Link"
+    "link": "Link",
+    "newClient": "Or create a new client"
   },
   "commissions": {
     "title": "Commissions",

@@ -15,6 +15,8 @@ const secondaryClass =
 const primaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:opacity-60';
 const linkClass = 'text-gold-200 underline-offset-2 hover:underline';
+// The small title above each area of the client card
+const areaTitleClass = 'mb-3 flex items-center gap-1.5 text-sm font-semibold';
 
 // Every cached list or view of requests and clients is out of date
 const isRequestOrClientKey = (key) => typeof key === 'string' && (key.startsWith('requests') || key.startsWith('clients'));
@@ -245,31 +247,37 @@ export default function RequestPage() {
                 )}
               </>
             ) : (
-              <>
-                {request.suggestions.length > 0 ? (
-                  <div>
-                    <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
-                      <Sparkles className="size-4 text-gold-200" />
-                      {t('requests.suggested', { count: request.suggestions.length })}
-                    </p>
-                    <ul className="flex flex-col gap-2">
-                      {request.suggestions.map((client) => (
-                        <Suggestion key={client.id} client={client} busy={busy} onLink={(picked) => update({ clientId: picked.id })} />
-                      ))}
-                    </ul>
-                  </div>
-                ) : (
-                  <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noClientYet')}</p>
-                )}
-                <Link to={`${adminPath('/klanten/nieuw')}?aanvraag=${request.id}`} className={`${request.suggestions.length > 0 ? secondaryClass : primaryClass} self-start`}>
-                  <UserPlus className="size-4" />
-                  {t('requests.createClient')}
-                </Link>
-                <div className="border-t border-neutral-100 admin-dark:border-neutral-700 pt-4">
-                  <p className="mb-2 text-sm font-semibold">{t('requests.linkExisting')}</p>
+              // Three areas, evenly apart: a suggested client, a new one, or a search
+              <div className="flex flex-col divide-y divide-neutral-100 admin-dark:divide-neutral-700 *:py-5 *:first:pt-0 *:last:pb-0">
+                <div>
+                  {request.suggestions.length > 0 ? (
+                    <>
+                      <p className={areaTitleClass}>
+                        <Sparkles className="size-4 text-gold-200" />
+                        {t('requests.suggested', { count: request.suggestions.length })}
+                      </p>
+                      <ul className="flex flex-col gap-2">
+                        {request.suggestions.map((client) => (
+                          <Suggestion key={client.id} client={client} busy={busy} onLink={(picked) => update({ clientId: picked.id })} />
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noClientYet')}</p>
+                  )}
+                </div>
+                <div>
+                  <p className={areaTitleClass}>{t('requests.newClient')}</p>
+                  <Link to={`${adminPath('/klanten/nieuw')}?aanvraag=${request.id}`} className={`${request.suggestions.length > 0 ? secondaryClass : primaryClass} w-fit`}>
+                    <UserPlus className="size-4" />
+                    {t('requests.createClient')}
+                  </Link>
+                </div>
+                <div>
+                  <p className={areaTitleClass}>{t('requests.linkExisting')}</p>
                   <ClientPicker busy={busy} onPick={(client) => update({ clientId: client.id })} />
                 </div>
-              </>
+              </div>
             )}
           </section>
 
