@@ -3,6 +3,7 @@ import useSWR from 'swr';
 import { GlassWater } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
+import { formatMoney } from '../commissions.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -14,10 +15,94 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 // The stored times are UTC ("2026-11-02 21:14:03")
 const toDate = (value) => new Date(`${value.replace(' ', 'T')}Z`);
 
+// The chart's top line and its four steps: whole numbers, round enough
+function scaleFor(most) {
+  if (most <= 0) return { top: 4, step: 1 };
+  const rough = most / 4;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map((n) => n * power).find((n) => n >= rough && Number.isInteger(n)) ?? 10 * power;
+  return { top: step * 4, step };
+}
+
+/** This year's Baco's per month, from January to December. */
+function MonthlyBacos({ year, monthly, price }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const { top, step } = scaleFor(Math.max(...monthly));
+  const monthName = (i, month) => new Date(2000, i, 1).toLocaleDateString(i18n.language, { month });
+  const thisMonth = new Date().getFullYear() === year ? new Date().getMonth() : -1;
+
+  return (
+    <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div>
+        <h2 className="text-lg font-bold">{t('baco.perMonth')}</h2>
+        <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{year}</p>
+      </div>
+
+      <div className="flex gap-3" aria-hidden="true">
+        {/* The counts along the side, with faint lines across */}
+        <div className="flex h-52 flex-col justify-between pb-6 text-right text-[11px] tabular-nums text-neutral-400">
+          {[4, 3, 2, 1, 0].map((line) => (
+            <span key={line} className="-my-1.5 leading-3">{(step * line).toLocaleString(i18n.language)}</span>
+          ))}
+        </div>
+        <div className="relative grid h-52 flex-1 grid-cols-12">
+          <div className="pointer-events-none absolute inset-x-0 top-0 bottom-6 flex flex-col justify-between">
+            {[0, 1, 2, 3, 4].map((line) => (
+              <span key={line} className="border-t border-neutral-200 admin-dark:border-white/10" />
+            ))}
+          </div>
+          {monthly.map((count, i) => (
+            <div key={i} className="group relative flex flex-col items-center">
+              <div className="relative flex w-full flex-1 items-end justify-center px-[20%]">
+                {/* This month's bar in the full colour, the others a little lighter */}
+                <div
+                  className={`w-full max-w-6 rounded-t-[3px] transition-[height] ${i === thisMonth ? 'bg-gold-300' : 'bg-gold-300/60 group-hover:bg-gold-300'}`}
+                  style={{ height: `${(count / top) * 100}%` }}
+                />
+              </div>
+              <span className={`flex h-6 items-end text-[11px] ${i === thisMonth ? 'font-semibold text-neutral-900 admin-dark:text-white' : 'text-neutral-500 admin-dark:text-neutral-400'}`}>
+                {monthName(i, 'short')}
+              </span>
+              {/* The month's count on hover; the last months open to the left */}
+              <div
+                className={`pointer-events-none absolute top-4 z-10 overflow-hidden rounded-item bg-white text-xs whitespace-nowrap opacity-0 shadow-lg ring-1 ring-black/5 transition group-hover:opacity-100 admin-dark:bg-neutral-700 admin-dark:ring-white/10 ${
+                  i < 8 ? 'left-1/2 ml-2' : 'right-1/2 mr-2'
+                }`}
+              >
+                <p className="bg-neutral-100 px-3 py-1.5 text-neutral-600 admin-dark:bg-white/5 admin-dark:text-neutral-300">
+                  {monthName(i, 'long')} {year}
+                </p>
+                <p className="px-3 py-2 font-semibold text-neutral-900 admin-dark:text-white">
+                  🥃 {t('baco.count', { count })}
+                  {price !== null && <span className="block font-normal text-neutral-500 admin-dark:text-neutral-400">{formatMoney(count * price, i18n.language)}</span>}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* The same counts as a table, for screen readers */}
+      <table className="sr-only">
+        <caption>{t('baco.perMonth')} {year}</caption>
+        <tbody>
+          {monthly.map((count, i) => (
+            <tr key={i}>
+              <th scope="row">{monthName(i, 'long')}</th>
+              <td>{count}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 /**
  * The Baco counter: a cookie clicker with a cocktail. Every click is one
  * more Baco for Mirco, saved with its time and who clicked; everyone signed
- * in shares the same count.
+ * in shares the same count. A day runs from the reset hour (settings) to the
+ * next; the counter and the list show that day's.
  */
 export default function BacoPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
@@ -41,7 +126,13 @@ export default function BacoPage() {
     try {
       // Counts at once, then takes the saved count and times from the backend
       await mutate(() => api.post('baco', { arg: {} }), {
-        optimisticData: (current) => ({ ...current, total: current.total + 1 }),
+        // One more in total, and in this month's bar
+        optimisticData: (current) => ({
+          ...current,
+          total: current.total + 1,
+          today: current.today + 1,
+          monthly: current.monthly.map((count, i) => (i === new Date().getMonth() ? count + 1 : count)),
+        }),
         rollbackOnError: true,
         revalidate: false,
       });
@@ -51,7 +142,8 @@ export default function BacoPage() {
   };
 
   const time = (value) =>
-    toDate(value).toLocaleString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    toDate(value).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const since = toDate(data.todayFrom).toLocaleString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -97,29 +189,38 @@ export default function BacoPage() {
         </div>
 
         <div>
-          <p className="text-6xl font-bold tabular-nums" aria-live="polite">{data.total.toLocaleString(i18n.language)}</p>
-          <p className="mt-1 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.total', { count: data.total })}</p>
+          <p className="text-6xl font-bold tabular-nums" aria-live="polite">{data.today.toLocaleString(i18n.language)}</p>
+          <p className="mt-1 text-sm text-neutral-500 admin-dark:text-neutral-400">
+            {t('baco.today', { count: data.today })}
+            {/* What today's cost, once there's a price */}
+            {data.price !== null && <> · {formatMoney(data.today * data.price, i18n.language)}</>}
+          </p>
         </div>
 
         <ErrorMessage error={clickError} />
       </section>
 
-      <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <h2 className="mb-3 text-lg font-bold">{t('baco.recent')}</h2>
-        {data.recent.length === 0 ? (
-          <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.none')}</p>
-        ) : (
-          <ol className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
-            {data.recent.map((item) => (
-              <li key={item.id} className="flex items-center gap-3 py-2.5 text-sm">
-                <GlassWater className="size-4 shrink-0 text-gold-200" />
-                <time dateTime={toDate(item.clickedAt).toISOString()} className="tabular-nums">{time(item.clickedAt)}</time>
-                <span className="ml-auto truncate text-neutral-500 admin-dark:text-neutral-400">{item.clickedBy ?? t('baco.unknown')}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <MonthlyBacos year={data.year} monthly={data.monthly} price={data.price} />
+
+        <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <h2 className="text-lg font-bold">{t('baco.recent')}</h2>
+          <p className="mb-3 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.since', { time: since })}</p>
+          {data.recent.length === 0 ? (
+            <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.none')}</p>
+          ) : (
+            <ol className="max-h-96 divide-y divide-neutral-100 overflow-y-auto admin-dark:divide-neutral-700">
+              {data.recent.map((item) => (
+                <li key={item.id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <GlassWater className="size-4 shrink-0 text-gold-200" />
+                  <time dateTime={toDate(item.clickedAt).toISOString()} className="tabular-nums">{time(item.clickedAt)}</time>
+                  <span className="ml-auto truncate text-neutral-500 admin-dark:text-neutral-400">{item.clickedBy ?? t('baco.unknown')}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

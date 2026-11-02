@@ -966,12 +966,26 @@
     "perPage": "{{count}} per page"
   },
   "baco": {
-    "title": "How many Baco's does Mirco drink?",
+    "title": "How many Baco's does Mirco drink today?",
     "click": "One more Baco",
-    "total_one": "Baco in total",
-    "total_other": "Baco's in total",
-    "recent": "Latest Baco's",
-    "none": "No Baco counted yet.",
-    "unknown": "Deleted account"
+    "recent": "Today's Baco's",
+    "none": "No Baco counted yet today.",
+    "unknown": "Deleted account",
+    "perMonth": "Baco's per month",
+    "count_one": "{{count}} Baco",
+    "count_other": "{{count}} Baco's",
+    "today_one": "Baco today",
+    "today_other": "Baco's today",
+    "since": "Since {{time}}",
+    "settingsTitle": "Baco counter",
+    "settingsSubtitle": "When a new day of Baco's starts, and what a Baco costs on average.",
+    "resetHour": "New day at",
+    "resetHourHint": "Today's counter then starts again from zero.",
+    "price": "Average price per Baco",
+    "priceHint": "Leave empty if you don't want to show a price.",
+    "save": "Save",
+    "errors": {
+      "price": "Enter an amount of 0 or more, with at most two decimals."
+    }
   }
 }
