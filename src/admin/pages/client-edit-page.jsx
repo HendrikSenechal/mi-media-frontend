@@ -5,6 +5,7 @@ import { Building2, MapPin, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AddressSearch from '../components/address-search.jsx';
+import { ClientPhotoEditor } from '../components/client-photo.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import Field from '../components/field.jsx';
 import Loader from '../components/loader.jsx';
@@ -117,8 +118,10 @@ function ClientForm({ client, fromRequest }) {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <div className="flex items-center gap-4">
-          <h1 className="text-2xl font-bold">{creating ? t('clients.newTitle') : t('clients.editTitle', { name: client.name })}</h1>
+        <div className="flex min-w-0 items-center gap-4">
+          {/* The photo saves on its own, like on the client's page */}
+          {!creating && <ClientPhotoEditor client={client} onError={setError} />}
+          <h1 className="min-w-0 break-words text-2xl font-bold">{creating ? t('clients.newTitle') : t('clients.editTitle', { name: client.name })}</h1>
         </div>
         <div className="flex gap-3">
           <Link to={backTo} className="rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-5 py-2 font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
