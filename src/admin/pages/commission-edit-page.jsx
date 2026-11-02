@@ -39,6 +39,7 @@ const toValues = (commission) => ({
   status: commission.status,
   location: commission.location ?? null,
   invoicedAt: commission.invoicedAt ?? '',
+  paidAt: commission.paidAt ?? '',
 });
 
 // A new commission's starting values, from a request or a client
@@ -48,9 +49,10 @@ function startValues(request, client) {
     title: request ? (request.companyName ? `${request.companyName}` : requestName(request)) : '',
     description: request?.message ?? '',
     category: request ? categoryFromPage(request.page) : 'other',
-    status: 'draft',
+    status: 'offer',
     location: null,
     invoicedAt: '',
+    paidAt: '',
   };
 }
 
@@ -87,6 +89,7 @@ function CommissionForm({ commission, request, client }) {
       status: values.status,
       locationId: values.location?.id ?? null,
       invoicedAt: values.invoicedAt || null,
+      paidAt: values.paidAt || null,
     };
     try {
       const saved = creating
@@ -141,7 +144,7 @@ function CommissionForm({ commission, request, client }) {
                 {CATEGORIES.map((category) => <option key={category} value={category} className={optionClass}>{t(`commissions.categories.${category}`)}</option>)}
               </select>
             </Field>
-            <Field id="commission-status" label={t('commissions.fields.status')}>
+            <Field id="commission-status" label={t('commissions.fields.status')} hint={t('commissions.doneHint')}>
               <select id="commission-status" value={values.status} onChange={set('status')} className={selectClass}>
                 {COMMISSION_STATUSES.map((status) => <option key={status} value={status} className={optionClass}>{t(`commissions.statuses.${status}`)}</option>)}
               </select>
@@ -151,11 +154,14 @@ function CommissionForm({ commission, request, client }) {
             <textarea id="commission-description" rows={4} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
           </Field>
 
-          {/* Invoiced later: only when editing */}
+          {/* Invoiced and paid later: only when editing */}
           {!creating && (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="commission-invoiced" label={t('commissions.fields.invoicedAt')}>
                 <input id="commission-invoiced" type="date" value={values.invoicedAt} onChange={set('invoicedAt')} className={inputClass} />
+              </Field>
+              <Field id="commission-paid" label={t('commissions.fields.paidAt')}>
+                <input id="commission-paid" type="date" value={values.paidAt} onChange={set('paidAt')} className={inputClass} />
               </Field>
             </div>
           )}

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import PeriodsEditor from './periods-editor.jsx';
-import { ASSIGNMENT_STATUSES, ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS } from '../commissions.js';
+import { ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS, stepsOf } from '../commissions.js';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300';
@@ -40,7 +40,8 @@ export default function AssignmentFields({ values, onChange, idPrefix = 'assignm
                 type="button"
                 role="radio"
                 aria-checked={values.type === type}
-                onClick={() => onChange({ ...values, type })}
+                // A step the new kind doesn't have (a photo's colour grade) becomes the edit
+                onClick={() => onChange({ ...values, type, status: values.status === 'cancelled' || stepsOf(type).includes(values.status) ? values.status : 'edited' })}
                 className={`flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${
                   values.type === type ? 'bg-neutral-900 text-white admin-dark:bg-white admin-dark:text-neutral-900' : 'text-neutral-600 admin-dark:text-neutral-300 hover:bg-neutral-100 admin-dark:hover:bg-white/10'
                 }`}
@@ -66,9 +67,9 @@ export default function AssignmentFields({ values, onChange, idPrefix = 'assignm
             ))}
           </select>
         </Field>
-        <Field id={`${idPrefix}-status`} label={t('commissions.fields.status')}>
+        <Field id={`${idPrefix}-status`} label={t('commissions.fields.step')}>
           <select id={`${idPrefix}-status`} value={values.status} onChange={set('status')} className={selectClass}>
-            {ASSIGNMENT_STATUSES.map((status) => (
+            {[...stepsOf(values.type), 'cancelled'].map((status) => (
               <option key={status} value={status} className={optionClass}>
                 {t(`commissions.assignmentStatuses.${status}`)}
               </option>

@@ -789,15 +789,19 @@
       "other": "Other"
     },
     "statuses": {
-      "draft": "Quote",
+      "offer": "Quote sent",
+      "declined": "Quote declined",
       "confirmed": "Confirmed",
-      "done": "Done",
+      "done": "Finished",
       "cancelled": "Cancelled"
     },
     "assignmentStatuses": {
       "planned": "Planned",
-      "confirmed": "Confirmed",
-      "done": "Done",
+      "shot": "Shot",
+      "selected": "Selected",
+      "edited": "Edited",
+      "graded": "Colour graded",
+      "delivered": "Delivered",
       "cancelled": "Cancelled"
     },
     "fields": {
@@ -813,7 +817,10 @@
       "assignmentType": "Kind of assignment",
       "employee": "Employee",
       "assignmentTitle": "Assignment title",
-      "totalAmount": "Total revenue"
+      "totalAmount": "Total revenue",
+      "step": "Production step",
+      "paidAt": "Paid on",
+      "payment": "Payment"
     },
     "amountHint": "Counts towards the commission's total revenue.",
     "assignments": "Assignments",
@@ -823,8 +830,6 @@
     "assignmentCount_other": "{{count}} assignments",
     "request": "Request",
     "viewRequest": "View the request",
-    "notInvoiced": "Not invoiced yet",
-    "invoicedOn": "Invoiced on {{date}}",
     "deleteConfirm": "Delete {{title}} with all its assignments? This cannot be undone.",
     "deleteAssignment": "Delete assignment",
     "deleteAssignmentConfirm": "Delete the assignment {{title}}?",
@@ -865,7 +870,16 @@
       "dates": "Dates",
       "assignments": "Assignments",
       "total": "Total"
-    }
+    },
+    "payments": {
+      "open": "Not invoiced yet",
+      "invoiced": "Invoiced on {{date}}, not paid yet",
+      "paid": "Paid on {{date}}"
+    },
+    "tracking": "Track and trace",
+    "nextStep": "To {{step}}",
+    "cancelledOn": "Cancelled on {{date}}",
+    "doneHint": "A confirmed commission finishes by itself once every assignment is delivered."
   },
   "pwa": {
     "offline": "You're offline.",

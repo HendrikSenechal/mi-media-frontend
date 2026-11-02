@@ -1,14 +1,14 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { Building2, Inbox, MapPin, Pencil, Plus, Trash2, User, UserX } from 'lucide-react';
+import { Ban, Building2, Check, ChevronsRight, Inbox, MapPin, Pencil, Plus, Trash2, User, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { ASSIGNMENT_TYPE_ICONS, formatLocation, formatMoney, formatPeriod, formatSpan, statusClass } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, formatLocation, formatMoney, formatPeriod, formatSpan, paymentOf, statusClass, stepsOf } from '../commissions.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -46,11 +46,65 @@ function Row({ label, children }) {
   );
 }
 
-// One assignment: what, who, status, price and its days
-function AssignmentCard({ assignment, commission, onRemove, busy }) {
+// "13 jun., 09:12" for when a step was reached
+const reachedLabel = (value, lang) => new Date(value).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/**
+ * The assignment's track and trace: its production steps in a row, those
+ * behind it filled, with when each was reached.
+ */
+function Tracking({ assignment }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const steps = stepsOf(assignment.type);
+  const current = steps.indexOf(assignment.status);
+  // The last time each step was reached (a step can come back after a correction)
+  const reached = Object.fromEntries(assignment.steps.map((s) => [s.step, s.reachedAt]));
+
+  if (assignment.status === 'cancelled') {
+    return (
+      <p className="flex items-center gap-2 text-sm text-red-700 admin-dark:text-red-300">
+        <Ban className="size-4" />
+        {reached.cancelled ? t('commissions.cancelledOn', { date: reachedLabel(reached.cancelled, i18n.language) }) : t('commissions.assignmentStatuses.cancelled')}
+      </p>
+    );
+  }
+
+  return (
+    <ol className="grid gap-y-3" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label={t('commissions.tracking')}>
+      {steps.map((step, i) => {
+        const done = i <= current;
+        return (
+          <li key={step} className="relative flex flex-col items-center gap-1.5 text-center" aria-current={i === current ? 'step' : undefined}>
+            {/* The line to the previous step */}
+            {i > 0 && (
+              <span className={`absolute top-3 right-1/2 h-0.5 w-full -translate-y-1/2 ${done ? 'bg-gold-300' : 'bg-neutral-200 admin-dark:bg-neutral-700'}`} />
+            )}
+            <span
+              // Above the lines on either side
+              className={`relative z-10 flex size-6 items-center justify-center rounded-full ${
+                done ? 'bg-gold-300 text-(color:--admin-on-accent)' : 'border-2 border-neutral-200 bg-white admin-dark:border-neutral-700 admin-dark:bg-neutral-800'
+              } ${i === current ? 'ring-4 ring-gold-300/25' : ''}`}
+            >
+              {done && <Check className="size-3.5" strokeWidth={3} />}
+            </span>
+            <span className={`text-xs ${i === current ? 'font-bold' : done ? 'font-medium' : 'text-neutral-500 admin-dark:text-neutral-400'}`}>
+              {t(`commissions.assignmentStatuses.${step}`)}
+            </span>
+            {done && reached[step] && <span className="text-[11px] text-neutral-500 admin-dark:text-neutral-400">{reachedLabel(reached[step], i18n.language)}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// One assignment: what, who, price, its track and trace (its step) and its days
+function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const TypeIcon = ASSIGNMENT_TYPE_ICONS[assignment.type];
+  const steps = stepsOf(assignment.type);
+  const next = assignment.status === 'cancelled' ? null : steps[steps.indexOf(assignment.status) + 1];
 
   return (
     <article className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
@@ -61,7 +115,6 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
               <TypeIcon className="size-5 shrink-0" aria-label={t(`commissions.assignmentTypes.${assignment.type}`)} role="img" />
               <span className="break-words">{assignment.title}</span>
             </h3>
-            <Badge status={assignment.status}>{t(`commissions.assignmentStatuses.${assignment.status}`)}</Badge>
             {assignment.employee ? (
               <Pill className={PILL_EMPLOYEE}>
                 <User className="size-3" />
@@ -80,7 +133,13 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
             )}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {next && (
+            <button type="button" onClick={() => onStep(assignment, next)} disabled={busy} className={secondaryClass}>
+              <ChevronsRight className="size-4" />
+              {t('commissions.nextStep', { step: t(`commissions.assignmentStatuses.${next}`) })}
+            </button>
+          )}
           <Link to={adminPath(`/commissies/${commission.id}/opdrachten/${assignment.id}/bewerken`)} className={secondaryClass}>
             <Pencil className="size-4" />
             {t('clients.edit')}
@@ -92,6 +151,10 @@ function AssignmentCard({ assignment, commission, onRemove, busy }) {
       </div>
 
       {assignment.description && <p className="mb-4 whitespace-pre-line text-sm">{assignment.description}</p>}
+
+      <div className="mb-5 rounded-item bg-neutral-50 px-4 py-4 admin-dark:bg-neutral-900/50">
+        <Tracking assignment={assignment} />
+      </div>
 
       <ul className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
         {assignment.periods.map((period) => (
@@ -143,6 +206,7 @@ export default function CommissionPage() {
     if (!window.confirm(t('commissions.deleteAssignmentConfirm', { title: assignment.title }))) return;
     run(() => api.deleteById('commissions/assignments', { arg: assignment.id }));
   };
+  const toStep = (assignment, status) => run(() => api.patch('commissions/assignments', { arg: { id: assignment.id, status } }));
 
   const date = (value) => new Date(value).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -190,7 +254,11 @@ export default function CommissionPage() {
                 )}
               </Row>
               <Row label={t('commissions.fields.totalAmount')}>{formatMoney(commission.totalAmount, i18n.language)}</Row>
-              <Row label={t('commissions.fields.invoicedAt')}>{commission.invoicedAt ? date(commission.invoicedAt) : t('commissions.notInvoiced')}</Row>
+              <Row label={t('commissions.fields.payment')}>
+                <Badge status={{ open: 'offer', invoiced: 'shot', paid: 'done' }[paymentOf(commission)]}>
+                  {t(`commissions.payments.${paymentOf(commission)}`, { date: date(commission.paidAt ?? commission.invoicedAt ?? Date.now()) })}
+                </Badge>
+              </Row>
               <Row label={t('commissions.request')}>
                 {commission.requestId && (
                   <Link to={adminPath(`/aanvragen/${commission.requestId}`)} className={`inline-flex items-center gap-1.5 ${linkClass}`}>
@@ -218,7 +286,7 @@ export default function CommissionPage() {
 
       {commission.assignments.length ? (
         commission.assignments.map((assignment) => (
-          <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} busy={busy} />
+          <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} onStep={toStep} busy={busy} />
         ))
       ) : (
         <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-neutral-300 admin-dark:border-neutral-600 p-8 text-center">

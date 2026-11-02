@@ -789,15 +789,19 @@
       "other": "Andere"
     },
     "statuses": {
-      "draft": "Offerte",
+      "offer": "Offerte verstuurd",
+      "declined": "Offerte afgewezen",
       "confirmed": "Bevestigd",
       "done": "Afgerond",
       "cancelled": "Geannuleerd"
     },
     "assignmentStatuses": {
       "planned": "Gepland",
-      "confirmed": "Bevestigd",
-      "done": "Afgerond",
+      "shot": "Opgenomen",
+      "selected": "Geselecteerd",
+      "edited": "Bewerkt",
+      "graded": "Kleur afgewerkt",
+      "delivered": "Afgeleverd",
       "cancelled": "Geannuleerd"
     },
     "fields": {
@@ -813,7 +817,10 @@
       "assignmentType": "Soort opdracht",
       "employee": "Werknemer",
       "assignmentTitle": "Titel van de opdracht",
-      "totalAmount": "Totale opbrengst"
+      "totalAmount": "Totale opbrengst",
+      "step": "Productiestap",
+      "paidAt": "Betaald op",
+      "payment": "Betaling"
     },
     "amountHint": "Telt mee in de totale opbrengst van de commissie.",
     "assignments": "Opdrachten",
@@ -823,8 +830,6 @@
     "assignmentCount_other": "{{count}} opdrachten",
     "request": "Aanvraag",
     "viewRequest": "Bekijk de aanvraag",
-    "notInvoiced": "Nog niet gefactureerd",
-    "invoicedOn": "Gefactureerd op {{date}}",
     "deleteConfirm": "{{title}} verwijderen, met al zijn opdrachten? Dit kan niet ongedaan worden.",
     "deleteAssignment": "Opdracht verwijderen",
     "deleteAssignmentConfirm": "De opdracht {{title}} verwijderen?",
@@ -865,7 +870,16 @@
       "dates": "Data",
       "assignments": "Opdrachten",
       "total": "Totaal"
-    }
+    },
+    "payments": {
+      "open": "Nog niet gefactureerd",
+      "invoiced": "Gefactureerd op {{date}}, nog niet betaald",
+      "paid": "Betaald op {{date}}"
+    },
+    "tracking": "Track and trace",
+    "nextStep": "Naar {{step}}",
+    "cancelledOn": "Geannuleerd op {{date}}",
+    "doneHint": "Een bevestigde commissie wordt vanzelf afgerond zodra alle opdrachten afgeleverd zijn."
   },
   "pwa": {
     "offline": "Je bent offline.",

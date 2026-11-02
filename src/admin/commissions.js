@@ -2,21 +2,44 @@ import { Camera, Clapperboard, Video } from 'lucide-react';
 
 // Shared by the commission screens (Commissies), the client and the request.
 
-export const COMMISSION_STATUSES = ['draft', 'confirmed', 'done', 'cancelled'];
-export const ASSIGNMENT_STATUSES = ['planned', 'confirmed', 'done', 'cancelled'];
+// The agreement with the client; done follows by itself once every
+// assignment is delivered
+export const COMMISSION_STATUSES = ['offer', 'declined', 'confirmed', 'done', 'cancelled'];
+// Each assignment's production steps, per kind of work (photos get their
+// colour in the edit), as the backend has them. Cancelled can come anywhere.
+export const ASSIGNMENT_STEPS = {
+  photo: ['planned', 'shot', 'selected', 'edited', 'delivered'],
+  video: ['planned', 'shot', 'selected', 'edited', 'graded', 'delivered'],
+  clips: ['planned', 'shot', 'selected', 'edited', 'graded', 'delivered'],
+};
+export const stepsOf = (type) => ASSIGNMENT_STEPS[type] ?? ASSIGNMENT_STEPS.photo;
 export const CATEGORIES = ['corporate', 'event', 'wedding', 'nightlife', 'other'];
 export const ASSIGNMENT_TYPES = ['photo', 'video', 'clips'];
 export const ASSIGNMENT_TYPE_ICONS = { photo: Camera, video: Video, clips: Clapperboard };
 
-// Badge colours per status: grey draft/planned, blue confirmed, green done
+// Badge colours per status: grey for an offer or planned, blue confirmed,
+// amber while in production, green done or delivered, red declined or cancelled
+const GREY = 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200';
+const AMBER = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
+const GREEN = 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400';
+const RED = 'bg-red-50 text-red-700 admin-dark:bg-red-950/40 admin-dark:text-red-300';
 const STATUS_CLASSES = {
-  draft: 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200',
-  planned: 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200',
+  offer: GREY,
+  planned: GREY,
   confirmed: 'bg-blue-50 text-blue-700 admin-dark:bg-blue-950/40 admin-dark:text-blue-300',
-  done: 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400',
-  cancelled: 'bg-red-50 text-red-700 admin-dark:bg-red-950/40 admin-dark:text-red-300',
+  shot: AMBER,
+  selected: AMBER,
+  edited: AMBER,
+  graded: AMBER,
+  done: GREEN,
+  delivered: GREEN,
+  declined: RED,
+  cancelled: RED,
 };
-export const statusClass = (status) => STATUS_CLASSES[status] ?? STATUS_CLASSES.draft;
+export const statusClass = (status) => STATUS_CLASSES[status] ?? GREY;
+
+/** Where the payment is: open, invoiced or paid. */
+export const paymentOf = (commission) => (commission.paidAt ? 'paid' : commission.invoicedAt ? 'invoiced' : 'open');
 
 /** € 2.450,50 */
 export const formatMoney = (amount, lang) =>
