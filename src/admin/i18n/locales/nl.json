@@ -755,12 +755,12 @@
     "page": "Verstuurd vanaf",
     "client": "Klant",
     "linkedBy": {
-      "vat": "Automatisch gekoppeld via het btw-nummer",
-      "email": "Automatisch gekoppeld via het e-mailadres",
+      "vat": "Gekoppeld via het btw-nummer",
+      "email": "Gekoppeld via het e-mailadres",
       "manual": "Handmatig gekoppeld"
     },
     "unlink": "Ontkoppelen",
-    "noClientYet": "Deze aanvraag hoort nog bij geen enkele klant: er is geen klant met dit btw-nummer of e-mailadres.",
+    "noClientYet": "Deze aanvraag hoort nog bij geen enkele klant: er is geen bedrijf met dit btw-nummer of particulier met dit e-mailadres.",
     "createClient": "Klant aanmaken",
     "linkExisting": "Of koppel aan een bestaande klant",
     "findClient": "Zoek een klant",
@@ -768,7 +768,14 @@
     "convertedTo": "Deze aanvraag werd omgezet naar deze commissie.",
     "convert": "Omzetten naar commissie",
     "convertHint": "Maak van deze aanvraag een commissie met een eerste opdracht, ingevuld met de gevraagde dagen. De aanvraag wordt dan als omgezet getoond.",
-    "convertNeedsClient": "Koppel eerst een klant (hierboven) om deze aanvraag om te zetten naar een commissie."
+    "convertNeedsClient": "Koppel eerst een klant (hierboven) om deze aanvraag om te zetten naar een commissie.",
+    "suggested_one": "Dit lijkt een bestaande klant",
+    "suggested_other": "Dit lijken bestaande klanten",
+    "matchedBy": {
+      "vat": "Bedrijf met hetzelfde btw-nummer",
+      "email": "Particulier met hetzelfde e-mailadres"
+    },
+    "link": "Koppelen"
   },
   "commissions": {
     "title": "Commissies",

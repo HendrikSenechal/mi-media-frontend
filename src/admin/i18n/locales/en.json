@@ -755,12 +755,12 @@
     "page": "Sent from",
     "client": "Client",
     "linkedBy": {
-      "vat": "Linked automatically by VAT number",
-      "email": "Linked automatically by email",
-      "manual": "Linked by hand"
+      "vat": "Linked by VAT number",
+      "email": "Linked by email",
+      "manual": "Linked manually"
     },
     "unlink": "Unlink",
-    "noClientYet": "This request doesn't belong to a client yet: no client has this VAT number or email.",
+    "noClientYet": "This request doesn't belong to a client yet: there's no company with this VAT number or private client with this email.",
     "createClient": "Create client",
     "linkExisting": "Or link to an existing client",
     "findClient": "Search a client",
@@ -768,7 +768,14 @@
     "convertedTo": "This request was converted to this commission.",
     "convert": "Convert to commission",
     "convertHint": "Turn this request into a commission with a first assignment, filled in with the requested days. The request then shows as converted.",
-    "convertNeedsClient": "Link a client first (above) to convert this request to a commission."
+    "convertNeedsClient": "Link a client first (above) to convert this request to a commission.",
+    "suggested_one": "This looks like an existing client",
+    "suggested_other": "These look like existing clients",
+    "matchedBy": {
+      "vat": "Company with the same VAT number",
+      "email": "Private client with the same email"
+    },
+    "link": "Link"
   },
   "commissions": {
     "title": "Commissions",

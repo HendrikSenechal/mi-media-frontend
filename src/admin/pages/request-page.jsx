@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { Briefcase, Building2, CalendarClock, Check, Link2, Link2Off, MessageSquare, RotateCcw, Search, Trash2, UserPlus } from 'lucide-react';
+import { Briefcase, Building2, CalendarClock, Check, Link2, Link2Off, MessageSquare, RotateCcw, Search, Sparkles, Trash2, UserPlus, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -75,6 +75,35 @@ function ClientPicker({ onPick, busy }) {
         </ul>
       )}
     </div>
+  );
+}
+
+// A client the request may belong to: the company with its VAT number or a
+// private client with its email, linked with one click
+function Suggestion({ client, onLink, busy }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const TypeIcon = client.type === 'company' ? Building2 : UserRound;
+
+  return (
+    <li className="flex items-center gap-3 rounded-item border border-gold-200/40 bg-gold-200/5 p-3 admin-dark:bg-gold-200/10">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
+        <TypeIcon className="size-4.5 text-neutral-500 admin-dark:text-neutral-300" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <Link to={adminPath(`/klanten/${client.id}`)} className="block truncate font-semibold hover:underline">
+          {client.name}
+        </Link>
+        <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">
+          {t(`requests.matchedBy.${client.matchedBy}`)}
+          {client.city && ` · ${client.city}`}
+        </span>
+      </span>
+      <button type="button" onClick={() => onLink(client)} disabled={busy} className={`${primaryClass} shrink-0`}>
+        <Link2 className="size-4" />
+        {t('requests.link')}
+      </button>
+    </li>
   );
 }
 
@@ -217,8 +246,22 @@ export default function RequestPage() {
               </>
             ) : (
               <>
-                <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noClientYet')}</p>
-                <Link to={`${adminPath('/klanten/nieuw')}?aanvraag=${request.id}`} className={`${primaryClass} self-start`}>
+                {request.suggestions.length > 0 ? (
+                  <div>
+                    <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
+                      <Sparkles className="size-4 text-gold-200" />
+                      {t('requests.suggested', { count: request.suggestions.length })}
+                    </p>
+                    <ul className="flex flex-col gap-2">
+                      {request.suggestions.map((client) => (
+                        <Suggestion key={client.id} client={client} busy={busy} onLink={(picked) => update({ clientId: picked.id })} />
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noClientYet')}</p>
+                )}
+                <Link to={`${adminPath('/klanten/nieuw')}?aanvraag=${request.id}`} className={`${request.suggestions.length > 0 ? secondaryClass : primaryClass} self-start`}>
                   <UserPlus className="size-4" />
                   {t('requests.createClient')}
                 </Link>
