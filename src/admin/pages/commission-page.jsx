@@ -16,7 +16,7 @@ const ClientMap = lazy(() => import('../components/client-map.jsx'));
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
 const dangerClass = `${secondaryClass} hover:border-red-200 hover:bg-red-50! hover:text-red-600 admin-dark:hover:border-red-900 admin-dark:hover:bg-red-950/40! admin-dark:hover:text-red-400`;
-const linkClass = 'text-gold-400 underline-offset-2 hover:underline admin-dark:text-gold-200';
+const linkClass = 'text-gold-200 underline-offset-2 hover:underline';
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients'].some((prefix) => key.startsWith(prefix));
 
 const hasPoint = (location) => location?.latitude !== null && location?.latitude !== undefined && location?.longitude !== null;
@@ -25,8 +25,8 @@ function Badge({ status, children }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(status)}`}>{children}</span>;
 }
 
-// An assignment's employee and price: violet and teal when set, amber while missing
-const PILL_EMPLOYEE = 'bg-violet-50 text-violet-700 admin-dark:bg-violet-950/40 admin-dark:text-violet-300';
+// An assignment's employee and price: the theme's colour and teal when set, amber while missing
+const PILL_EMPLOYEE = 'bg-gold-200/10 text-gold-200 admin-dark:bg-gold-200/15';
 const PILL_PRICE = 'bg-teal-50 text-teal-700 admin-dark:bg-teal-950/40 admin-dark:text-teal-300';
 // The kind of work: outlined, so it doesn't read as a status
 const PILL_CATEGORY = 'border border-neutral-200 text-neutral-700 admin-dark:border-neutral-600 admin-dark:text-neutral-200';
@@ -49,6 +49,22 @@ function Row({ label, children }) {
 // "13 jun., 09:12" for when a step was reached
 const reachedLabel = (value, lang) => new Date(value).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
+// The theme's gradient (gold-100 at 0, 200 at 35%, 300 at 70%, 400 at the
+// end, as bg-gold-gradient) at a point between 0 and 1, as a CSS colour
+const GRADIENT_STOPS = [
+  [0, 'var(--color-gold-100)'],
+  [0.35, 'var(--color-gold-200)'],
+  [0.7, 'var(--color-gold-300)'],
+  [1, 'var(--color-gold-400)'],
+];
+function gradientAt(point) {
+  const end = GRADIENT_STOPS.findIndex(([at]) => at >= point);
+  if (end <= 0) return GRADIENT_STOPS[0][1];
+  const [[from, fromColour], [to, toColour]] = [GRADIENT_STOPS[end - 1], GRADIENT_STOPS[end]];
+  const share = Math.round(((point - from) / (to - from)) * 100);
+  return `color-mix(in srgb, ${toColour} ${share}%, ${fromColour})`;
+}
+
 /**
  * The assignment's track and trace: its production steps in a row, those
  * behind it filled, with when each was reached.
@@ -69,21 +85,24 @@ function Tracking({ assignment }) {
     );
   }
 
+  // The line runs from the first step's centre to the last; its reached part
+  // is the theme's gradient, from the first step to the current one
+  const column = 100 / steps.length;
+
   return (
-    <ol className="grid gap-y-3" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label={t('commissions.tracking')}>
+    <ol className="relative grid gap-y-3" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label={t('commissions.tracking')}>
+      <span className="absolute top-3 h-0.5 -translate-y-1/2 bg-neutral-200 admin-dark:bg-neutral-700" style={{ left: `${column / 2}%`, right: `${column / 2}%` }} />
+      {current > 0 && <span className="absolute top-3 h-0.5 -translate-y-1/2 bg-gold-gradient" style={{ left: `${column / 2}%`, width: `${current * column}%` }} />}
       {steps.map((step, i) => {
         const done = i <= current;
         return (
           <li key={step} className="relative flex flex-col items-center gap-1.5 text-center" aria-current={i === current ? 'step' : undefined}>
-            {/* The line to the previous step */}
-            {i > 0 && (
-              <span className={`absolute top-3 right-1/2 h-0.5 w-full -translate-y-1/2 ${done ? 'bg-gold-300' : 'bg-neutral-200 admin-dark:bg-neutral-700'}`} />
-            )}
             <span
-              // Above the lines on either side
+              // Above the line; a reached step in the gradient's colour at its place
               className={`relative z-10 flex size-6 items-center justify-center rounded-full ${
-                done ? 'bg-gold-300 text-(color:--admin-on-accent)' : 'border-2 border-neutral-200 bg-white admin-dark:border-neutral-700 admin-dark:bg-neutral-800'
+                done ? 'text-(color:--admin-on-accent)' : 'border-2 border-neutral-200 bg-white admin-dark:border-neutral-700 admin-dark:bg-neutral-800'
               } ${i === current ? 'ring-4 ring-gold-300/25' : ''}`}
+              style={done ? { backgroundColor: gradientAt(current ? i / current : 0) } : undefined}
             >
               {done && <Check className="size-3.5" strokeWidth={3} />}
             </span>

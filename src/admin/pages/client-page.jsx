@@ -18,7 +18,7 @@ const ClientMap = lazy(() => import('../components/client-map.jsx'));
 
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
-const linkClass = 'text-gold-400 underline-offset-2 hover:underline admin-dark:text-gold-200';
+const linkClass = 'text-gold-200 underline-offset-2 hover:underline';
 
 // The client's commissions, newest first
 function ClientCommissions({ clientId }) {
