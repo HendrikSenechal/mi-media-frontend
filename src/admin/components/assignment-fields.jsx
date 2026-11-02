@@ -2,27 +2,19 @@ import useSWR from 'swr';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
+import { invalidProps } from '../validation.js';
+import Field from './field.jsx';
 import PeriodsEditor from './periods-editor.jsx';
 import { ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS, stepsOf } from '../commissions.js';
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300';
+  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
 const selectClass =
   'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300';
 const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 
-function Field({ id, label, hint, children }) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
-      {children}
-      {hint && <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{hint}</p>}
-    </div>
-  );
-}
-
 /** One assignment: what kind, who does it, status, price, and its days. */
-export default function AssignmentFields({ values, onChange, idPrefix = 'assignment' }) {
+export default function AssignmentFields({ values, onChange, errors = {}, idPrefix = 'assignment' }) {
   const { t } = useTranslation(ADMIN_NS);
   const { data: employees } = useSWR('commissions/employees', api.getAll);
   const set = (key) => (e) => onChange({ ...values, [key]: e.target.value });
@@ -53,8 +45,8 @@ export default function AssignmentFields({ values, onChange, idPrefix = 'assignm
           })}
         </div>
       </div>
-      <Field id={`${idPrefix}-title`} label={t('commissions.fields.assignmentTitle')}>
-        <input id={`${idPrefix}-title`} value={values.title} onChange={set('title')} maxLength={255} placeholder={t('commissions.assignmentTitleHint')} className={inputClass} />
+      <Field id={`${idPrefix}-title`} label={t('commissions.fields.assignmentTitle')} error={errors.title}>
+        <input id={`${idPrefix}-title`} {...invalidProps(`${idPrefix}-title`, errors.title)} value={values.title} onChange={set('title')} maxLength={255} placeholder={t('commissions.assignmentTitleHint')} className={inputClass} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id={`${idPrefix}-employee`} label={t('commissions.fields.employee')}>
@@ -81,13 +73,13 @@ export default function AssignmentFields({ values, onChange, idPrefix = 'assignm
         <textarea id={`${idPrefix}-description`} rows={3} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={`${idPrefix}-amount`} label={t('commissions.fields.amount')} hint={t('commissions.amountHint')}>
-          <input id={`${idPrefix}-amount`} type="number" min="0" step="0.01" value={values.amount} onChange={set('amount')} className={inputClass} />
+        <Field id={`${idPrefix}-amount`} label={t('commissions.fields.amount')} hint={t('commissions.amountHint')} error={errors.amount}>
+          <input id={`${idPrefix}-amount`} {...invalidProps(`${idPrefix}-amount`, errors.amount)} type="number" min="0" step="0.01" value={values.amount} onChange={set('amount')} className={inputClass} />
         </Field>
       </div>
       <div>
         <p className="mb-2 text-sm font-semibold">{t('commissions.fields.periods')}</p>
-        <PeriodsEditor periods={values.periods} onChange={(periods) => onChange({ ...values, periods })} />
+        <PeriodsEditor periods={values.periods} onChange={(periods) => onChange({ ...values, periods })} errors={errors} idPrefix={idPrefix} />
       </div>
     </div>
   );

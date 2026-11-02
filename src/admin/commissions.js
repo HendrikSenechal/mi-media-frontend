@@ -1,4 +1,5 @@
 import { Camera, Clapperboard, Video } from 'lucide-react';
+import { isAmount } from './validation.js';
 
 // Shared by the commission screens (Commissies), the client and the request.
 
@@ -146,11 +147,28 @@ export const assignmentToInput = (values) => ({
   periods: values.periods.map(periodToInput),
 });
 
-/** What's wrong with the values (a translation key), or null. */
-export function assignmentError(values) {
-  if (!values.title.trim()) return 'commissions.errors.assignmentTitle';
-  if (!values.periods.length) return 'commissions.errors.noPeriods';
-  if (values.periods.some((p) => !p.startAt || !p.endAt)) return 'commissions.errors.periodTimes';
-  if (values.periods.some((p) => p.endAt <= p.startAt)) return 'commissions.errors.endBeforeStart';
-  return null;
+/**
+ * What's wrong with an assignment's values, by field (translation keys).
+ * A period's start and end are `start0`, `end0`, `start1`...
+ */
+export function assignmentErrors(values) {
+  const errors = {};
+  if (!values.title.trim()) errors.title = 'commissions.errors.assignmentTitle';
+  if (values.amount !== '' && values.amount !== null && !isAmount(values.amount)) errors.amount = 'commissions.errors.amount';
+  if (!values.periods.length) errors.periods = 'commissions.errors.noPeriods';
+  values.periods.forEach((period, i) => {
+    if (!period.startAt) errors[`start${i}`] = 'commissions.errors.startMissing';
+    if (!period.endAt) errors[`end${i}`] = 'commissions.errors.endMissing';
+    else if (period.startAt && period.endAt <= period.startAt) errors[`end${i}`] = 'commissions.errors.endBeforeStart';
+  });
+  return errors;
+}
+
+/** What's wrong with a commission's values, by field (translation keys). */
+export function commissionErrors(values) {
+  const errors = {};
+  if (!values.client) errors.client = 'commissions.errors.client';
+  if (!values.title.trim()) errors.title = 'commissions.errors.title';
+  if (values.paidAt && values.invoicedAt && values.paidAt < values.invoicedAt) errors.paidAt = 'commissions.errors.paidBeforeInvoiced';
+  return errors;
 }

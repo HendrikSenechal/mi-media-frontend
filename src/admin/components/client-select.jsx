@@ -6,10 +6,10 @@ import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 outline-none transition focus:border-gold-300';
+  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-3 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
 
 /** Pick a client by searching; `value` is { id, name } or null. */
-export default function ClientSelect({ value, onChange, disabled }) {
+export default function ClientSelect({ id, invalid, value, onChange, disabled }) {
   const { t } = useTranslation(ADMIN_NS);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -38,7 +38,7 @@ export default function ClientSelect({ value, onChange, disabled }) {
   return (
     <div className="relative">
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
-      <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('requests.findClient')} aria-label={t('requests.findClient')} className={inputClass} />
+      <input id={id} {...invalid} type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('requests.findClient')} aria-label={t('requests.findClient')} className={inputClass} />
       {query && clients && (
         <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 py-1 shadow-lg">
           {clients.length === 0 && <li className="px-3 py-2 text-sm text-neutral-500">{t('clients.noneFound')}</li>}

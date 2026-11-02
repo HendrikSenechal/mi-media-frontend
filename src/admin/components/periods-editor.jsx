@@ -1,15 +1,25 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
+import { errorId, invalidProps } from '../validation.js';
 import { addHours, newPeriod } from '../commissions.js';
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-gold-300';
+  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
 const smallButton =
   'flex cursor-pointer items-center gap-1.5 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-3 py-1 text-xs font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
 
-/** The days or periods of an assignment: start and end (local date and time). */
-export default function PeriodsEditor({ periods, onChange }) {
+function PeriodError({ id, error }) {
+  const { t } = useTranslation(ADMIN_NS);
+  if (!error) return null;
+  return <p id={errorId(id)} className="mt-1 text-xs text-red-600 admin-dark:text-red-400">{t(error)}</p>;
+}
+
+/**
+ * The days or periods of an assignment: start and end (local date and time).
+ * `errors` holds the form's errors: `periods`, and `start0`, `end0`...
+ */
+export default function PeriodsEditor({ periods, onChange, errors = {}, idPrefix = 'assignment' }) {
   const { t } = useTranslation(ADMIN_NS);
 
   const update = (index, changes) => onChange(periods.map((period, i) => (i === index ? { ...period, ...changes } : period)));
@@ -19,7 +29,11 @@ export default function PeriodsEditor({ periods, onChange }) {
   return (
     <div className="flex flex-col gap-3">
       {periods.map((period, index) => {
-        const invalid = period.endAt && period.startAt && period.endAt <= period.startAt;
+        // An end before its start shows at once, the rest when saving
+        const startError = errors[`start${index}`];
+        const endError = errors[`end${index}`] ?? (period.endAt && period.startAt && period.endAt <= period.startAt ? 'commissions.errors.endBeforeStart' : null);
+        const startId = `${idPrefix}-start-${index}`;
+        const endId = `${idPrefix}-end-${index}`;
         return (
           <div key={index} className="flex flex-col gap-3 rounded-item border border-neutral-200 admin-dark:border-neutral-700 p-4">
             <div className="flex items-center justify-between gap-2">
@@ -31,9 +45,11 @@ export default function PeriodsEditor({ periods, onChange }) {
               )}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold">{t('commissions.start')}</span>
+              <div>
+                <label htmlFor={startId} className="mb-1 block text-xs font-semibold">{t('commissions.start')}</label>
                 <input
+                  id={startId}
+                  {...invalidProps(startId, startError)}
                   type="datetime-local"
                   value={period.startAt}
                   onChange={(e) => {
@@ -44,16 +60,18 @@ export default function PeriodsEditor({ periods, onChange }) {
                   }}
                   className={inputClass}
                 />
-              </label>
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold">{t('commissions.end')}</span>
-                <input type="datetime-local" value={period.endAt} onChange={(e) => update(index, { endAt: e.target.value })} className={`${inputClass} ${invalid ? 'border-red-500!' : ''}`} />
-              </label>
+                <PeriodError id={startId} error={startError} />
+              </div>
+              <div>
+                <label htmlFor={endId} className="mb-1 block text-xs font-semibold">{t('commissions.end')}</label>
+                <input id={endId} {...invalidProps(endId, endError)} type="datetime-local" value={period.endAt} onChange={(e) => update(index, { endAt: e.target.value })} className={inputClass} />
+                <PeriodError id={endId} error={endError} />
+              </div>
             </div>
-            {invalid && <p className="-mt-2 text-xs text-red-600 admin-dark:text-red-400">{t('commissions.errors.endBeforeStart')}</p>}
           </div>
         );
       })}
+      {errors.periods && <p className="text-sm text-red-600 admin-dark:text-red-400">{t(errors.periods)}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={add} className={smallButton}>
           <Plus className="size-3.5" />

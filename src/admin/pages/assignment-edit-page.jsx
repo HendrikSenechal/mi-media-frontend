@@ -8,7 +8,8 @@ import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { assignmentError, assignmentToInput, assignmentToValues, newPeriod, periodsFromRequest } from '../commissions.js';
+import { useFieldErrors } from '../validation.js';
+import { assignmentErrors, assignmentToInput, assignmentToValues, newPeriod, periodsFromRequest } from '../commissions.js';
 
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'clients'].some((prefix) => key.startsWith(prefix));
 
@@ -26,15 +27,12 @@ function AssignmentForm({ commission, assignment, request }) {
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const { errors, check } = useFieldErrors(assignmentErrors, values);
   const backTo = adminPath(`/commissies/${commission.id}`);
 
   const submit = async (e) => {
     e.preventDefault();
-    const problem = assignmentError(values);
-    if (problem) {
-      setError(t(problem));
-      return;
-    }
+    if (!check()) return;
     setSaving(true);
     setError(null);
     try {
@@ -71,7 +69,7 @@ function AssignmentForm({ commission, assignment, request }) {
       {error && <ErrorMessage error={error} />}
 
       <section className="max-w-4xl rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <AssignmentFields values={values} onChange={setValues} />
+        <AssignmentFields values={values} onChange={setValues} errors={errors} />
       </section>
     </form>
   );

@@ -581,9 +581,13 @@
     "repeatPassword": "Repeat the password",
     "setPassword": "Set password",
     "errors": {
-      "required": "Fill in first name, last name and email address.",
       "passwordLength": "The password needs at least {{count}} characters.",
-      "passwordMatch": "The passwords don't match."
+      "passwordMatch": "The passwords don't match.",
+      "name": "Fill in a first name.",
+      "lastname": "Fill in a last name.",
+      "email": "Fill in an email address.",
+      "emailInvalid": "This is not a valid email address.",
+      "emailTaken": "This email address is already in use."
     },
     "adminOnly": "Only administrators and managers can manage users.",
     "managerAdmin": "Managers can't change administrators",
@@ -707,7 +711,9 @@
       "enterprise": "This is not a valid Belgian enterprise number.",
       "enterpriseTaken": "This enterprise number already belongs to another client.",
       "telephone": "This is not a valid phone number.",
-      "website": "This is not a valid website address."
+      "website": "This is not a valid website address.",
+      "email": "This is not a valid email address.",
+      "postalCode": "This postal code doesn't match the chosen country."
     },
     "fromRequest": "New client from {{name}}'s request. Check the details and pick the address from the search list; saving links the request to this client.",
     "photo": {
@@ -855,10 +861,13 @@
       "client": "Pick a client.",
       "title": "Fill in a title.",
       "noPeriods": "An assignment has at least one day or period.",
-      "periodTimes": "Fill in a start and an end for every day.",
       "endBeforeStart": "The end must be after the start.",
       "locationName": "Give the location a name.",
-      "assignmentTitle": "Give the assignment a title."
+      "assignmentTitle": "Give the assignment a title.",
+      "amount": "Enter an amount of 0 or more, with at most two decimals.",
+      "startMissing": "Fill in a start.",
+      "endMissing": "Fill in an end.",
+      "paidBeforeInvoiced": "The payment can't be before the invoice."
     },
     "assignmentTypes": {
       "photo": "Photo",

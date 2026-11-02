@@ -6,10 +6,12 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AddressSearch from '../components/address-search.jsx';
 import ErrorMessage from '../components/error-message.jsx';
+import Field from '../components/field.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { clientErrorKey, formatEnterpriseNumber, formatTelephone } from '../clients.js';
+import { clientErrors, clientFieldError, formatEnterpriseNumber, formatTelephone } from '../clients.js';
+import { invalidProps, useFieldErrors } from '../validation.js';
 import { clientFromRequest, requestName } from '../requests.js';
 
 const COUNTRIES = ['BE', 'NL', 'FR', 'DE', 'LU'];
@@ -34,19 +36,9 @@ const EMPTY = {
 };
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300';
+  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
 const selectClass =
   'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300';
-
-function Field({ id, label, hint, className = '', children }) {
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
-      {children}
-      {hint && <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{hint}</p>}
-    </div>
-  );
-}
 
 // The saved client as form values (empty strings instead of null)
 const toValues = (client) =>
@@ -69,6 +61,7 @@ function ClientForm({ client, fromRequest }) {
   const [values, setValues] = useState(client ? toValues(client) : { ...EMPTY, ...(fromRequest && clientFromRequest(fromRequest)) });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const { errors, check, setServerError } = useFieldErrors(clientErrors, values);
   const company = values.type === 'company';
   const hasLocation = values.latitude !== null && values.longitude !== null;
 
@@ -91,10 +84,7 @@ function ClientForm({ client, fromRequest }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!values.name.trim()) {
-      setError(t('clients.errors.name'));
-      return;
-    }
+    if (!check()) return;
     setSaving(true);
     setError(null);
     // Company-only fields are emptied for a private person; an empty field
@@ -114,8 +104,10 @@ function ClientForm({ client, fromRequest }) {
       await mutate((key) => typeof key === 'string' && (key.startsWith('clients') || key.startsWith('requests')), undefined, { revalidate: true });
       navigate(adminPath(`/klanten/${saved.id}`), { replace: true });
     } catch (err) {
-      const key = clientErrorKey(err);
-      setError(key ? t(key) : err);
+      // A mistake in one field shows there; anything else above the form
+      const fieldError = clientFieldError(err);
+      if (fieldError) setServerError(...fieldError);
+      else setError(err);
       setSaving(false);
     }
   };
@@ -175,8 +167,8 @@ function ClientForm({ client, fromRequest }) {
             })}
           </div>
 
-          <Field id="client-name" label={company ? t('clients.fields.companyName') : t('clients.fields.privateName')}>
-            <input id="client-name" value={values.name} onChange={set('name')} maxLength={255} className={inputClass} />
+          <Field id="client-name" label={company ? t('clients.fields.companyName') : t('clients.fields.privateName')} error={errors.name}>
+            <input id="client-name" {...invalidProps('client-name', errors.name)} value={values.name} onChange={set('name')} maxLength={255} className={inputClass} />
           </Field>
           {company && (
             <Field id="client-contact" label={t('clients.fields.contactName')}>
@@ -184,20 +176,20 @@ function ClientForm({ client, fromRequest }) {
             </Field>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="client-email" label={t('clients.fields.email')}>
-              <input id="client-email" type="email" value={values.email} onChange={set('email')} maxLength={255} className={inputClass} />
+            <Field id="client-email" label={t('clients.fields.email')} error={errors.email}>
+              <input id="client-email" {...invalidProps('client-email', errors.email)} type="email" value={values.email} onChange={set('email')} maxLength={255} className={inputClass} />
             </Field>
-            <Field id="client-phone" label={t('clients.fields.telephone')}>
-              <input id="client-phone" type="tel" value={values.telephone} onChange={set('telephone')} maxLength={30} placeholder="09 123 45 67" className={inputClass} />
+            <Field id="client-phone" label={t('clients.fields.telephone')} error={errors.telephone}>
+              <input id="client-phone" {...invalidProps('client-phone', errors.telephone)} type="tel" value={values.telephone} onChange={set('telephone')} maxLength={30} placeholder="09 123 45 67" className={inputClass} />
             </Field>
           </div>
           {company && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field id="client-website" label={t('clients.fields.website')}>
-                <input id="client-website" value={values.website} onChange={set('website')} maxLength={255} placeholder="mircophoto.com" className={inputClass} />
+              <Field id="client-website" label={t('clients.fields.website')} error={errors.website}>
+                <input id="client-website" {...invalidProps('client-website', errors.website)} value={values.website} onChange={set('website')} maxLength={255} placeholder="mircophoto.com" className={inputClass} />
               </Field>
-              <Field id="client-enterprise" label={t('clients.fields.enterpriseNumber')}>
-                <input id="client-enterprise" value={values.enterpriseNumber} onChange={set('enterpriseNumber')} maxLength={20} placeholder="0123.456.749" className={inputClass} />
+              <Field id="client-enterprise" label={t('clients.fields.enterpriseNumber')} error={errors.enterpriseNumber}>
+                <input id="client-enterprise" {...invalidProps('client-enterprise', errors.enterpriseNumber)} value={values.enterpriseNumber} onChange={set('enterpriseNumber')} maxLength={20} placeholder="0123.456.749" className={inputClass} />
               </Field>
             </div>
           )}
@@ -222,8 +214,8 @@ function ClientForm({ client, fromRequest }) {
             </Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-[7rem_minmax(0,1fr)_8rem]">
-            <Field id="client-postal" label={t('clients.fields.postalCode')}>
-              <input id="client-postal" value={values.postalCode} onChange={setAddress('postalCode')} maxLength={20} className={inputClass} />
+            <Field id="client-postal" label={t('clients.fields.postalCode')} error={errors.postalCode}>
+              <input id="client-postal" {...invalidProps('client-postal', errors.postalCode)} value={values.postalCode} onChange={setAddress('postalCode')} maxLength={20} className={inputClass} />
             </Field>
             <Field id="client-city" label={t('clients.fields.city')}>
               <input id="client-city" value={values.city} onChange={setAddress('city')} maxLength={255} className={inputClass} />

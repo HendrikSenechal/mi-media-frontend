@@ -5,15 +5,17 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
 import ErrorMessage from '../components/error-message.jsx';
+import Field from '../components/field.jsx';
 import Loader from '../components/loader.jsx';
 import UserAvatar from '../components/user-avatar.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { ROLES, canManageUsers } from '../roles.js';
+import { invalidProps, isEmail, useFieldErrors } from '../validation.js';
 
 const MIN_PASSWORD = 8;
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900';
+  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
 // A solid background, not the inputs' transparent one: otherwise Chrome
 // shows the option list white with white text in dark mode
 const selectClass =
@@ -26,13 +28,22 @@ const secondaryClass =
 const actionClass =
   'flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-neutral-500 admin-dark:text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-900 admin-dark:hover:bg-white/10 admin-dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
 
-function Field({ id, label, children }) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
-      {children}
-    </div>
-  );
+// What's wrong with an account's details, by field (translation keys)
+function userErrors(values, creating) {
+  const errors = {};
+  if (!values.name.trim()) errors.name = 'users.errors.name';
+  if (!values.lastname.trim()) errors.lastname = 'users.errors.lastname';
+  if (!values.email.trim()) errors.email = 'users.errors.email';
+  else if (!isEmail(values.email)) errors.email = 'users.errors.emailInvalid';
+  if (creating && values.password.length < MIN_PASSWORD) errors.password = ['users.errors.passwordLength', { count: MIN_PASSWORD }];
+  return errors;
+}
+
+function passwordErrors({ password, repeat }) {
+  const errors = {};
+  if (password.length < MIN_PASSWORD) errors.password = ['users.errors.passwordLength', { count: MIN_PASSWORD }];
+  if (repeat !== password) errors.repeat = 'users.errors.passwordMatch';
+  return errors;
 }
 
 /**
@@ -92,19 +103,14 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const { errors, check, setServerError } = useFieldErrors((v) => userErrors(v, creating), values);
   const roles = manager ? ROLES.filter((role) => role !== 'ADMINISTRATOR') : ROLES;
   const lockActive = self || (manager && user?.role === 'MANAGER');
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
-  const missing = !values.name.trim() || !values.lastname.trim() || !values.email.trim();
-  const shortPassword = creating && values.password.length < MIN_PASSWORD;
-
   const submit = async (e) => {
     e.preventDefault();
-    if (missing || shortPassword) {
-      setError(t(missing ? 'users.errors.required' : 'users.errors.passwordLength', { count: MIN_PASSWORD }));
-      return;
-    }
+    if (!check()) return;
     setSaving(true);
     setError(null);
     try {
@@ -114,7 +120,8 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
       await onSaved();
       onClose();
     } catch (err) {
-      setError(err);
+      if (err?.response?.status === 409) setServerError('email', 'users.errors.emailTaken');
+      else setError(err);
       setSaving(false);
     }
   };
@@ -122,28 +129,26 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
   return (
     <Dialog title={t(creating ? 'users.createTitle' : 'users.editTitle')} onClose={onClose} busy={saving} onSubmit={submit}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="user-name" label={t('settings.account.name')}>
-          <input id="user-name" value={values.name} onChange={set('name')} autoComplete="off" className={inputClass} />
+        <Field id="user-name" label={t('settings.account.name')} error={errors.name}>
+          <input id="user-name" {...invalidProps('user-name', errors.name)} value={values.name} onChange={set('name')} autoComplete="off" className={inputClass} />
         </Field>
-        <Field id="user-lastname" label={t('settings.account.lastname')}>
-          <input id="user-lastname" value={values.lastname} onChange={set('lastname')} autoComplete="off" className={inputClass} />
+        <Field id="user-lastname" label={t('settings.account.lastname')} error={errors.lastname}>
+          <input id="user-lastname" {...invalidProps('user-lastname', errors.lastname)} value={values.lastname} onChange={set('lastname')} autoComplete="off" className={inputClass} />
         </Field>
       </div>
-      <Field id="user-email" label={t('settings.account.email')}>
-        <input id="user-email" type="email" value={values.email} onChange={set('email')} autoComplete="off" className={inputClass} />
+      <Field id="user-email" label={t('settings.account.email')} error={errors.email}>
+        <input id="user-email" {...invalidProps('user-email', errors.email)} type="email" value={values.email} onChange={set('email')} autoComplete="off" className={inputClass} />
       </Field>
-      <Field id="user-role" label={t('users.role')}>
+      <Field id="user-role" label={t('users.role')} hint={self && t('users.selfRole')}>
         <select id="user-role" value={values.role} onChange={set('role')} disabled={self} className={selectClass}>
           {roles.map((role) => (
             <option key={role} value={role} className={optionClass}>{t(`roles.${role}`)}</option>
           ))}
         </select>
-        {self && <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{t('users.selfRole')}</p>}
       </Field>
       {creating ? (
-        <Field id="user-password" label={t('users.password')}>
-          <input id="user-password" type="password" value={values.password} onChange={set('password')} autoComplete="new-password" className={inputClass} />
-          <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{t('users.passwordHint', { count: MIN_PASSWORD })}</p>
+        <Field id="user-password" label={t('users.password')} hint={t('users.passwordHint', { count: MIN_PASSWORD })} error={errors.password}>
+          <input id="user-password" {...invalidProps('user-password', errors.password)} type="password" value={values.password} onChange={set('password')} autoComplete="new-password" className={inputClass} />
         </Field>
       ) : (
         <div>
@@ -169,34 +174,33 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
 // A new password for another account
 function PasswordDialog({ user, onClose }) {
   const { t } = useTranslation(ADMIN_NS);
-  const [password, setPassword] = useState('');
-  const [repeat, setRepeat] = useState('');
+  const [values, setValues] = useState({ password: '', repeat: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const { errors, check } = useFieldErrors(passwordErrors, values);
+  const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
 
   const submit = async (e) => {
     e.preventDefault();
-    if (password.length < MIN_PASSWORD) return setError(t('users.errors.passwordLength', { count: MIN_PASSWORD }));
-    if (password !== repeat) return setError(t('users.errors.passwordMatch'));
+    if (!check()) return;
     setSaving(true);
     setError(null);
     try {
-      await api.put(`users/${user.id}/password`, { arg: { newPassword: password } });
+      await api.put(`users/${user.id}/password`, { arg: { newPassword: values.password } });
       onClose();
     } catch (err) {
       setError(err);
       setSaving(false);
     }
-    return undefined;
   };
 
   return (
     <Dialog title={t('users.passwordTitle', { name: `${user.name} ${user.lastname}` })} onClose={onClose} busy={saving} onSubmit={submit}>
-      <Field id="new-password" label={t('users.newPassword')}>
-        <input id="new-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" className={inputClass} />
+      <Field id="new-password" label={t('users.newPassword')} hint={t('users.passwordHint', { count: MIN_PASSWORD })} error={errors.password}>
+        <input id="new-password" {...invalidProps('new-password', errors.password)} type="password" value={values.password} onChange={set('password')} autoComplete="new-password" className={inputClass} />
       </Field>
-      <Field id="repeat-password" label={t('users.repeatPassword')}>
-        <input id="repeat-password" type="password" value={repeat} onChange={(e) => setRepeat(e.target.value)} autoComplete="new-password" className={inputClass} />
+      <Field id="repeat-password" label={t('users.repeatPassword')} error={errors.repeat}>
+        <input id="repeat-password" {...invalidProps('repeat-password', errors.repeat)} type="password" value={values.repeat} onChange={set('repeat')} autoComplete="new-password" className={inputClass} />
       </Field>
       {error && <ErrorMessage error={error} />}
       <div className="flex flex-wrap justify-end gap-3">

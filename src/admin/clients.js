@@ -1,4 +1,5 @@
 // Shared by the client screens (Klanten): how a client's details are shown.
+import { isEmail, isEnterpriseNumber, isPostalCode, isTelephone, isWebsite } from './validation.js';
 
 /** "Veldstraat 12, 9000 Gent" (plus the country when it isn't Belgium). */
 export function formatAddress(client) {
@@ -37,13 +38,30 @@ export function routeUrl(client) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
 }
 
-/** A backend error as a translation key, for the client form. */
-export function clientErrorKey(error) {
+/** A backend error as [field, translation key], for the client form. */
+export function clientFieldError(error) {
   const status = error?.response?.status;
-  const message = error?.response?.data?.message ?? '';
-  if (status === 409) return 'clients.errors.enterpriseTaken';
-  if (/enterprise/i.test(message)) return 'clients.errors.enterprise';
-  if (/phone/i.test(message)) return 'clients.errors.telephone';
-  if (/website/i.test(message)) return 'clients.errors.website';
+  const message = String(error?.response?.data?.message ?? '');
+  if (status === 409) return ['enterpriseNumber', 'clients.errors.enterpriseTaken'];
+  if (/enterprise/i.test(message)) return ['enterpriseNumber', 'clients.errors.enterprise'];
+  if (/phone/i.test(message)) return ['telephone', 'clients.errors.telephone'];
+  if (/website/i.test(message)) return ['website', 'clients.errors.website'];
+  if (/email/i.test(message)) return ['email', 'clients.errors.email'];
   return null;
+}
+
+/** What's wrong with the client form's values, by field (translation keys). */
+export function clientErrors(values) {
+  const company = values.type === 'company';
+  const filled = (key) => values[key].trim() !== '';
+  const errors = {};
+  if (!filled('name')) errors.name = 'clients.errors.name';
+  if (filled('email') && !isEmail(values.email)) errors.email = 'clients.errors.email';
+  if (filled('telephone') && !isTelephone(values.telephone)) errors.telephone = 'clients.errors.telephone';
+  if (company && filled('website') && !isWebsite(values.website)) errors.website = 'clients.errors.website';
+  if (company && filled('enterpriseNumber') && !isEnterpriseNumber(values.enterpriseNumber)) {
+    errors.enterpriseNumber = 'clients.errors.enterprise';
+  }
+  if (filled('postalCode') && !isPostalCode(values.postalCode, values.country)) errors.postalCode = 'clients.errors.postalCode';
+  return errors;
 }

@@ -581,9 +581,13 @@
     "repeatPassword": "Herhaal het wachtwoord",
     "setPassword": "Wachtwoord instellen",
     "errors": {
-      "required": "Vul voornaam, achternaam en e-mailadres in.",
       "passwordLength": "Het wachtwoord moet minstens {{count}} tekens lang zijn.",
-      "passwordMatch": "De wachtwoorden zijn niet gelijk."
+      "passwordMatch": "De wachtwoorden zijn niet gelijk.",
+      "name": "Vul een voornaam in.",
+      "lastname": "Vul een achternaam in.",
+      "email": "Vul een e-mailadres in.",
+      "emailInvalid": "Dit is geen geldig e-mailadres.",
+      "emailTaken": "Dit e-mailadres is al in gebruik."
     },
     "adminOnly": "Alleen beheerders en managers kunnen gebruikers beheren.",
     "managerAdmin": "Managers kunnen beheerders niet wijzigen",
@@ -707,7 +711,9 @@
       "enterprise": "Dit is geen geldig Belgisch ondernemingsnummer.",
       "enterpriseTaken": "Dit ondernemingsnummer hoort al bij een andere klant.",
       "telephone": "Dit is geen geldig telefoonnummer.",
-      "website": "Dit is geen geldig websiteadres."
+      "website": "Dit is geen geldig websiteadres.",
+      "email": "Dit is geen geldig e-mailadres.",
+      "postalCode": "Deze postcode past niet bij het gekozen land."
     },
     "fromRequest": "Nieuwe klant uit de aanvraag van {{name}}. Controleer de gegevens en kies het adres uit de zoeklijst; bij het opslaan wordt de aanvraag aan deze klant gekoppeld.",
     "photo": {
@@ -855,10 +861,13 @@
       "client": "Kies een klant.",
       "title": "Vul een titel in.",
       "noPeriods": "Een opdracht heeft minstens één dag of periode.",
-      "periodTimes": "Vul bij elke dag een begin en een einde in.",
       "endBeforeStart": "Het einde moet na het begin liggen.",
       "locationName": "Geef de locatie een naam.",
-      "assignmentTitle": "Geef de opdracht een titel."
+      "assignmentTitle": "Geef de opdracht een titel.",
+      "amount": "Vul een bedrag in van 0 of meer, met hoogstens twee cijfers na de komma.",
+      "startMissing": "Vul een begin in.",
+      "endMissing": "Vul een einde in.",
+      "paidBeforeInvoiced": "De betaling kan niet voor de factuur liggen."
     },
     "assignmentTypes": {
       "photo": "Foto",

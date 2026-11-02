@@ -6,30 +6,22 @@ import * as api from '../api/index.js';
 import ClientSelect from '../components/client-select.jsx';
 import CommissionLocation from '../components/commission-location.jsx';
 import ErrorMessage from '../components/error-message.jsx';
+import Field from '../components/field.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { CATEGORIES, COMMISSION_STATUSES, categoryFromPage } from '../commissions.js';
+import { CATEGORIES, COMMISSION_STATUSES, categoryFromPage, commissionErrors } from '../commissions.js';
+import { invalidProps, useFieldErrors } from '../validation.js';
 import { requestName } from '../requests.js';
 
 const inputClass =
-  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300';
+  'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
 const selectClass =
   'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300';
 const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 
 // Every cached list or view that a commission shows up in
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients'].some((prefix) => key.startsWith(prefix));
-
-function Field({ id, label, hint, children }) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
-      {children}
-      {hint && <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{hint}</p>}
-    </div>
-  );
-}
 
 const toValues = (commission) => ({
   client: commission.client,
@@ -65,20 +57,13 @@ function CommissionForm({ commission, request, client }) {
   const [values, setValues] = useState(commission ? toValues(commission) : startValues(request, client));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const { errors, check } = useFieldErrors(commissionErrors, values);
 
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
 
   const submit = async (e) => {
     e.preventDefault();
-    const problem = !values.client
-      ? 'commissions.errors.client'
-      : !values.title.trim()
-        ? 'commissions.errors.title'
-        : null;
-    if (problem) {
-      setError(t(problem));
-      return;
-    }
+    if (!check()) return;
     setSaving(true);
     setError(null);
     const body = {
@@ -131,12 +116,12 @@ function CommissionForm({ commission, request, client }) {
       <section className="grid gap-6 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
           <h2 className="text-lg font-bold">{t('commissions.commission')}</h2>
-          <Field id="commission-client" label={t('commissions.fields.client')}>
-            <ClientSelect value={values.client} onChange={(c) => setValues((v) => ({ ...v, client: c }))} disabled={Boolean(request?.client)} />
+          <Field id="commission-client" label={t('commissions.fields.client')} error={errors.client}>
+            <ClientSelect id="commission-client" invalid={invalidProps('commission-client', errors.client)} value={values.client} onChange={(c) => setValues((v) => ({ ...v, client: c }))} disabled={Boolean(request?.client)} />
           </Field>
 
-          <Field id="commission-title" label={t('commissions.fields.title')}>
-            <input id="commission-title" value={values.title} onChange={set('title')} maxLength={255} className={inputClass} />
+          <Field id="commission-title" label={t('commissions.fields.title')} error={errors.title}>
+            <input id="commission-title" {...invalidProps('commission-title', errors.title)} value={values.title} onChange={set('title')} maxLength={255} className={inputClass} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="commission-category" label={t('commissions.fields.category')}>
@@ -160,8 +145,8 @@ function CommissionForm({ commission, request, client }) {
               <Field id="commission-invoiced" label={t('commissions.fields.invoicedAt')}>
                 <input id="commission-invoiced" type="date" value={values.invoicedAt} onChange={set('invoicedAt')} className={inputClass} />
               </Field>
-              <Field id="commission-paid" label={t('commissions.fields.paidAt')}>
-                <input id="commission-paid" type="date" value={values.paidAt} onChange={set('paidAt')} className={inputClass} />
+              <Field id="commission-paid" label={t('commissions.fields.paidAt')} error={errors.paidAt}>
+                <input id="commission-paid" {...invalidProps('commission-paid', errors.paidAt)} type="date" value={values.paidAt} onChange={set('paidAt')} className={inputClass} />
               </Field>
             </div>
           )}
