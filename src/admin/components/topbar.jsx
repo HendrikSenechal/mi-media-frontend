@@ -72,6 +72,12 @@ export default function Topbar({ onOpenMenu }) {
     path: `/${[lang, ...pathParts.slice(0, part === 'opdrachten' ? index : index + 1)].join('/')}`,
   }));
 
+  // The browser tab names the screen: Snap - Dashboard
+  const pageLabel = breadcrumbItems.at(-1)?.label;
+  useEffect(() => {
+    document.title = pageLabel ? `${t('title')} - ${pageLabel}` : t('title');
+  }, [t, pageLabel]);
+
   // Close the profile menu on a click outside it or with Escape
   useEffect(() => {
     if (!menuOpen) return;

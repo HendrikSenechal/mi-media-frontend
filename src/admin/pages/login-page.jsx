@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +22,10 @@ export default function LoginPage() {
   // Errors are kept as translation keys, so they follow a language switch
   const [submitError, setSubmitError] = useState(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = `${t('title')} - ${t('login.submit')}`;
+  }, [t]);
 
   const [searchParams] = useSearchParams();
   const adminPath = useAdminPath();

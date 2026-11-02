@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { AuthProvider } from './contexts/auth-context.jsx';
 import { useAuth } from './contexts/auth.js';
-import { ADMIN_LANGUAGES, ADMIN_NS, setAdminLanguage } from './i18n/index.js';
+import { ADMIN_LANGUAGES, setAdminLanguage } from './i18n/index.js';
 import { withLang } from './paths.js';
 import { startWebappPwa } from './pwa.js';
 import { applyMode, applyTheme, clearTheme, readCachedMode, readCachedTheme } from './theme.js';
@@ -70,11 +69,7 @@ export default function AdminRoot() {
     if (supported) setAdminLanguage(lang);
   }, [lang, supported]);
 
-  const { t, i18n } = useTranslation(ADMIN_NS);
-
-  useEffect(() => {
-    document.title = t('title');
-  }, [t, i18n.resolvedLanguage]);
+  // The tab's title (Snap - Dashboard) is set by the topbar or login screen
 
   // The webapp's own icon in the browser tab is set by applyLook; the site's
   // (read before that first ran) comes back when leaving the webapp
