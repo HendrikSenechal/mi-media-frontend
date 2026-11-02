@@ -223,7 +223,8 @@ export default function RequestPage() {
         </div>
 
         <div className="flex flex-col gap-4 self-start">
-          <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          {/* Without a match the button follows the title as closely as an area's title its content */}
+          <section className={`flex flex-col ${request.client || request.suggestions.length > 0 ? 'gap-4' : 'gap-3'} rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm`}>
             <h2 className="text-lg font-bold">{t('requests.client')}</h2>
             {request.client ? (
               <>
