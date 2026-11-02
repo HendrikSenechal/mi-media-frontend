@@ -6,9 +6,8 @@ import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { canEditSite, isAdministrator } from '../roles.js';
+import { canEditSite } from '../roles.js';
 import { ASSIGNMENT_TYPE_ICONS, formatMoney, formatPeriod, statusClass } from '../commissions.js';
-import ApiStatusCard from '../components/api-status-card.jsx';
 
 // Payments and costs aren't tracked yet: these shares of the revenue stand in
 // for them, marked as an example on the dashboard
@@ -253,21 +252,15 @@ function Upcoming({ items }) {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth();
   const { data } = useSWR('commissions/dashboard', api.getById);
 
   return (
     <div className="flex flex-col gap-6 p-6">
       <Figures figures={data?.figures} />
-      {/* Half the width on large screens */}
-      <div className="grid gap-6 xl:grid-cols-2">
-        <MonthlyIncome figures={data?.figures} />
-      </div>
-
-      {/* Side by side; the status card is for administrators only (it checks) */}
-      <div className={`grid items-start gap-6 ${isAdministrator(user?.role) ? 'xl:grid-cols-2' : ''}`}>
+      {/* Side by side on large screens */}
+      <div className="grid items-start gap-6 xl:grid-cols-2">
         <Upcoming items={data?.upcoming} />
-        <ApiStatusCard />
+        <MonthlyIncome figures={data?.figures} />
       </div>
     </div>
   );
