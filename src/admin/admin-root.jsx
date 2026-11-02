@@ -7,7 +7,7 @@ import { ADMIN_LANGUAGES, ADMIN_NS, setAdminLanguage } from './i18n/index.js';
 import { withLang } from './paths.js';
 import { startWebappPwa } from './pwa.js';
 import { applyMode, applyTheme, clearTheme, readCachedMode, readCachedTheme } from './theme.js';
-import webIcon from '../assets/snap-web-icon.png';
+import snapIcon from '../assets/snap-icon.svg?raw';
 import './theme.css';
 
 // The login screen always has the standard look; the rest of the webapp
@@ -15,13 +15,26 @@ import './theme.css';
 // database), or the last ones used on this browser until the account loads
 const isLoginPath = (pathname) => /^\/[^/]+\/login\/?$/.test(pathname);
 
+// The Snap icon in the theme's gradient, as a data URL for the browser tab
+function themeIcon() {
+  const style = getComputedStyle(document.documentElement);
+  const stops = ['100', '200', '300', '400']
+    .map((step, i) => `<stop offset="${i / 3}" stop-color="${style.getPropertyValue(`--color-gold-${step}`).trim()}"/>`)
+    .join('');
+  const svg = snapIcon
+    .replace(/<\?xml[^>]*>|<!--[\s\S]*?-->/g, '')
+    .replace(/<svg([^>]*)>/, `<svg$1 fill="url(#g)"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient></defs>`);
+  return `data:image/svg+xml,${encodeURIComponent(svg.trim())}`;
+}
+
 function applyLook(onLogin, theme, mode) {
-  if (onLogin) {
-    clearTheme();
-    return;
+  if (onLogin) clearTheme();
+  else {
+    applyTheme(theme ?? readCachedTheme());
+    applyMode(mode ?? readCachedMode());
   }
-  applyTheme(theme ?? readCachedTheme());
-  applyMode(mode ?? readCachedMode());
+  // The tab's icon follows the look just applied
+  document.querySelector('link[rel=\'icon\']')?.setAttribute('href', themeIcon());
 }
 
 function AccountTheme() {
@@ -48,6 +61,7 @@ export default function AdminRoot() {
   useState(() => supported && setAdminLanguage(lang));
   // Set before the first paint, so the screen doesn't flash in another
   // look; the site's own look comes back when leaving the webapp
+  const [siteIcon] = useState(() => document.querySelector('link[rel=\'icon\']')?.getAttribute('href'));
   useState(() => applyLook(isLoginPath(pathname)));
   useEffect(() => clearTheme, []);
   // Installable and readable offline (only on app.mircophoto.com)
@@ -62,15 +76,9 @@ export default function AdminRoot() {
     document.title = t('title');
   }, [t, i18n.resolvedLanguage]);
 
-  useEffect(() => {
-    // The webapp's own icon in the browser tab; the site's comes back when
-    // leaving the webapp
-    const icon = document.querySelector('link[rel=\'icon\']');
-    if (!icon) return undefined;
-    const siteIcon = icon.getAttribute('href');
-    icon.setAttribute('href', webIcon);
-    return () => icon.setAttribute('href', siteIcon);
-  }, []);
+  // The webapp's own icon in the browser tab is set by applyLook; the site's
+  // (read before that first ran) comes back when leaving the webapp
+  useEffect(() => () => document.querySelector('link[rel=\'icon\']')?.setAttribute('href', siteIcon), [siteIcon]);
 
   useEffect(() => {
     // Keep the admin out of search engines
