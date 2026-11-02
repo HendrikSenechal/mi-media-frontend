@@ -18,7 +18,7 @@ const UPCOMING_SHOWN = 5;
 function Figure({ label, value, hint, Icon, example }) {
   const { t } = useTranslation(ADMIN_NS);
   return (
-    <div className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-5 shadow-sm" title={example ? t('dashboard.figures.exampleHint') : undefined}>
+    <div className="flex flex-col gap-3 rounded-[1.5rem_0.375rem] bg-white admin-dark:bg-neutral-800 p-5 shadow-sm" title={example ? t('dashboard.figures.exampleHint') : undefined}>
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium text-neutral-500 admin-dark:text-neutral-400">{label}</span>
         <span className="flex size-9 items-center justify-center rounded-item bg-neutral-100 admin-dark:bg-white/10">
@@ -82,7 +82,7 @@ function MonthlyIncome({ figures }) {
   const label = (key) => t(`dashboard.income.${key}`);
 
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section className="flex flex-col gap-4 rounded-[1.5rem_0.375rem] bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div>
         <h2 className="text-lg font-bold">{t('dashboard.income.title')}</h2>
         <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">
@@ -185,7 +185,7 @@ function Upcoming({ items }) {
   const shown = (items ?? []).slice(0, UPCOMING_SHOWN);
 
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section className="flex flex-col gap-4 rounded-[1.5rem_0.375rem] bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div>
         <h2 className="text-lg font-bold">{t('dashboard.upcoming.title')}</h2>
         <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('dashboard.upcoming.subtitle')}</p>
@@ -255,10 +255,10 @@ export default function DashboardPage() {
   const { data } = useSWR('commissions/dashboard', api.getById);
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 p-6">
       <Figures figures={data?.figures} />
       {/* Side by side on large screens */}
-      <div className="grid items-start gap-6 xl:grid-cols-2">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
         <Upcoming items={data?.upcoming} />
         <MonthlyIncome figures={data?.figures} />
       </div>
