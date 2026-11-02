@@ -54,6 +54,12 @@
     "remember": "Stay signed in on this device"
   },
   "dashboard": {
+    "income": {
+      "title": "Income per month",
+      "income": "Income",
+      "costs": "Costs",
+      "costsExample": "Costs: example"
+    },
     "figures": {
       "revenue": "Revenue",
       "toReceive": "To receive",

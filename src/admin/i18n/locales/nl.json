@@ -54,6 +54,12 @@
     "remember": "Ingelogd blijven op dit apparaat"
   },
   "dashboard": {
+    "income": {
+      "title": "Inkomsten per maand",
+      "income": "Inkomsten",
+      "costs": "Kosten",
+      "costsExample": "Kosten: voorbeeld"
+    },
     "figures": {
       "revenue": "Omzet",
       "toReceive": "Te ontvangen",
