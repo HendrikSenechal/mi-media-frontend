@@ -6,7 +6,8 @@
     "error": "Something went wrong.",
     "back": "Back",
     "logout": "Log out",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "delete": "Delete"
   },
   "roles": {
     "ADMINISTRATOR": "Administrator",

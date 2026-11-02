@@ -11,6 +11,7 @@ import UserAvatar from '../components/user-avatar.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { ROLES, canManageUsers } from '../roles.js';
 import { invalidProps, isEmail, useFieldErrors } from '../validation.js';
+import { useConfirm } from '../contexts/confirm.js';
 
 const MIN_PASSWORD = 8;
 
@@ -222,6 +223,7 @@ function PasswordDialog({ user, onClose }) {
  */
 export default function UsersPage() {
   const { t } = useTranslation(ADMIN_NS);
+  const confirm = useConfirm();
   const { user: me } = useAuth();
   const manager = me?.role === 'MANAGER';
   const isAdmin = canManageUsers(me?.role);
@@ -234,7 +236,7 @@ export default function UsersPage() {
   const [deleting, setDeleting] = useState(null);
 
   const remove = async (user) => {
-    if (!window.confirm(t('users.deleteConfirm', { name: `${user.name} ${user.lastname}` }))) return;
+    if (!(await confirm({ message: t('users.deleteConfirm', { name: `${user.name} ${user.lastname}` }), confirmLabel: t('common.delete') }))) return;
     setDeleting(user.id);
     setActionError(null);
     try {

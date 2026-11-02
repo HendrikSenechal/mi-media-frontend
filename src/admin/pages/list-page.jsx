@@ -7,6 +7,7 @@ import * as api from '../api/index.js';
 import Loader from '../components/loader.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
+import { useConfirm } from '../contexts/confirm.js';
 
 const STATUS_FILTERS = [
   { value: 'all', labelKey: 'list.statusAll' },
@@ -121,6 +122,7 @@ function FilterCard({ filters, setFilters, shown, total }) {
 
 export default function ListPage() {
   const { t } = useTranslation(ADMIN_NS);
+  const confirm = useConfirm();
   const [name, setName] = useState('');
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const { data: items = [], error, isLoading, mutate } = useSWR('checklist', api.getById);
@@ -175,8 +177,8 @@ export default function ListPage() {
     () => removeItem(item.id),
   );
 
-  const handleClearDone = () => {
-    if (!window.confirm(t('list.clearConfirm', { count: done.length }))) return;
+  const handleClearDone = async () => {
+    if (!(await confirm({ message: t('list.clearConfirm', { count: done.length }), confirmLabel: t('common.delete') }))) return;
 
     optimistic(todo, () => removeItem('checked'));
   };

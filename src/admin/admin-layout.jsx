@@ -4,6 +4,7 @@ import Sidebar from './components/sidebar.jsx';
 import MobileNav from './components/mobile-nav.jsx';
 import Topbar from './components/topbar.jsx';
 import AppStatus from './components/app-status.jsx';
+import { ConfirmProvider } from './contexts/confirm-context.jsx';
 
 export default function AdminLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -19,7 +20,9 @@ export default function AdminLayout() {
         <AppStatus />
         <div className="flex-1 overflow-auto">
           <Topbar onOpenMenu={() => setMobileNavOpen(true)} />
-          <Outlet />
+          <ConfirmProvider>
+            <Outlet />
+          </ConfirmProvider>
         </div>
       </div>
     </div>

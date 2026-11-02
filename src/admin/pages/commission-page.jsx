@@ -9,6 +9,7 @@ import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, formatLocation, formatMoney, formatPeriod, formatSpan, paymentOf, statusClass, stepsOf } from '../commissions.js';
+import { useConfirm } from '../contexts/confirm.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -189,6 +190,7 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
 /** One commission: its details and assignments. */
 export default function CommissionPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
+  const confirm = useConfirm();
   const { id } = useParams();
   const adminPath = useAdminPath();
   const navigate = useNavigate();
@@ -214,15 +216,15 @@ export default function CommissionPage() {
     }
   };
 
-  const remove = () => {
-    if (!window.confirm(t('commissions.deleteConfirm', { title: commission.title }))) return;
+  const remove = async () => {
+    if (!(await confirm({ message: t('commissions.deleteConfirm', { title: commission.title }), confirmLabel: t('common.delete') }))) return;
     run(async () => {
       await api.deleteById('commissions', { arg: commission.id });
       navigate(adminPath('/commissies'), { replace: true });
     });
   };
-  const removeAssignment = (assignment) => {
-    if (!window.confirm(t('commissions.deleteAssignmentConfirm', { title: assignment.title }))) return;
+  const removeAssignment = async (assignment) => {
+    if (!(await confirm({ message: t('commissions.deleteAssignmentConfirm', { title: assignment.title }), confirmLabel: t('common.delete') }))) return;
     run(() => api.deleteById('commissions/assignments', { arg: assignment.id }));
   };
   const toStep = (assignment, status) => run(() => api.patch('commissions/assignments', { arg: { id: assignment.id, status } }));

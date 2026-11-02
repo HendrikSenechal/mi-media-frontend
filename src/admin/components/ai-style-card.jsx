@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/auth.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import ErrorMessage from './error-message.jsx';
 import Loader from './loader.jsx';
+import { useConfirm } from '../contexts/confirm.js';
 
 // The backend's limits
 const MAX_NOTES = 1000;
@@ -21,6 +22,7 @@ const toLines = (text) => text.split('\n').map((line) => line.trim()).filter(Boo
 // One language's notes and examples
 function StyleForm({ language, style, onSaved }) {
   const { t } = useTranslation(ADMIN_NS);
+  const confirm = useConfirm();
   const [notes, setNotes] = useState(style.notes);
   const [examples, setExamples] = useState(style.examples.join('\n'));
   const [busy, setBusy] = useState(false);
@@ -48,8 +50,8 @@ function StyleForm({ language, style, onSaved }) {
     run(() => api.put(`ai/style/${language}`, { arg: { notes, examples: lines } }));
   };
 
-  const reset = () => {
-    if (!window.confirm(t('aiStyle.resetConfirm'))) return;
+  const reset = async () => {
+    if (!(await confirm({ message: t('aiStyle.resetConfirm'), confirmLabel: t('aiStyle.reset') }))) return;
     run(async () => (await api.axios.delete(`ai/style/${language}`)).data);
   };
 

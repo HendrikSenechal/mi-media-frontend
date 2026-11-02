@@ -15,6 +15,7 @@ import ImageEditDialog from '../components/image-edit-dialog.jsx';
 import PageTexts, { TextFields, TextGroupForm, TextsSaveBar } from '../components/page-texts.jsx';
 import { textGroupLabel, usePageTexts, useTextsForm } from '../components/page-texts-data.js';
 import { ADMIN_NS } from '../i18n/index.js';
+import { useConfirm } from '../contexts/confirm.js';
 
 // Where each editable page lives on the public site (after /<lang>/)
 const PUBLIC_PATHS = {
@@ -526,6 +527,7 @@ function Slot({ kind, position, item, progress, size, onUpload, onRemove, onEdit
 // `headerExtra`: more controls in the header (the visibility switch)
 function SectionCard({ page, section, items, onChanged, only, title, beside = false, children, previewTarget, navKey, headerExtra, embedded = false }) {
   const { t } = useTranslation(ADMIN_NS);
+  const confirm = useConfirm();
   const [progress, setProgress] = useState({});
   const [error, setError] = useState(null);
   // Position of the photo open in the edit dialog
@@ -594,9 +596,9 @@ function SectionCard({ page, section, items, onChanged, only, title, beside = fa
 
   const missingAlt = isVideo ? 0 : shownItems.filter((item) => !hasAlt(item.media)).length;
 
-  const handleRemove = (position) => {
+  const handleRemove = async (position) => {
     const confirmKey = isVideo ? 'pages.removeVideoConfirm' : 'pages.removeConfirm';
-    if (!window.confirm(t(confirmKey, { position, section: label }))) return;
+    if (!(await confirm({ message: t(confirmKey, { position, section: label }), confirmLabel: t('common.delete') }))) return;
     run(position, () => remove(position));
   };
 

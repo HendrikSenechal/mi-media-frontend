@@ -6,7 +6,8 @@
     "error": "Er is een fout opgetreden.",
     "back": "Terug",
     "logout": "Log uit",
-    "cancel": "Annuleren"
+    "cancel": "Annuleren",
+    "delete": "Verwijderen"
   },
   "roles": {
     "ADMINISTRATOR": "Beheerder",

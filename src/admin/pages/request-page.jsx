@@ -9,6 +9,7 @@ import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { formatEventMoment, formatReceived, requestName } from '../requests.js';
+import { useConfirm } from '../contexts/confirm.js';
 
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
@@ -112,6 +113,7 @@ function Suggestion({ client, onLink, busy }) {
 /** One request from the website, its client (or a way to make or pick one). */
 export default function RequestPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
+  const confirm = useConfirm();
   const { id } = useParams();
   const adminPath = useAdminPath();
   const navigate = useNavigate();
@@ -138,8 +140,8 @@ export default function RequestPage() {
   };
   const update = (changes) => run(() => api.patch('requests', { arg: { id: request.id, ...changes } }));
 
-  const remove = () => {
-    if (!window.confirm(t('requests.deleteConfirm'))) return;
+  const remove = async () => {
+    if (!(await confirm({ message: t('requests.deleteConfirm'), confirmLabel: t('common.delete') }))) return;
     run(async () => {
       await api.deleteById('requests', { arg: request.id });
       navigate(adminPath('/aanvragen'), { replace: true });

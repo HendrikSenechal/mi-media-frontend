@@ -12,6 +12,7 @@ import { useAdminPath } from '../paths.js';
 import { displayWebsite, formatAddress, formatEnterpriseNumber, formatTelephone, routeUrl } from '../clients.js';
 import { formatReceived, requestName } from '../requests.js';
 import { formatMoney, formatSpan, statusClass } from '../commissions.js';
+import { useConfirm } from '../contexts/confirm.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -124,6 +125,7 @@ function Row({ label, children }) {
 /** One client, read-only, with a map of its location. */
 export default function ClientPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
+  const confirm = useConfirm();
   const { id } = useParams();
   const adminPath = useAdminPath();
   const navigate = useNavigate();
@@ -144,7 +146,7 @@ export default function ClientPage() {
   const date = (value) => new Date(value.replace(' ', 'T') + 'Z').toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' });
 
   const remove = async () => {
-    if (!window.confirm(t('clients.deleteConfirm', { name: client.name }))) return;
+    if (!(await confirm({ message: t('clients.deleteConfirm', { name: client.name }), confirmLabel: t('common.delete') }))) return;
     setDeleting(true);
     setDeleteError(null);
     try {
