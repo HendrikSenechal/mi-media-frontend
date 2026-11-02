@@ -10,13 +10,14 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, formatLocation, formatMoney, formatPeriod, formatSpan, paymentOf, statusClass, stepsOf } from '../commissions.js';
 import { useConfirm } from '../contexts/confirm.js';
+import { dangerClass } from '../buttons.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
 
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
-const dangerClass = `${secondaryClass} hover:border-red-200 hover:bg-red-50! hover:text-red-600 admin-dark:hover:border-red-900 admin-dark:hover:bg-red-950/40! admin-dark:hover:text-red-400`;
+const deleteClass = `${secondaryClass} ${dangerClass}`;
 const linkClass = 'text-gold-200 underline-offset-2 hover:underline';
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients'].some((prefix) => key.startsWith(prefix));
 
@@ -164,7 +165,7 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
             <Pencil className="size-4" />
             {t('clients.edit')}
           </Link>
-          <button type="button" onClick={() => onRemove(assignment)} disabled={busy} className={dangerClass} aria-label={t('commissions.deleteAssignment')}>
+          <button type="button" onClick={() => onRemove(assignment)} disabled={busy} className={deleteClass} aria-label={t('commissions.deleteAssignment')}>
             <Trash2 className="size-4" />
           </button>
         </div>
@@ -257,7 +258,7 @@ export default function CommissionPage() {
               <Pencil className="size-4" />
               {t('clients.edit')}
             </Link>
-            <button type="button" onClick={remove} disabled={busy} className={dangerClass}>
+            <button type="button" onClick={remove} disabled={busy} className={deleteClass}>
               <Trash2 className="size-4" />
               {t('clients.delete')}
             </button>

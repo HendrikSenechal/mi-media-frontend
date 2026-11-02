@@ -199,10 +199,6 @@ function ClientForm({ client, fromRequest }) {
           <Field id="client-notes" label={t('clients.fields.notes')}>
             <textarea id="client-notes" rows={4} value={values.notes} onChange={set('notes')} maxLength={5000} className={`${inputClass} resize-y`} />
           </Field>
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" checked={values.isActive} onChange={set('isActive')} className="size-4 accent-gold-300" />
-            {t('clients.fields.isActive')}
-          </label>
         </section>
 
         <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">

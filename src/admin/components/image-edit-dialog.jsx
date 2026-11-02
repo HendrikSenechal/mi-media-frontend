@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
 import ErrorMessage from './error-message.jsx';
 import { axios } from '../api/index.js';
+import { dangerClass } from '../buttons.js';
 
 // Screen readers read long alt texts in one go; around 125 characters is the
 // usual advice, the database allows 255
@@ -226,7 +227,7 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
                 type="button"
                 onClick={onRemove}
                 disabled={busy}
-                className={`${secondary} text-neutral-600 admin-dark:text-neutral-300 hover:border-red-200 admin-dark:hover:border-red-900 hover:bg-red-50 admin-dark:hover:bg-red-950/40 hover:text-red-600 admin-dark:hover:text-red-400`}
+                className={`${secondary} ${dangerClass}`}
               >
                 <Trash2 className="size-4" />
                 {t('pages.edit.remove')}

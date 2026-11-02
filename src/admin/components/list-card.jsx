@@ -10,6 +10,7 @@ import { DEFAULT_LISTS } from '../../api/page-list-defaults.js';
 // The texts the site ships with, for the default items
 import siteNl from '../../i18n/locales/nl.json';
 import siteEn from '../../i18n/locales/en.json';
+import { dangerClass } from '../buttons.js';
 
 const SITE_TEXTS = { nl: siteNl, en: siteEn };
 const siteText = (lang, key) => key.split('.').reduce((node, part) => node?.[part], SITE_TEXTS[lang]) ?? '';
@@ -147,7 +148,7 @@ export default function ListCard({ page, combo, texts, header, renderPhoto, phot
                   type="button"
                   onClick={() => remove(item.id)}
                   disabled={form.saving}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-neutral-500 admin-dark:text-neutral-400 transition hover:bg-red-50 hover:text-red-600 admin-dark:hover:bg-red-950/40 admin-dark:hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${dangerClass}`}
                 >
                   <Trash2 className="size-3.5" />
                   {t('pages.lists.remove')}

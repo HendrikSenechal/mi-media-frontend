@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { Briefcase, Building2, CalendarClock, ChevronRight, MapPin, MessageSquare, Navigation, Pencil, Plus, Trash2, User } from 'lucide-react';
+import { Briefcase, Building2, CalendarClock, ChevronRight, CircleCheck, CircleOff, MapPin, MessageSquare, Navigation, Pencil, Plus, Trash2, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -13,6 +13,7 @@ import { displayWebsite, formatAddress, formatEnterpriseNumber, formatTelephone,
 import { formatReceived, requestName } from '../requests.js';
 import { formatMoney, formatSpan, statusClass } from '../commissions.js';
 import { useConfirm } from '../contexts/confirm.js';
+import { dangerClass } from '../buttons.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -133,6 +134,7 @@ export default function ClientPage() {
   const { data: client, error } = useSWR(`clients/${id}`, api.getById);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
+  const [switching, setSwitching] = useState(false);
   const [photoError, setPhotoError] = useState(null);
 
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/klanten')} />;
@@ -160,6 +162,21 @@ export default function ClientPage() {
     }
   };
 
+  // Active or not: an inactive client stays, but out of the active lists
+  const toggleActive = async () => {
+    setSwitching(true);
+    setDeleteError(null);
+    try {
+      const updated = await api.patch('clients', { arg: { id: client.id, isActive: !client.isActive } });
+      await mutate(`clients/${client.id}`, updated, { revalidate: false });
+      await mutate((key) => typeof key === 'string' && key.startsWith('clients?'), undefined, { revalidate: true });
+    } catch (err) {
+      setDeleteError(err);
+    } finally {
+      setSwitching(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-4 p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
@@ -181,12 +198,11 @@ export default function ClientPage() {
             <Pencil className="size-4" />
             {t('clients.edit')}
           </Link>
-          <button
-            type="button"
-            onClick={remove}
-            disabled={deleting}
-            className={`${secondaryClass} hover:border-red-200 hover:bg-red-50! hover:text-red-600 admin-dark:hover:border-red-900 admin-dark:hover:bg-red-950/40! admin-dark:hover:text-red-400`}
-          >
+          <button type="button" onClick={toggleActive} disabled={switching} className={secondaryClass}>
+            {client.isActive ? <CircleOff className="size-4" /> : <CircleCheck className="size-4" />}
+            {client.isActive ? t('clients.deactivate') : t('clients.activate')}
+          </button>
+          <button type="button" onClick={remove} disabled={deleting} className={`${secondaryClass} ${dangerClass}`}>
             <Trash2 className="size-4" />
             {t('clients.delete')}
           </button>

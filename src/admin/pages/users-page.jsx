@@ -12,6 +12,7 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { ROLES, canManageUsers } from '../roles.js';
 import { invalidProps, isEmail, useFieldErrors } from '../validation.js';
 import { useConfirm } from '../contexts/confirm.js';
+import { dangerClass } from '../buttons.js';
 
 const MIN_PASSWORD = 8;
 
@@ -336,7 +337,7 @@ export default function UsersPage() {
                     onClick={() => remove(user)}
                     disabled={self || noDelete || deleting === user.id}
                     title={self ? t('users.selfDelete') : noDelete ? t('users.managerDelete') : undefined}
-                    className={`${actionClass} hover:bg-red-50! hover:text-red-600! admin-dark:hover:bg-red-950/40! admin-dark:hover:text-red-400!`}
+                    className={`${actionClass} ${dangerClass} disabled:text-neutral-400!`}
                   >
                     <Trash2 className="size-3.5" />
                     {t('users.delete')}

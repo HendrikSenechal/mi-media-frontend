@@ -10,6 +10,7 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { formatEventMoment, formatReceived, requestName } from '../requests.js';
 import { useConfirm } from '../contexts/confirm.js';
+import { dangerClass } from '../buttons.js';
 
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
@@ -181,7 +182,7 @@ export default function RequestPage() {
             type="button"
             onClick={remove}
             disabled={busy}
-            className={`${secondaryClass} hover:border-red-200 hover:bg-red-50! hover:text-red-600 admin-dark:hover:border-red-900 admin-dark:hover:bg-red-950/40! admin-dark:hover:text-red-400`}
+            className={`${secondaryClass} ${dangerClass}`}
           >
             <Trash2 className="size-4" />
             {t('clients.delete')}

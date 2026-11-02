@@ -692,7 +692,6 @@
       "website": "Website",
       "enterpriseNumber": "Enterprise number",
       "notes": "Notes",
-      "isActive": "Active client",
       "address": "Address",
       "street": "Street",
       "houseNumber": "Number",
@@ -721,7 +720,9 @@
       "choose": "Choose a profile picture",
       "change": "Change profile picture",
       "remove": "Remove profile picture"
-    }
+    },
+    "deactivate": "Set inactive",
+    "activate": "Set active again"
   },
   "requests": {
     "title": "Requests",

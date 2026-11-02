@@ -8,6 +8,7 @@ import ErrorMessage from './error-message.jsx';
 import UserAvatar from './user-avatar.jsx';
 import AvatarCropDialog from './avatar-crop-dialog.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
+import { dangerClass } from '../buttons.js';
 
 const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 const MIN_PASSWORD = 8;
@@ -260,7 +261,7 @@ function AvatarForm({ user }) {
                 type="button"
                 onClick={remove}
                 disabled={busy}
-                className={`${secondary} text-neutral-600 admin-dark:text-neutral-300 hover:border-red-200 admin-dark:hover:border-red-900 hover:bg-red-50 admin-dark:hover:bg-red-950/40 hover:text-red-600 admin-dark:hover:text-red-400`}
+                className={`${secondary} ${dangerClass}`}
               >
                 <Trash2 className="size-4" />
                 {t('settings.account.photoRemove')}

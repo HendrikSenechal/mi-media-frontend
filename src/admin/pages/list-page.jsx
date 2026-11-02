@@ -8,6 +8,7 @@ import Loader from '../components/loader.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useConfirm } from '../contexts/confirm.js';
+import { dangerClass } from '../buttons.js';
 
 const STATUS_FILTERS = [
   { value: 'all', labelKey: 'list.statusAll' },
@@ -242,7 +243,7 @@ export default function ListPage() {
                 <button
                   type="button"
                   onClick={handleClearDone}
-                  className="cursor-pointer rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium text-neutral-600 admin-dark:text-neutral-300 transition hover:border-red-200 admin-dark:hover:border-red-900 hover:bg-red-50 admin-dark:hover:bg-red-950/40 hover:text-red-600 admin-dark:hover:text-red-400"
+                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition ${dangerClass}`}
                 >
                   {t('list.clearAll')}
                 </button>

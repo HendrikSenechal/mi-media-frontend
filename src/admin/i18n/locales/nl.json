@@ -692,7 +692,6 @@
       "website": "Website",
       "enterpriseNumber": "Ondernemingsnummer",
       "notes": "Notities",
-      "isActive": "Actieve klant",
       "address": "Adres",
       "street": "Straat",
       "houseNumber": "Nummer",
@@ -721,7 +720,9 @@
       "choose": "Profielfoto kiezen",
       "change": "Profielfoto wijzigen",
       "remove": "Profielfoto verwijderen"
-    }
+    },
+    "deactivate": "Op inactief zetten",
+    "activate": "Weer actief zetten"
   },
   "requests": {
     "title": "Aanvragen",
