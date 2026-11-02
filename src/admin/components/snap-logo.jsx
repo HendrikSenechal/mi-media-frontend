@@ -3,7 +3,7 @@ import { useId } from 'react';
 
 // Width of the mark (the start) and of the word (the end), and the space
 // between them as drawn (assets/snap-logo.svg), in the logo's own units
-const MARK_WIDTH = 184.88;
+const MARK_WIDTH = 197.68;
 const WORD_WIDTH = 652.99;
 const GAP = 49.71;
 const HEIGHT = 282.11;
@@ -33,7 +33,7 @@ export default function SnapLogo({ withWord = true, gap = 1.75, className = '', 
       </defs>
       <g fill={`url(#${gradientId})`}>
         <path d="M130.16,67.64V0C58.39,0,0,58.39,0,130.16h67.64c0-34.53,27.99-62.52,62.52-62.52Z" />
-        <path d="M54.73,192.85v67.52c71.77,0,130.16-58.39,130.16-130.16h-67.52c0,34.59-28.04,62.63-62.63,62.63Z" />
+        <path d="M67.52,192.8v67.52c71.77,0,130.16-58.39,130.16-130.16h-67.52c0,34.59-28.04,62.63-62.63,62.63h-.01Z" />
       </g>
       {withWord && (
         <g fill="currentColor" transform={`translate(${wordOffset} 0)`}>
