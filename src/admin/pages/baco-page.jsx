@@ -412,7 +412,8 @@ export default function BacoPage() {
       <div className="contents lg:grid shrink-0 gap-4 lg:grow lg:grid-cols-[minmax(0,1fr)_14rem_14rem] xl:grid-cols-[minmax(0,1fr)_18rem_18rem]">
         {/* The glass on the page itself, no card behind it */}
         <section className="flex flex-col items-center justify-center gap-6 p-6 text-center lg:gap-4 lg:p-0">
-          <h1 className="text-2xl font-bold sm:text-3xl">{t('baco.title')}</h1>
+          {/* The title and the count above the glass's glow */}
+          <h1 className="relative z-10 text-2xl font-bold sm:text-3xl">{t('baco.title')}</h1>
 
           <div className="relative flex size-56 items-center justify-center sm:size-64 lg:size-44">
             {/* A soft white glow, and a few things floating around (in front of the glass) */}
@@ -458,7 +459,7 @@ export default function BacoPage() {
             ))}
           </div>
 
-          <div>
+          <div className="relative z-10">
             <p className="text-6xl font-bold tabular-nums" aria-live="polite">{data.today.toLocaleString(i18n.language)}</p>
             <p className="mt-1 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.today', { count: data.today })}</p>
           </div>
