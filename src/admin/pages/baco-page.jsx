@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import useSWR from 'swr';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, Flame, GlassWater, Minus, Trash2, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -225,8 +225,8 @@ function DailyBacos({ from, daily, price }) {
         </span>
       </div>
 
-      {/* At most this high; lower when the screen is */}
-      <div className="flex h-52 min-h-24 gap-3" aria-hidden="true">
+      {/* On a desktop as high as the screen leaves room for */}
+      <div className="flex h-52 min-h-24 gap-3 lg:h-auto lg:flex-[1_1_13rem]" aria-hidden="true">
         {/* The counts along the side, with faint lines across */}
         <div className="flex flex-col justify-between pb-6 text-right text-[11px] tabular-nums text-neutral-400">
           {[4, 3, 2, 1, 0].map((line) => (
@@ -325,20 +325,6 @@ export default function BacoPage() {
   // Each click's three emoji, shot out of the glass until they're off the screen
   const [flyers, setFlyers] = useState([]);
   const landed = useCallback((id) => setFlyers((list) => list.filter((f) => f.id !== id)), []);
-  // Now and then an emoji above the glass: where, which and turned how
-  const [peek, setPeek] = useState(null);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let timer;
-    const next = () => {
-      timer = setTimeout(() => {
-        setPeek({ id: Date.now(), emoji: pick(POPS), left: `${25 + Math.random() * 50}%`, rot: `${Math.round(Math.random() * 40 - 20)}deg` });
-        next();
-      }, 2500 + Math.random() * 5500);
-    };
-    next();
-    return () => clearTimeout(timer);
-  }, []);
   // Raised on every click: restarts the glass's squish
   const [clicks, setClicks] = useState(0);
 
@@ -419,9 +405,11 @@ export default function BacoPage() {
   const since = toDate(data.todayFrom).toLocaleString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
-    // On a desktop it all fits on the screen; the chart and the list give way
+    // On a desktop it fills the screen exactly: both rows share what's left
+    // over, or the chart and the list give way. Smaller, the rows dissolve
+    // into one column: the trends after the chart, then the list
     <div className="flex flex-col gap-4 p-6 lg:h-full">
-      <div className="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,1fr)_14rem_14rem] xl:grid-cols-[minmax(0,1fr)_18rem_18rem]">
+      <div className="contents lg:grid shrink-0 gap-4 lg:grow lg:grid-cols-[minmax(0,1fr)_14rem_14rem] xl:grid-cols-[minmax(0,1fr)_18rem_18rem]">
         {/* The glass on the page itself, no card behind it */}
         <section className="flex flex-col items-center justify-center gap-6 p-6 text-center lg:gap-4 lg:p-0">
           <h1 className="text-2xl font-bold sm:text-3xl">{t('baco.title')}</h1>
@@ -449,18 +437,6 @@ export default function BacoPage() {
                 </span>
               </span>
             </button>
-
-            {peek && (
-              <span
-                key={peek.id}
-                aria-hidden="true"
-                style={{ left: peek.left, '--rot': peek.rot }}
-                onAnimationEnd={() => setPeek(null)}
-                className="baco-peek pointer-events-none absolute -top-6 z-10 text-3xl"
-              >
-                {peek.emoji}
-              </span>
-            )}
 
             {pops.map((pop) => (
               <span
@@ -497,7 +473,7 @@ export default function BacoPage() {
           <Figure compact label={t('baco.stats.yearCount')} value={data.yearCount.toLocaleString(i18n.language)} Icon={CalendarDays} />
           <Figure compact label={t('baco.stats.yearSpent')} value={money(data.yearCount)} Icon={GlassWater} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 lg:grid-rows-3">
+        <div className="order-1 grid gap-4 sm:grid-cols-3 lg:order-none lg:grid-cols-1 lg:grid-rows-3">
           <TrendFigure
             label={t('baco.trend.spent')}
             now={weekCount}
@@ -509,11 +485,11 @@ export default function BacoPage() {
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
+      <div className="contents lg:grid items-start gap-4 lg:min-h-0 lg:flex-[1_1_18rem] lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
         <DailyBacos from={data.dailyFrom} daily={data.daily} price={data.price} />
 
         {/* No higher than the chart next to it; the rows scroll */}
-        <section className="flex max-h-80 min-h-0 flex-col rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <section className="order-2 flex max-h-80 min-h-0 lg:order-none flex-col lg:max-h-none rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="text-lg font-bold">{t('baco.recent')}</h2>
           <p className="mb-3 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.since', { time: since })}</p>
           {data.recent.length === 0 ? (
