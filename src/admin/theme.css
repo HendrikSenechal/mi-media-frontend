@@ -106,9 +106,31 @@ html[data-admin-mode='dark'] {
   animation: baco-drift 4s ease-in-out infinite;
 }
 
+/* Now and then an emoji peeks up above the glass, and fades away */
+@keyframes baco-peek {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0.75rem) scale(0.4) rotate(var(--rot, 0deg));
+  }
+  25%,
+  70% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1) rotate(var(--rot, 0deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -0.75rem) scale(0.9) rotate(var(--rot, 0deg));
+  }
+}
+
+.baco-peek {
+  animation: baco-peek 1.8s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .baco-bob,
   .baco-drift,
+  .baco-peek,
   .baco-squish {
     animation: none;
   }

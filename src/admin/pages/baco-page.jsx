@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import useSWR from 'swr';
 import { GlassWater } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,39 @@ import { ADMIN_NS } from '../i18n/index.js';
 // What flies out of the glass on a click, picked at random
 const POPS = ['🥃', '🍋', '✨', '🎉', '🥂', '🧊'];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+// How hard the emoji's pulled down, in px/s²
+const GRAVITY = 2200;
+
+/**
+ * An emoji shot out of the glass at `x`, `y` (on screen) in a random
+ * direction, mostly upwards, that then falls off the bottom of the screen.
+ */
+function Flyer({ flyer, onDone }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const { y, angle, speed, spin } = flyer;
+    const vx = Math.cos(angle) * speed;
+    const vy = Math.sin(angle) * speed;
+    // Until it's below the screen: y + vy·t + g·t²/2 = bottom
+    const drop = window.innerHeight + 80 - y;
+    const seconds = (-vy + Math.sqrt(vy * vy + 2 * GRAVITY * drop)) / GRAVITY;
+    const frames = Array.from({ length: 31 }, (_, i) => {
+      const t = (seconds * i) / 30;
+      return { transform: `translate(${vx * t}px, ${vy * t + (GRAVITY * t * t) / 2}px) rotate(${spin * t}deg)` };
+    });
+    const animation = ref.current.animate(frames, { duration: seconds * 1000, easing: 'linear' });
+    animation.onfinish = () => onDone(flyer.id);
+    return () => animation.cancel();
+  }, [flyer, onDone]);
+
+  return (
+    // Centred on its start; the inner one flies
+    <span className="absolute -translate-1/2 text-4xl" style={{ left: flyer.x, top: flyer.y }}>
+      <span ref={ref} className="block">{flyer.emoji}</span>
+    </span>
+  );
+}
 
 // The stored times are UTC ("2026-11-02 21:14:03")
 const toDate = (value) => new Date(`${value.replace(' ', 'T')}Z`);
@@ -109,19 +142,53 @@ export default function BacoPage() {
   // Others count too: look again now and then
   const { data, error, mutate } = useSWR('baco', api.getById, { refreshInterval: 15000 });
   const [clickError, setClickError] = useState(null);
-  // Each click's emoji and "+1", flying up from the glass until their
-  // animation ends, each its own way (sideways and turning)
+  // Each click's "+1", floating up from the glass until its animation ends,
+  // each its own way (sideways and turning)
   const [pops, setPops] = useState([]);
+  // Each click's emoji, shot out of the glass until it's off the screen
+  const [flyers, setFlyers] = useState([]);
+  const landed = useCallback((id) => setFlyers((list) => list.filter((f) => f.id !== id)), []);
+  // Now and then an emoji above the glass: where, which and turned how
+  const [peek, setPeek] = useState(null);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let timer;
+    const next = () => {
+      timer = setTimeout(() => {
+        setPeek({ id: Date.now(), emoji: pick(POPS), left: `${25 + Math.random() * 50}%`, rot: `${Math.round(Math.random() * 40 - 20)}deg` });
+        next();
+      }, 2500 + Math.random() * 5500);
+    };
+    next();
+    return () => clearTimeout(timer);
+  }, []);
   // Raised on every click: restarts the glass's squish
   const [clicks, setClicks] = useState(0);
 
   if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
   if (!data) return <Loader />;
 
-  const click = async () => {
+  const click = async (e) => {
     setClickError(null);
-    const pop = { id: Date.now() + Math.random(), emoji: pick(POPS), dx: `${Math.round(Math.random() * 160 - 80)}px`, rot: `${Math.round(Math.random() * 70 - 35)}deg` };
+    const id = Date.now() + Math.random();
+    const pop = { id, dx: `${Math.round(Math.random() * 160 - 80)}px`, rot: `${Math.round(Math.random() * 70 - 35)}deg` };
     setPops((list) => [...list, pop]);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const box = e.currentTarget.getBoundingClientRect();
+      setFlyers((list) => [
+        ...list,
+        {
+          id,
+          emoji: pick(POPS),
+          x: box.left + box.width / 2,
+          y: box.top + box.height / 2,
+          // Mostly up, a little to either side: 245° to 295°
+          angle: ((245 + Math.random() * 50) * Math.PI) / 180,
+          speed: 450 + Math.random() * 350,
+          spin: Math.random() * 1440 - 720,
+        },
+      ]);
+    }
     setClicks((n) => n + 1);
     try {
       // Counts at once, then takes the saved count and times from the backend
@@ -174,17 +241,35 @@ export default function BacoPage() {
             </span>
           </button>
 
+          {peek && (
+            <span
+              key={peek.id}
+              aria-hidden="true"
+              style={{ left: peek.left, '--rot': peek.rot }}
+              onAnimationEnd={() => setPeek(null)}
+              className="baco-peek pointer-events-none absolute -top-6 text-3xl"
+            >
+              {peek.emoji}
+            </span>
+          )}
+
           {pops.map((pop) => (
             <span
               key={pop.id}
               aria-hidden="true"
               style={{ '--dx': pop.dx, '--rot': pop.rot }}
               onAnimationEnd={() => setPops((list) => list.filter((p) => p !== pop))}
-              className="baco-pop pointer-events-none absolute left-1/2 top-6 flex items-center gap-1 text-3xl"
+              className="baco-pop pointer-events-none absolute left-1/2 top-6 text-2xl font-extrabold text-gold-200"
             >
-              {pop.emoji}
-              <span className="text-xl font-extrabold text-gold-200">+1</span>
+              +1
             </span>
+          ))}
+        </div>
+
+        {/* The emoji fly over the whole screen */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+          {flyers.map((flyer) => (
+            <Flyer key={flyer.id} flyer={flyer} onDone={landed} />
           ))}
         </div>
 
