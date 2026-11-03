@@ -39,7 +39,8 @@
       "extras": "Extras",
       "manage": "Manage"
     },
-    "baco": "Baco counter"
+    "baco": "Baco counter",
+    "costs": "Costs"
   },
   "login": {
     "title": "Welcome back",
@@ -1012,5 +1013,10 @@
     },
     "weekAverage": "Weekly average",
     "movingAverage": "{{count}}-week average"
+  },
+  "costs": {
+    "title": "Costs",
+    "subtitle": "What the work costs.",
+    "empty": "The costs will show up here soon."
   }
 }

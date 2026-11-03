@@ -39,7 +39,8 @@
       "extras": "Extra's",
       "manage": "Beheer"
     },
-    "baco": "Baco counter"
+    "baco": "Baco counter",
+    "costs": "Kosten"
   },
   "login": {
     "title": "Welkom terug",
@@ -1012,5 +1013,10 @@
     },
     "weekAverage": "Weekgemiddelde",
     "movingAverage": "Gemiddelde over {{count}} weken"
+  },
+  "costs": {
+    "title": "Kosten",
+    "subtitle": "Wat het werk kost.",
+    "empty": "Hier komen binnenkort de kosten."
   }
 }
