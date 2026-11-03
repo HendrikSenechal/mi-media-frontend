@@ -68,7 +68,7 @@ function AssignmentForm({ commission, assignment, request }) {
 
       {error && <ErrorMessage error={error} />}
 
-      <section className="max-w-4xl rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <AssignmentFields values={values} onChange={setValues} errors={errors} />
       </section>
     </form>
