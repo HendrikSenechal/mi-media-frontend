@@ -18,8 +18,10 @@ export default function AdminLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Above the scrolling screen, so "offline" stays in view */}
         <AppStatus />
+        {/* Above the scrolling screen too, so its scrollbar starts below it
+            and the bar keeps its width */}
+        <Topbar onOpenMenu={() => setMobileNavOpen(true)} />
         <div className="flex-1 overflow-auto">
-          <Topbar onOpenMenu={() => setMobileNavOpen(true)} />
           <ConfirmProvider>
             <Outlet />
           </ConfirmProvider>

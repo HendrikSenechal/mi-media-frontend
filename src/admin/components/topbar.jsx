@@ -108,7 +108,7 @@ export default function Topbar({ onOpenMenu }) {
   const roleLabel = user?.role ? t(`roles.${user.role}`, { defaultValue: user.role }) : '—';
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 h-14 px-4 shadow-sm md:px-6">
+    <header className="relative z-30 flex shrink-0 items-center justify-between border-b border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 h-14 px-4 shadow-sm md:px-6">
       <div className="flex items-center gap-3 text-base font-semibold">
         {/* Small screens: the sidebar is hidden, this opens the mobile menu */}
         <button

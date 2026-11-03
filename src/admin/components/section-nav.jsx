@@ -110,9 +110,8 @@ function useSectionNav(editorRef) {
     const card = editorRef.current?.querySelector(`[data-nav="${key}"]`);
     if (!card) return;
     setActive(key);
-    // The card's top under the sticky top bar (56px), with the editor's own
-    // 24px of space above it
-    card.style.scrollMarginTop = '5rem';
+    // The card's top with the editor's own 24px of space above it
+    card.style.scrollMarginTop = '1.5rem';
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -223,7 +222,7 @@ export default function SectionNav({ editorRef }) {
     <>
       <nav
         aria-label={t('pages.nav.label')}
-        className="hidden max-h-[calc(100vh-6.5rem)] shrink-0 overflow-y-auto rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm xl:sticky xl:top-20 xl:block"
+        className="hidden max-h-[calc(100vh-6.5rem)] shrink-0 overflow-y-auto rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm xl:sticky xl:top-6 xl:block"
       >
         <ul className="flex flex-col gap-1.5">
           {keys.map((key) => (

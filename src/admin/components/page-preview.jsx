@@ -291,7 +291,7 @@ export default function PagePreview({ url, version, focus }) {
   if (collapsed) {
     return (
       // Same height as the open panel, so the strip runs the full length
-      <aside className="hidden lg:block lg:sticky lg:top-20 h-[calc(100vh-6.5rem)]">
+      <aside className="hidden lg:block lg:sticky lg:top-6 h-[calc(100vh-6.5rem)]">
         <button
           type="button"
           onClick={toggle}
@@ -316,7 +316,7 @@ export default function PagePreview({ url, version, focus }) {
     // with the editor, also when the window gets smaller.
     <div
       ref={panelRef}
-      className={`relative hidden h-[calc(100vh-6.5rem)] shrink-0 lg:sticky lg:top-20 lg:block ${width ? '' : 'w-[26rem] xl:w-[34rem]'}`}
+      className={`relative hidden h-[calc(100vh-6.5rem)] shrink-0 lg:sticky lg:top-6 lg:block ${width ? '' : 'w-[26rem] xl:w-[34rem]'}`}
       style={{ width: width ?? undefined, maxWidth: Number.isFinite(maxWidth) ? maxWidth : undefined }}
     >
       <ResizeHandle panelRef={panelRef} width={width} maxValue={Number.isFinite(maxWidth) ? maxWidth : undefined} onResize={resize} onCollapse={collapseFromDrag} />

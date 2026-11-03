@@ -58,7 +58,7 @@ function FilterCard({ filters, setFilters, shown, total }) {
   const isFiltered = filters.search || filters.status !== DEFAULT_FILTERS.status || filters.sort !== DEFAULT_FILTERS.sort;
 
   return (
-    <aside className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:sticky lg:top-20">
+    <aside className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:sticky lg:top-6">
       <h2 className="mb-4 text-lg font-bold">{t('list.filterTitle')}</h2>
 
       <div className="relative mb-5">
