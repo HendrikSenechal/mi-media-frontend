@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import useSWR from 'swr';
-import { GlassWater } from 'lucide-react';
+import { CalendarDays, GlassWater, Trash2, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { formatMoney } from '../commissions.js';
 import ErrorMessage from '../components/error-message.jsx';
+import Figure from '../components/figure.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 
@@ -216,98 +217,141 @@ export default function BacoPage() {
     }
   };
 
+  // Takes one of today's back, whoever counted it: gone at once, then the
+  // saved counts from the backend
+  const remove = async (item) => {
+    setClickError(null);
+    const month = toDate(item.clickedAt).getMonth();
+    try {
+      await mutate(async () => (await api.axios.delete(`baco/${item.id}`)).data, {
+        optimisticData: (current) => ({
+          ...current,
+          total: current.total - 1,
+          today: current.today - 1,
+          monthly: current.monthly.map((count, i) => (i === month ? count - 1 : count)),
+          recent: current.recent.filter((other) => other.id !== item.id),
+        }),
+        rollbackOnError: true,
+        revalidate: false,
+      });
+    } catch (err) {
+      setClickError(err);
+    }
+  };
+
   const time = (value) =>
     toDate(value).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  // What that many Baco's cost at the set price; no price: a dash
+  const money = (count) => (data.price === null ? '—' : formatMoney(count * data.price, i18n.language));
+  const priceHint = data.price === null ? t('baco.stats.noPrice') : t('baco.stats.perBaco', { price: formatMoney(data.price, i18n.language) });
+  const yearCount = data.monthly.reduce((sum, count) => sum + count, 0);
   const since = toDate(data.todayFrom).toLocaleString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="flex flex-col items-center gap-6 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-10 text-center shadow-sm">
-        <h1 className="text-2xl font-bold sm:text-3xl">{t('baco.title')}</h1>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        {/* The glass on the page itself, no card behind it */}
+        <section className="flex flex-col items-center justify-center gap-6 px-6 py-6 text-center">
+          <h1 className="text-2xl font-bold sm:text-3xl">{t('baco.title')}</h1>
 
-        <div className="relative flex size-56 items-center justify-center sm:size-64">
-          {/* A soft glow in the theme's colours, and a few things floating around */}
-          <span aria-hidden="true" className="absolute inset-4 rounded-full bg-radial from-gold-200/35 via-gold-300/10 to-transparent blur-sm" />
-          <span aria-hidden="true" className="baco-drift absolute left-3 top-6 text-3xl">🍋</span>
-          <span aria-hidden="true" className="baco-drift absolute bottom-8 right-2 text-2xl [animation-delay:-1.2s]">🧊</span>
-          <span aria-hidden="true" className="baco-drift absolute right-8 top-2 text-xl [animation-delay:-2.1s]">✨</span>
+          <div className="relative flex size-56 items-center justify-center sm:size-64">
+            {/* A soft white glow, and a few things floating around */}
+            <span aria-hidden="true" className="absolute -inset-10 rounded-full bg-radial from-white via-white/60 to-transparent to-70% blur-md admin-dark:from-white/15 admin-dark:via-white/5" />
+            <span aria-hidden="true" className="baco-drift absolute left-3 top-6 text-3xl">🍋</span>
+            <span aria-hidden="true" className="baco-drift absolute bottom-8 right-2 text-2xl [animation-delay:-1.2s]">🧊</span>
+            <span aria-hidden="true" className="baco-drift absolute right-8 top-2 text-xl [animation-delay:-2.1s]">✨</span>
 
-          <button
-            type="button"
-            onClick={click}
-            aria-label={t('baco.click')}
-            title={t('baco.click')}
-            className="group relative cursor-pointer rounded-full p-4 outline-none transition focus-visible:ring-4 focus-visible:ring-gold-200/50"
-          >
-            <span className="baco-bob block">
-              <span
-                key={clicks}
-                className={`block select-none text-[7rem] leading-none drop-shadow-[0_10px_12px_rgb(0_0_0/0.18)] transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110 sm:text-[8.5rem] ${clicks ? 'baco-squish' : ''}`}
-              >
-                🥃
+            <button
+              type="button"
+              onClick={click}
+              aria-label={t('baco.click')}
+              title={t('baco.click')}
+              className="group relative cursor-pointer rounded-full p-4 outline-none transition focus-visible:ring-4 focus-visible:ring-gold-200/50"
+            >
+              <span className="baco-bob block">
+                <span
+                  key={clicks}
+                  className={`block select-none text-[7rem] leading-none drop-shadow-[0_10px_12px_rgb(0_0_0/0.18)] transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110 sm:text-[8.5rem] ${clicks ? 'baco-squish' : ''}`}
+                >
+                  🥃
+                </span>
               </span>
-            </span>
-          </button>
+            </button>
 
-          {peek && (
-            <span
-              key={peek.id}
-              aria-hidden="true"
-              style={{ left: peek.left, '--rot': peek.rot }}
-              onAnimationEnd={() => setPeek(null)}
-              className="baco-peek pointer-events-none absolute -top-6 text-3xl"
-            >
-              {peek.emoji}
-            </span>
-          )}
+            {peek && (
+              <span
+                key={peek.id}
+                aria-hidden="true"
+                style={{ left: peek.left, '--rot': peek.rot }}
+                onAnimationEnd={() => setPeek(null)}
+                className="baco-peek pointer-events-none absolute -top-6 text-3xl"
+              >
+                {peek.emoji}
+              </span>
+            )}
 
-          {pops.map((pop) => (
-            <span
-              key={pop.id}
-              aria-hidden="true"
-              style={{ '--dx': pop.dx, '--rot': pop.rot }}
-              onAnimationEnd={() => setPops((list) => list.filter((p) => p !== pop))}
-              className="baco-pop pointer-events-none absolute left-1/2 top-6 text-2xl font-extrabold text-(--admin-complement)"
-            >
-              +1
-            </span>
-          ))}
+            {pops.map((pop) => (
+              <span
+                key={pop.id}
+                aria-hidden="true"
+                style={{ '--dx': pop.dx, '--rot': pop.rot }}
+                onAnimationEnd={() => setPops((list) => list.filter((p) => p !== pop))}
+                className="baco-plus pointer-events-none absolute left-1/2 top-8 z-60 rounded-full bg-(--admin-complement) px-3.5 py-1 text-3xl font-black text-(color:--admin-on-complement) shadow-lg ring-4 ring-white/80 admin-dark:ring-neutral-900/80"
+              >
+                +1
+              </span>
+            ))}
+          </div>
+
+          {/* The emoji fly over the whole screen */}
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+            {flyers.map((flyer) => (
+              <Flyer key={flyer.id} flyer={flyer} onDone={landed} />
+            ))}
+          </div>
+
+          <div>
+            <p className="text-6xl font-bold tabular-nums" aria-live="polite">{data.today.toLocaleString(i18n.language)}</p>
+            <p className="mt-1 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.today', { count: data.today })}</p>
+          </div>
+
+          <ErrorMessage error={clickError} />
+        </section>
+
+        {/* Next to it on a wide screen, as high as it (so the space below them
+          is the same as between them); below it otherwise */}
+        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 lg:grid-rows-3">
+          <Figure label={t('baco.stats.todaySpent')} value={money(data.today)} hint={priceHint} Icon={Wallet} />
+          <Figure label={t('baco.stats.yearCount')} value={yearCount.toLocaleString(i18n.language)} hint={t('baco.stats.inYear', { year: data.year })} Icon={CalendarDays} />
+          <Figure label={t('baco.stats.yearSpent')} value={money(yearCount)} hint={data.price === null ? priceHint : t('baco.stats.inYear', { year: data.year })} Icon={GlassWater} />
         </div>
-
-        {/* The emoji fly over the whole screen */}
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
-          {flyers.map((flyer) => (
-            <Flyer key={flyer.id} flyer={flyer} onDone={landed} />
-          ))}
-        </div>
-
-        <div>
-          <p className="text-6xl font-bold tabular-nums" aria-live="polite">{data.today.toLocaleString(i18n.language)}</p>
-          <p className="mt-1 text-sm text-neutral-500 admin-dark:text-neutral-400">
-            {t('baco.today', { count: data.today })}
-            {/* What today's cost, once there's a price */}
-            {data.price !== null && <> · {formatMoney(data.today * data.price, i18n.language)}</>}
-          </p>
-        </div>
-
-        <ErrorMessage error={clickError} />
-      </section>
+      </div>
 
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <MonthlyBacos year={data.year} monthly={data.monthly} price={data.price} />
 
-        <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        {/* No higher than the chart next to it; the rows scroll */}
+        <section className="flex max-h-80 flex-col rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="text-lg font-bold">{t('baco.recent')}</h2>
           <p className="mb-3 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.since', { time: since })}</p>
           {data.recent.length === 0 ? (
             <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.none')}</p>
           ) : (
-            <ol className="max-h-96 divide-y divide-neutral-100 overflow-y-auto admin-dark:divide-neutral-700">
+            <ol className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto admin-dark:divide-neutral-700">
               {data.recent.map((item) => (
-                <li key={item.id} className="flex items-center gap-3 py-2.5 text-sm">
+                <li key={item.id} className="flex items-center gap-3 py-1.5 text-sm">
                   <GlassWater className="size-4 shrink-0 text-gold-200" />
                   <time dateTime={toDate(item.clickedAt).toISOString()} className="tabular-nums">{time(item.clickedAt)}</time>
                   <span className="ml-auto truncate text-neutral-500 admin-dark:text-neutral-400">{item.clickedBy ?? t('baco.unknown')}</span>
+                  <button
+                    type="button"
+                    onClick={() => remove(item)}
+                    aria-label={t('baco.remove', { time: time(item.clickedAt) })}
+                    title={t('baco.remove', { time: time(item.clickedAt) })}
+                    className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-400 transition hover:bg-[#d4475e]/15 hover:text-[#d4475e]"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
                 </li>
               ))}
             </ol>

@@ -996,6 +996,15 @@
     "save": "Opslaan",
     "errors": {
       "price": "Vul een bedrag in van 0 of meer, met hoogstens twee cijfers na de komma."
-    }
+    },
+    "stats": {
+      "todaySpent": "Vandaag uitgegeven",
+      "yearCount": "Baco's dit jaar",
+      "yearSpent": "Dit jaar uitgegeven",
+      "inYear": "In {{year}}",
+      "perBaco": "{{price}} per Baco",
+      "noPrice": "Nog geen prijs, stel die in bij Instellingen"
+    },
+    "remove": "Baco van {{time}} verwijderen"
   }
 }

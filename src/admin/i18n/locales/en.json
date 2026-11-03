@@ -996,6 +996,15 @@
     "save": "Save",
     "errors": {
       "price": "Enter an amount of 0 or more, with at most two decimals."
-    }
+    },
+    "stats": {
+      "todaySpent": "Spent today",
+      "yearCount": "Baco's this year",
+      "yearSpent": "Spent this year",
+      "inYear": "In {{year}}",
+      "perBaco": "{{price}} per Baco",
+      "noPrice": "No price yet, set one in Settings"
+    },
+    "remove": "Remove the Baco of {{time}}"
   }
 }
