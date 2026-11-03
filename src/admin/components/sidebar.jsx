@@ -306,7 +306,7 @@ export default function Sidebar() {
 
   return (
     <nav
-      className={`hidden shrink-0 flex-col rounded-br-3xl bg-neutral-950 text-white transition-[width] duration-300 ease-in-out md:flex ${
+      className={`hidden shrink-0 flex-col rounded-br-4xl bg-neutral-950 text-white transition-[width] duration-300 ease-in-out md:flex ${
         collapsed ? 'w-16 p-2' : 'w-64 p-4'
       }`}
     >
@@ -341,7 +341,7 @@ export default function Sidebar() {
       </div>
 
       {/* A band of its own at the bottom, like a footer */}
-      <div className={`mt-auto rounded-br-3xl border-t border-white/10 ${collapsed ? '-mx-2 -mb-2 p-2' : '-mx-4 -mb-4 p-3'}`}>
+      <div className={`mt-auto rounded-br-4xl border-t border-white/10 ${collapsed ? '-mx-2 -mb-2 p-2' : '-mx-4 -mb-4 p-3'}`}>
         <button
           type="button"
           onClick={toggle}
