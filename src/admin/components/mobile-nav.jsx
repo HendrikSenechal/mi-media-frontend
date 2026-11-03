@@ -47,7 +47,10 @@ export default function MobileNav({ open, onClose }) {
           </button>
         </div>
 
-        <NavItems onNavigate={onClose} />
+        {/* The links scroll when they don't fit */}
+        <div className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin]">
+          <NavItems onNavigate={onClose} />
+        </div>
       </nav>
     </div>
   );

@@ -90,6 +90,10 @@ function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate }) {
   const { pathname } = useLocation();
   const onPages = pathname.startsWith(adminPath(to));
   const [open, setOpen] = useState(onPages);
+  // The collapsed panel, while it's open: where it goes on screen, next to
+  // the icon and outside the scrolling links (which would cut it off)
+  const [panelAt, setPanelAt] = useState(null);
+  const panelOpen = collapsed && panelAt !== null;
   const panelRef = useRef(null);
 
   // Opens when one of its pages is shown (e.g. after a direct link)
@@ -99,24 +103,37 @@ function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate }) {
 
   // The collapsed panel closes on a click outside it or Escape
   useEffect(() => {
-    if (!collapsed || !open) return undefined;
+    if (!panelOpen) return undefined;
+    const close = () => setPanelAt(null);
     const onClick = (e) => {
-      if (!panelRef.current?.contains(e.target)) setOpen(false);
+      if (!panelRef.current?.contains(e.target)) close();
     };
     const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') close();
     };
     document.addEventListener('mousedown', onClick);
     document.addEventListener('keydown', onKey);
+    // Scrolling the links moves the icon away from it
+    window.addEventListener('scroll', close, true);
     return () => {
       document.removeEventListener('mousedown', onClick);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', close, true);
     };
-  }, [collapsed, open]);
+  }, [panelOpen]);
 
   const choose = () => {
-    if (collapsed) setOpen(false);
+    setPanelAt(null);
     onNavigate?.();
+  };
+
+  const toggle = (e) => {
+    if (!collapsed) {
+      setOpen((v) => !v);
+      return;
+    }
+    const box = e.currentTarget.getBoundingClientRect();
+    setPanelAt(panelOpen ? null : { top: box.top, left: box.right + 8 });
   };
 
   const pageLinks = items.map((item) => (
@@ -138,8 +155,8 @@ function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate }) {
     <li ref={panelRef} className="relative">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
+        onClick={toggle}
+        aria-expanded={collapsed ? panelOpen : open}
         title={collapsed ? t(labelKey) : undefined}
         aria-label={collapsed ? t(labelKey) : undefined}
         className={itemClass(false, collapsed, onPages)}
@@ -155,8 +172,8 @@ function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate }) {
 
       {open && !collapsed && <ul className="mt-1 ml-5 flex flex-col gap-0.5 border-l border-white/10 pl-3">{pageLinks}</ul>}
 
-      {open && collapsed && (
-        <div className="admin-menu-in absolute top-0 left-full z-40 ml-2 w-52 rounded-item border border-white/10 bg-neutral-900 p-1.5 shadow-xl">
+      {panelOpen && (
+        <div style={panelAt} className="admin-menu-in fixed z-40 w-52 rounded-item border border-white/10 bg-neutral-900 p-1.5 shadow-xl">
           <p className="px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-white/40">{t(labelKey)}</p>
           <ul className="flex flex-col gap-0.5">{pageLinks}</ul>
         </div>
@@ -298,21 +315,25 @@ export default function Sidebar() {
         <SnapLogo withWord={!collapsed} className="h-8 w-auto" />
       </div>
 
-      <NavItems collapsed={collapsed} />
+      {/* The links and log out scroll when they don't fit below the logo;
+          log out stays at the bottom when they do */}
+      <div className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin]">
+        <NavItems collapsed={collapsed} />
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        title={collapsed ? t('common.logout') : undefined}
-        aria-label={collapsed ? t('common.logout') : undefined}
-        // As far above the line as the collapse button is below it (the band's padding)
-        className={`mt-4 flex w-full cursor-pointer items-center gap-3 rounded-item py-2 text-sm font-medium text-[#d4475e] transition-colors hover:bg-[#d4475e]/15 ${
-          collapsed ? 'mb-2 justify-center px-0' : 'mb-3 px-3'
-        }`}
-      >
-        <LogOut className="size-4 shrink-0" />
-        {!collapsed && <span>{t('common.logout')}</span>}
-      </button>
+        <button
+          type="button"
+          onClick={handleLogout}
+          title={collapsed ? t('common.logout') : undefined}
+          aria-label={collapsed ? t('common.logout') : undefined}
+          // As far above the line as the collapse button is below it (the band's padding)
+          className={`mt-4 flex w-full shrink-0 cursor-pointer items-center gap-3 rounded-item py-2 text-sm font-medium text-[#d4475e] transition-colors hover:bg-[#d4475e]/15 ${
+            collapsed ? 'mb-2 justify-center px-0' : 'mb-3 px-3'
+          }`}
+        >
+          <LogOut className="size-4 shrink-0" />
+          {!collapsed && <span>{t('common.logout')}</span>}
+        </button>
+      </div>
 
       {/* A band of its own at the bottom, like a footer */}
       <div className={`mt-auto rounded-br-3xl border-t border-white/10 ${collapsed ? '-mx-2 -mb-2 p-2' : '-mx-4 -mb-4 p-3'}`}>
