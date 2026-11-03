@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import useSWR from 'swr';
 import { GlassWater } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,12 @@ import { ADMIN_NS } from '../i18n/index.js';
 // What flies out of the glass on a click, picked at random
 const POPS = ['🥃', '🍋', '✨', '🎉', '🥂', '🧊'];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+// A click's three: the glass, and two others, never the same twice
+function clickEmoji() {
+  const others = POPS.slice(1);
+  const first = pick(others);
+  return [POPS[0], first, pick(others.filter((emoji) => emoji !== first))];
+}
 
 // How hard the emoji's pulled down, in px/s²
 const GRAVITY = 2200;
@@ -21,7 +27,8 @@ const GRAVITY = 2200;
  */
 function Flyer({ flyer, onDone }) {
   const ref = useRef(null);
-  useEffect(() => {
+  // Before it's painted, so it never shows still on the glass
+  useLayoutEffect(() => {
     const { y, angle, speed, spin } = flyer;
     const vx = Math.cos(angle) * speed;
     const vy = Math.sin(angle) * speed;
@@ -32,7 +39,8 @@ function Flyer({ flyer, onDone }) {
       const t = (seconds * i) / 30;
       return { transform: `translate(${vx * t}px, ${vy * t + (GRAVITY * t * t) / 2}px) rotate(${spin * t}deg)` };
     });
-    const animation = ref.current.animate(frames, { duration: seconds * 1000, easing: 'linear' });
+    // Kept below the screen once done, until it's taken away
+    const animation = ref.current.animate(frames, { duration: seconds * 1000, easing: 'linear', fill: 'forwards' });
     animation.onfinish = () => onDone(flyer.id);
     return () => animation.cancel();
   }, [flyer, onDone]);
@@ -145,7 +153,7 @@ export default function BacoPage() {
   // Each click's "+1", floating up from the glass until its animation ends,
   // each its own way (sideways and turning)
   const [pops, setPops] = useState([]);
-  // Each click's emoji, shot out of the glass until it's off the screen
+  // Each click's three emoji, shot out of the glass until they're off the screen
   const [flyers, setFlyers] = useState([]);
   const landed = useCallback((id) => setFlyers((list) => list.filter((f) => f.id !== id)), []);
   // Now and then an emoji above the glass: where, which and turned how
@@ -177,16 +185,16 @@ export default function BacoPage() {
       const box = e.currentTarget.getBoundingClientRect();
       setFlyers((list) => [
         ...list,
-        {
-          id,
-          emoji: pick(POPS),
+        ...clickEmoji().map((emoji, i) => ({
+          id: id + i / 10,
+          emoji,
           x: box.left + box.width / 2,
           y: box.top + box.height / 2,
           // Mostly up, a little to either side: 245° to 295°
           angle: ((245 + Math.random() * 50) * Math.PI) / 180,
           speed: 450 + Math.random() * 350,
           spin: Math.random() * 1440 - 720,
-        },
+        })),
       ]);
     }
     setClicks((n) => n + 1);
@@ -259,7 +267,7 @@ export default function BacoPage() {
               aria-hidden="true"
               style={{ '--dx': pop.dx, '--rot': pop.rot }}
               onAnimationEnd={() => setPops((list) => list.filter((p) => p !== pop))}
-              className="baco-pop pointer-events-none absolute left-1/2 top-6 text-2xl font-extrabold text-gold-200"
+              className="baco-pop pointer-events-none absolute left-1/2 top-6 text-2xl font-extrabold text-(--admin-complement)"
             >
               +1
             </span>
