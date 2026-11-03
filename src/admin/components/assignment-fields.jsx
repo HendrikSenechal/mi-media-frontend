@@ -15,7 +15,8 @@ const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-d
 
 /**
  * One assignment: what kind, who does it, status, price, and its days. On a
- * desktop the days get a column of their own.
+ * desktop the days get a column of their own, as high as the other one,
+ * scrolling when there are more.
  */
 export default function AssignmentFields({ values, onChange, errors = {}, idPrefix = 'assignment' }) {
   const { t } = useTranslation(ADMIN_NS);
@@ -23,7 +24,7 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
   const set = (key) => (e) => onChange({ ...values, [key]: e.target.value });
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-8">
+    <div className="grid gap-4 lg:grid-cols-2 lg:gap-8">
       <div className="flex flex-col gap-4">
         <div>
           <p className="mb-1 text-sm font-semibold">{t('commissions.fields.assignmentType')}</p>
@@ -82,9 +83,14 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
           </Field>
         </div>
       </div>
-      <div>
+      <div className="flex flex-col">
         <p className="mb-2 text-sm font-semibold">{t('commissions.fields.periods')}</p>
-        <PeriodsEditor periods={values.periods} onChange={(periods) => onChange({ ...values, periods })} errors={errors} idPrefix={idPrefix} />
+        {/* Out of the flow on a desktop, so the other column sets the height */}
+        <div className="relative lg:min-h-64 lg:flex-1">
+          <div className="lg:absolute lg:inset-0 lg:-m-1 lg:overflow-y-auto lg:p-1 lg:pr-3">
+            <PeriodsEditor periods={values.periods} onChange={(periods) => onChange({ ...values, periods })} errors={errors} idPrefix={idPrefix} />
+          </div>
+        </div>
       </div>
     </div>
   );
