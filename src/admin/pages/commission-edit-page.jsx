@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
+import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
+import AssignmentFields from '../components/assignment-fields.jsx';
 import ClientSelect from '../components/client-select.jsx';
 import CommissionLocation from '../components/commission-location.jsx';
 import ErrorMessage from '../components/error-message.jsx';
@@ -10,7 +12,17 @@ import Field from '../components/field.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { CATEGORIES, COMMISSION_STATUSES, categoryFromPage, commissionErrors } from '../commissions.js';
+import {
+  CATEGORIES,
+  COMMISSION_STATUSES,
+  assignmentErrors,
+  assignmentToInput,
+  assignmentToValues,
+  categoryFromPage,
+  commissionErrors,
+  newPeriod,
+  periodsFromRequest,
+} from '../commissions.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
 import { requestName } from '../requests.js';
 
@@ -23,6 +35,26 @@ const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-d
 // Every cached list or view that a commission shows up in
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients'].some((prefix) => key.startsWith(prefix));
 
+// A job in the form: its key in the list, its id once saved, and its values
+let nextJob = 0;
+const toJob = (assignment, values = assignmentToValues(assignment)) => ({ key: nextJob++, id: assignment?.id ?? null, values });
+// A new job; from a request, with the days it asked for
+const newJob = (request) => toJob(null, { ...assignmentToValues(null), periods: request ? periodsFromRequest(request) : [newPeriod()] });
+
+// The commission's and its jobs' errors together: a job's as job3.title
+function formErrors(values) {
+  const errors = commissionErrors(values);
+  values.jobs.forEach((job) => {
+    for (const [field, key] of Object.entries(assignmentErrors(job.values))) errors[`job${job.key}.${field}`] = key;
+  });
+  return errors;
+}
+// One job's errors, from the form's
+function jobErrors(errors, job) {
+  const prefix = `job${job.key}.`;
+  return Object.fromEntries(Object.entries(errors).filter(([field]) => field.startsWith(prefix)).map(([field, key]) => [field.slice(prefix.length), key]));
+}
+
 const toValues = (commission) => ({
   client: commission.client,
   title: commission.title,
@@ -32,6 +64,7 @@ const toValues = (commission) => ({
   location: commission.location ?? null,
   invoicedAt: commission.invoicedAt ?? '',
   paidAt: commission.paidAt ?? '',
+  jobs: commission.assignments.map((assignment) => toJob(assignment)),
 });
 
 // A new commission's starting values, from a request or a client
@@ -45,6 +78,7 @@ function startValues(request, client) {
     location: null,
     invoicedAt: '',
     paidAt: '',
+    jobs: [],
   };
 }
 
@@ -57,7 +91,7 @@ function CommissionForm({ commission, request, client }) {
   const [values, setValues] = useState(commission ? toValues(commission) : startValues(request, client));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
-  const { errors, check } = useFieldErrors(commissionErrors, values);
+  const { errors, check } = useFieldErrors(formErrors, values);
 
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
 
@@ -80,6 +114,19 @@ function CommissionForm({ commission, request, client }) {
       const saved = creating
         ? await api.post('commissions', { arg: { ...body, ...(request && { requestId: request.id }) } })
         : await api.patch('commissions', { arg: { id: commission.id, ...body } });
+      // Then its jobs: the new ones made, the changed ones saved, the removed ones gone
+      const kept = new Set(values.jobs.map((job) => job.id));
+      for (const assignment of commission?.assignments ?? []) {
+        if (!kept.has(assignment.id)) await api.deleteById('commissions/assignments', { arg: assignment.id });
+      }
+      for (const job of values.jobs) {
+        const input = assignmentToInput(job.values);
+        const before = commission?.assignments.find((a) => a.id === job.id);
+        if (!job.id) await api.post(`commissions/${saved.id}/assignments`, { arg: input });
+        else if (JSON.stringify(input) !== JSON.stringify(assignmentToInput(assignmentToValues(before)))) {
+          await api.patch('commissions/assignments', { arg: { id: job.id, ...input } });
+        }
+      }
       await mutate(isAffectedKey, undefined, { revalidate: true });
       navigate(adminPath(`/commissies/${saved.id}`), { replace: true });
     } catch (err) {
@@ -157,7 +204,64 @@ function CommissionForm({ commission, request, client }) {
           <CommissionLocation value={values.location} onChange={(location) => setValues((v) => ({ ...v, location }))} />
         </div>
       </section>
+
+      <Jobs
+        jobs={values.jobs}
+        request={request}
+        errors={errors}
+        onChange={(jobs) => setValues((v) => ({ ...v, jobs: typeof jobs === 'function' ? jobs(v.jobs) : jobs }))}
+      />
     </form>
+  );
+}
+
+/**
+ * The commission's jobs below it, a card each with all its fields; saved with
+ * the commission. The first one from a request gets the days it asked for.
+ */
+function Jobs({ jobs, request, errors, onChange }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const update = (key) => (values) => onChange((list) => list.map((job) => (job.key === key ? { ...job, values } : job)));
+
+  return (
+    <>
+      {jobs.map((job, i) => (
+        <article key={job.key} className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="min-w-0 truncate text-lg font-bold">
+              {i + 1}. {job.values.title.trim() || t('commissions.newAssignment')}
+            </h2>
+            <button
+              type="button"
+              onClick={() => onChange((list) => list.filter((other) => other.key !== job.key))}
+              aria-label={t('commissions.deleteAssignment')}
+              title={t('commissions.deleteAssignment')}
+              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-500 transition hover:bg-red-50 hover:text-red-600 admin-dark:text-neutral-400 admin-dark:hover:bg-red-500/10 admin-dark:hover:text-red-400"
+            >
+              <Trash2 className="size-4" />
+            </button>
+          </div>
+          <AssignmentFields values={job.values} onChange={update(job.key)} errors={jobErrors(errors, job)} idPrefix={`job${job.key}`} />
+        </article>
+      ))}
+
+      {/* As on the commission's page: none yet, and adding one */}
+      <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-neutral-300 admin-dark:border-neutral-600 p-8 text-center">
+        {jobs.length === 0 && (
+          <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">
+            {request ? t('commissions.noAssignmentsFromRequest') : t('commissions.noAssignments')}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => onChange((list) => [...list, newJob(list.length === 0 ? request : null)])}
+          className="flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400"
+        >
+          <Plus className="size-4" />
+          {t('commissions.addAssignment')}
+        </button>
+      </div>
+    </>
   );
 }
 

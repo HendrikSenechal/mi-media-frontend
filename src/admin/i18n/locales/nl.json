@@ -796,7 +796,7 @@
     "noneForClient": "Nog geen commissies voor deze klant.",
     "commission": "Commissie",
     "newTitle": "Nieuwe commissie",
-    "fromRequest": "Nieuwe commissie uit de aanvraag van {{name}}. Daarna voeg je de opdrachten toe; de eerste krijgt de gevraagde dagen al mee. De aanvraag wordt als omgezet getoond.",
+    "fromRequest": "Nieuwe commissie uit de aanvraag van {{name}}. De eerste opdracht hieronder krijgt de gevraagde dagen al mee. De aanvraag wordt als omgezet getoond.",
     "categories": {
       "corporate": "Corporate",
       "event": "Event",

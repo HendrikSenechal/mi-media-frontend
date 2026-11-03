@@ -796,7 +796,7 @@
     "noneForClient": "No commissions for this client yet.",
     "commission": "Commission",
     "newTitle": "New commission",
-    "fromRequest": "New commission from the request of {{name}}. Add the assignments afterwards; the first one starts with the requested days. The request shows as converted.",
+    "fromRequest": "New commission from the request of {{name}}. The first assignment below starts with the requested days. The request shows as converted.",
     "categories": {
       "corporate": "Corporate",
       "event": "Event",
