@@ -1,14 +1,30 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
 import { Ban, Building2, Check, ChevronsRight, Inbox, MapPin, Pencil, Plus, Trash2, User, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
+import AssignmentFields from '../components/assignment-fields.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { ASSIGNMENT_TYPE_ICONS, formatLocation, formatMoney, formatPeriod, formatSpan, paymentOf, statusClass, stepsOf } from '../commissions.js';
+import {
+  ASSIGNMENT_TYPE_ICONS,
+  assignmentErrors,
+  assignmentToInput,
+  assignmentToValues,
+  formatLocation,
+  formatMoney,
+  formatPeriod,
+  formatSpan,
+  newPeriod,
+  paymentOf,
+  periodsFromRequest,
+  statusClass,
+  stepsOf,
+} from '../commissions.js';
+import { useFieldErrors } from '../validation.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
 
@@ -188,6 +204,65 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
   );
 }
 
+/**
+ * A new assignment, as a card below the others: saved, it joins them. The
+ * commission's first one from a request starts with the requested days.
+ */
+function NewAssignmentCard({ commission, onDone }) {
+  const fromRequest = commission.requestId && !commission.assignments.length;
+  const { data: request, error } = useSWR(fromRequest ? `requests/${commission.requestId}` : null, api.getById);
+  if (fromRequest && !request && !error) return <Loader />;
+  return <NewAssignmentForm commission={commission} request={request} onDone={onDone} />;
+}
+
+function NewAssignmentForm({ commission, request, onDone }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const { mutate } = useSWRConfig();
+  const [values, setValues] = useState(() => ({ ...assignmentToValues(null), periods: request ? periodsFromRequest(request) : [newPeriod()] }));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const { errors, check } = useFieldErrors(assignmentErrors, values);
+  // Into view when it opens, ready to type its title
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ref.current.querySelector('#new-assignment-title')?.focus({ preventScroll: true });
+  }, []);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!check()) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await api.post(`commissions/${commission.id}/assignments`, { arg: assignmentToInput(values) });
+      await mutate(isAffectedKey, undefined, { revalidate: true });
+      onDone();
+    } catch (err) {
+      setError(err);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form ref={ref} onSubmit={submit} noValidate className="flex scroll-mt-6 flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">{t('commissions.newAssignment')}</h2>
+        <div className="flex gap-2">
+          <button type="button" onClick={onDone} className={secondaryClass}>
+            {t('clients.cancel')}
+          </button>
+          <button type="submit" disabled={saving} className="cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70">
+            {saving ? t('settings.saving') : t('clients.save')}
+          </button>
+        </div>
+      </div>
+      {error && <ErrorMessage error={error} />}
+      <AssignmentFields values={values} onChange={setValues} errors={errors} idPrefix="new-assignment" />
+    </form>
+  );
+}
+
 /** One commission: its details and assignments. */
 export default function CommissionPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
@@ -199,6 +274,8 @@ export default function CommissionPage() {
   const { data: commission, error } = useSWR(`commissions/${id}`, api.getById);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
+  // A new assignment being filled in, below the others
+  const [adding, setAdding] = useState(false);
 
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/commissies')} />;
   if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
@@ -250,10 +327,10 @@ export default function CommissionPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link to={adminPath(`/commissies/${commission.id}/opdrachten/nieuw`)} className={secondaryClass}>
+            <button type="button" onClick={() => setAdding(true)} disabled={adding} className={secondaryClass}>
               <Plus className="size-4" />
               {t('commissions.addAssignment')}
-            </Link>
+            </button>
             <Link to={adminPath(`/commissies/${commission.id}/bewerken`)} className={secondaryClass}>
               <Pencil className="size-4" />
               {t('clients.edit')}
@@ -306,19 +383,19 @@ export default function CommissionPage() {
 
       <ErrorMessage error={actionError} />
 
-      {commission.assignments.length ? (
-        commission.assignments.map((assignment) => (
-          <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} onStep={toStep} busy={busy} />
-        ))
-      ) : (
+      {commission.assignments.map((assignment) => (
+        <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} onStep={toStep} busy={busy} />
+      ))}
+      {adding && <NewAssignmentCard commission={commission} onDone={() => setAdding(false)} />}
+      {!commission.assignments.length && !adding && (
         <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-neutral-300 admin-dark:border-neutral-600 p-8 text-center">
           <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">
             {commission.requestId ? t('commissions.noAssignmentsFromRequest') : t('commissions.noAssignments')}
           </p>
-          <Link to={adminPath(`/commissies/${commission.id}/opdrachten/nieuw`)} className="flex items-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400">
+          <button type="button" onClick={() => setAdding(true)} className="flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400">
             <Plus className="size-4" />
             {t('commissions.addAssignment')}
-          </Link>
+          </button>
         </div>
       )}
     </div>
