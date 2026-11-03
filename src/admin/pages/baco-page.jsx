@@ -427,11 +427,11 @@ export default function BacoPage() {
           <h1 className="text-2xl font-bold sm:text-3xl">{t('baco.title')}</h1>
 
           <div className="relative flex size-56 items-center justify-center sm:size-64 lg:size-44">
-            {/* A soft white glow, and a few things floating around */}
+            {/* A soft white glow, and a few things floating around (in front of the glass) */}
             <span aria-hidden="true" className="absolute -inset-10 rounded-full bg-radial from-white via-white/60 to-transparent to-70% blur-md admin-dark:from-white/15 admin-dark:via-white/5" />
-            <span aria-hidden="true" className="baco-drift absolute left-3 top-6 text-3xl">🍋</span>
-            <span aria-hidden="true" className="baco-drift absolute bottom-8 right-2 text-2xl [animation-delay:-1.2s]">🧊</span>
-            <span aria-hidden="true" className="baco-drift absolute right-8 top-2 text-xl [animation-delay:-2.1s]">✨</span>
+            <span aria-hidden="true" className="baco-drift pointer-events-none absolute left-3 top-6 z-10 text-3xl">🍋</span>
+            <span aria-hidden="true" className="baco-drift pointer-events-none absolute bottom-8 right-2 z-10 text-2xl [animation-delay:-1.2s]">🧊</span>
+            <span aria-hidden="true" className="baco-drift pointer-events-none absolute right-8 top-2 z-10 text-xl [animation-delay:-2.1s]">✨</span>
 
             <button
               type="button"
@@ -443,7 +443,7 @@ export default function BacoPage() {
               <span className="baco-bob block">
                 <span
                   key={clicks}
-                  className={`block select-none text-[7rem] leading-none drop-shadow-[0_10px_12px_rgb(0_0_0/0.18)] transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110 sm:text-[8.5rem] ${clicks ? 'baco-squish' : ''}`}
+                  className={`block select-none text-[7rem] leading-none drop-shadow-[0_10px_12px_rgb(0_0_0/0.18)] transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110 sm:text-[8.5rem] lg:text-[6.5rem] ${clicks ? 'baco-squish' : ''}`}
                 >
                   🥃
                 </span>
@@ -456,7 +456,7 @@ export default function BacoPage() {
                 aria-hidden="true"
                 style={{ left: peek.left, '--rot': peek.rot }}
                 onAnimationEnd={() => setPeek(null)}
-                className="baco-peek pointer-events-none absolute -top-6 text-3xl"
+                className="baco-peek pointer-events-none absolute -top-6 z-10 text-3xl"
               >
                 {peek.emoji}
               </span>
