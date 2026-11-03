@@ -316,8 +316,13 @@ export default function Sidebar() {
       </div>
 
       {/* The links and log out scroll when they don't fit below the logo;
-          log out stays at the bottom when they do */}
-      <div className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin]">
+          log out stays at the bottom when they do. Out to the sidebar's
+          right edge, so the scrollbar runs along it */}
+      <div
+        className={`-ml-1 flex min-h-0 flex-1 flex-col overflow-y-auto pl-1 [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin] ${
+          collapsed ? '-mr-2 pr-2' : '-mr-4 pr-4'
+        }`}
+      >
         <NavItems collapsed={collapsed} />
 
         <button
