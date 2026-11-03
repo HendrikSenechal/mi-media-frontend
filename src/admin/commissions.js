@@ -39,6 +39,17 @@ const STATUS_CLASSES = {
 };
 export const statusClass = (status) => STATUS_CLASSES[status] ?? GREY;
 
+// Each kind of commission its colour in the calendar: the item, and its dot
+// in the legend
+export const CATEGORY_CLASSES = {
+  corporate: { item: 'bg-sky-100 text-sky-900 hover:bg-sky-200 admin-dark:bg-sky-500/20 admin-dark:text-sky-100 admin-dark:hover:bg-sky-500/30', dot: 'bg-sky-500' },
+  event: { item: 'bg-amber-100 text-amber-900 hover:bg-amber-200 admin-dark:bg-amber-500/20 admin-dark:text-amber-100 admin-dark:hover:bg-amber-500/30', dot: 'bg-amber-500' },
+  wedding: { item: 'bg-pink-100 text-pink-900 hover:bg-pink-200 admin-dark:bg-pink-500/20 admin-dark:text-pink-100 admin-dark:hover:bg-pink-500/30', dot: 'bg-pink-500' },
+  nightlife: { item: 'bg-violet-100 text-violet-900 hover:bg-violet-200 admin-dark:bg-violet-500/25 admin-dark:text-violet-100 admin-dark:hover:bg-violet-500/35', dot: 'bg-violet-500' },
+  other: { item: 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200 admin-dark:bg-emerald-500/20 admin-dark:text-emerald-100 admin-dark:hover:bg-emerald-500/30', dot: 'bg-emerald-500' },
+};
+export const categoryClasses = (category) => CATEGORY_CLASSES[category] ?? CATEGORY_CLASSES.other;
+
 /** Where the payment is: open, invoiced or paid. */
 export const paymentOf = (commission) => (commission.paidAt ? 'paid' : commission.invoicedAt ? 'invoiced' : 'open');
 

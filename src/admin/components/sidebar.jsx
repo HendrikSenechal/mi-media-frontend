@@ -14,7 +14,8 @@ import SnapLogo from './snap-logo.jsx';
 // Add new admin pages here (labels live in the admin locales under "nav"),
 // in their group (a heading, or a line when the menu is collapsed; a group
 // without visible links doesn't show).
-// `pages`: a menu of the website pages instead of a link of its own.
+// `menu`: a menu instead of a link of its own: 'pages' the website pages,
+// 'commissions' the list and the calendar.
 // `allow`: only shown to the roles it lets in (admin/roles.js).
 // `badge`: shows a count: 'requests' the new website requests,
 // 'notifications' the unread notifications.
@@ -31,13 +32,13 @@ const groups = [
     links: [
       { to: '/aanvragen', labelKey: 'nav.requests', Icon: Inbox, allow: canEditSite, badge: 'requests' },
       { to: '/klanten', labelKey: 'nav.clients', Icon: Building2, allow: canEditSite },
-      { to: '/commissies', labelKey: 'nav.commissions', Icon: Briefcase, allow: canEditSite },
+      { to: '/commissies', labelKey: 'nav.commissions', Icon: Briefcase, menu: 'commissions', allow: canEditSite },
     ],
   },
   {
     key: 'website',
     links: [
-      { to: '/paginas', labelKey: 'nav.pages', Icon: Images, pages: true, allow: canEditSite },
+      { to: '/paginas', labelKey: 'nav.pages', Icon: Images, menu: 'pages', allow: canEditSite },
     ],
   },
   {
@@ -79,15 +80,14 @@ const itemClass = (active, collapsed, current = false) => `flex w-full cursor-po
 }`;
 
 /**
- * "Pages": opens a menu of the website pages (no page of its own); choosing
- * one opens its editor. Open by itself while one of them is shown. With
+ * A menu instead of a link (no page of its own): `items` are its links,
+ * { to, label, active }. Open by itself while one of them is shown. With
  * the sidebar collapsed, the menu opens as a panel next to the icon.
  */
-function PagesNavItem({ to, labelKey, Icon, collapsed, onNavigate }) {
+function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { pathname } = useLocation();
-  const { data: definitions } = useSWR('pages', api.getById);
   const onPages = pathname.startsWith(adminPath(to));
   const [open, setOpen] = useState(onPages);
   const panelRef = useRef(null);
@@ -119,16 +119,17 @@ function PagesNavItem({ to, labelKey, Icon, collapsed, onNavigate }) {
     onNavigate?.();
   };
 
-  const pageLinks = (definitions ?? []).map((d) => (
-    <li key={d.page}>
+  const pageLinks = items.map((item) => (
+    <li key={item.to}>
       <NavLink
-        to={adminPath(`${to}/${d.page}`)}
+        to={adminPath(item.to)}
         onClick={choose}
-        className={({ isActive }) => `block truncate rounded-item px-3 py-1.5 text-sm transition-colors ${
-          isActive ? 'bg-gold-gradient font-medium text-(color:--admin-on-accent)' : 'text-white/70 hover:bg-white/10 hover:text-white'
+        aria-current={item.active ? 'page' : undefined}
+        className={`block truncate rounded-item px-3 py-1.5 text-sm transition-colors ${
+          item.active ? 'bg-gold-gradient font-medium text-(color:--admin-on-accent)' : 'text-white/70 hover:bg-white/10 hover:text-white'
         }`}
       >
-        {t(`pages.pageNames.${d.page}`, { defaultValue: d.label })}
+        {item.label}
       </NavLink>
     </li>
   ));
@@ -164,6 +165,36 @@ function PagesNavItem({ to, labelKey, Icon, collapsed, onNavigate }) {
   );
 }
 
+/** "Pages": the website pages; choosing one opens its editor. */
+function PagesNavItem(props) {
+  const { t } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const { pathname } = useLocation();
+  const { data: definitions } = useSWR('pages', api.getById);
+  const items = (definitions ?? []).map((d) => ({
+    to: `${props.to}/${d.page}`,
+    label: t(`pages.pageNames.${d.page}`, { defaultValue: d.label }),
+    active: pathname === adminPath(`${props.to}/${d.page}`),
+  }));
+  return <MenuNavItem {...props} items={items} />;
+}
+
+/** "Commissions": the list (with each commission) and the calendar. */
+function CommissionsNavItem(props) {
+  const { t } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const { pathname } = useLocation();
+  const calendar = `${props.to}/kalender`;
+  const onCalendar = pathname.startsWith(adminPath(calendar));
+  const items = [
+    { to: props.to, label: t('commissions.list'), active: pathname.startsWith(adminPath(props.to)) && !onCalendar },
+    { to: calendar, label: t('commissions.calendar'), active: onCalendar },
+  ];
+  return <MenuNavItem {...props} items={items} />;
+}
+
+const MENUS = { pages: PagesNavItem, commissions: CommissionsNavItem };
+
 /** The menu links; shared by the desktop sidebar and the mobile menu. */
 export function NavItems({ collapsed = false, onNavigate }) {
   const { t } = useTranslation(ADMIN_NS);
@@ -193,10 +224,11 @@ export function NavItems({ collapsed = false, onNavigate }) {
               <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">{t(`nav.groups.${group.key}`)}</p>
             ))}
           <ul className="flex flex-col gap-1">
-            {group.links.map(({ to, labelKey, Icon, pages, badge }) => {
+            {group.links.map(({ to, labelKey, Icon, menu, badge }) => {
               const count = badge ? badges[badge].count : 0;
-              return pages ? (
-                <PagesNavItem key={to} to={to} labelKey={labelKey} Icon={Icon} collapsed={collapsed} onNavigate={onNavigate} />
+              const Menu = MENUS[menu];
+              return Menu ? (
+                <Menu key={to} to={to} labelKey={labelKey} Icon={Icon} collapsed={collapsed} onNavigate={onNavigate} />
               ) : (
                 <li key={to}>
                   <NavLink

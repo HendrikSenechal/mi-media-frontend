@@ -898,7 +898,17 @@
     "tracking": "Track and trace",
     "nextStep": "To {{step}}",
     "cancelledOn": "Cancelled on {{date}}",
-    "doneHint": "A confirmed commission finishes by itself once every assignment is delivered."
+    "doneHint": "A confirmed commission finishes by itself once every assignment is delivered.",
+    "list": "Overview",
+    "calendar": "Calendar",
+    "calendarSubtitle": "Every assignment on its days, in the colour of the commission's kind.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "thisMonth": "Today",
+    "nothingThisMonth": "No assignments planned this month.",
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more",
+    "allDay": "All day"
   },
   "pwa": {
     "offline": "You're offline.",

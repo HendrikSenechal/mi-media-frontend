@@ -898,7 +898,17 @@
     "tracking": "Track and trace",
     "nextStep": "Naar {{step}}",
     "cancelledOn": "Geannuleerd op {{date}}",
-    "doneHint": "Een bevestigde commissie wordt vanzelf afgerond zodra alle opdrachten afgeleverd zijn."
+    "doneHint": "Een bevestigde commissie wordt vanzelf afgerond zodra alle opdrachten afgeleverd zijn.",
+    "list": "Overzicht",
+    "calendar": "Kalender",
+    "calendarSubtitle": "Elke opdracht op zijn dagen, in de kleur van de soort commissie.",
+    "previousMonth": "Vorige maand",
+    "nextMonth": "Volgende maand",
+    "thisMonth": "Vandaag",
+    "nothingThisMonth": "Geen opdrachten gepland deze maand.",
+    "more_one": "+{{count}} andere",
+    "more_other": "+{{count}} andere",
+    "allDay": "Hele dag"
   },
   "pwa": {
     "offline": "Je bent offline.",

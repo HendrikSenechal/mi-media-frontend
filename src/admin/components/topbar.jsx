@@ -22,6 +22,7 @@ const PATH_LABEL_KEYS = {
   klanten: 'nav.clients',
   commissies: 'nav.commissions',
   opdrachten: 'commissions.assignments',
+  kalender: 'commissions.calendar',
   nieuw: 'clients.newTitle',
   bewerken: 'clients.edit',
   gebruikers: 'nav.users',

@@ -94,6 +94,10 @@ const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import('./admin/pages/commissions-page.jsx')).default }),
                   },
                   {
+                    path: 'commissies/kalender',
+                    lazy: async () => ({ Component: (await import('./admin/pages/commission-calendar-page.jsx')).default }),
+                  },
+                  {
                     path: 'commissies/nieuw',
                     lazy: async () => ({ Component: (await import('./admin/pages/commission-edit-page.jsx')).default }),
                   },
