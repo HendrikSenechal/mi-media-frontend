@@ -981,7 +981,6 @@
     "recent": "Today's Baco's",
     "none": "No Baco counted yet today.",
     "unknown": "Deleted account",
-    "perMonth": "Baco's per month",
     "count_one": "{{count}} Baco",
     "count_other": "{{count}} Baco's",
     "today_one": "Baco today",
@@ -1000,11 +999,18 @@
     "stats": {
       "todaySpent": "Spent today",
       "yearCount": "Baco's this year",
-      "yearSpent": "Spent this year",
-      "inYear": "In {{year}}",
-      "perBaco": "{{price}} per Baco",
-      "noPrice": "No price yet, set one in Settings"
+      "yearSpent": "Spent this year"
     },
-    "remove": "Remove the Baco of {{time}}"
+    "remove": "Remove the Baco of {{time}}",
+    "perDay": "Baco's per day",
+    "perDayValue": "{{value}} per day",
+    "trend": {
+      "spent": "Spent this week",
+      "count": "Baco's this week",
+      "before": "{{value}} a week on average, the {{count}} weeks before",
+      "busiest": "Busiest day"
+    },
+    "weekAverage": "Weekly average",
+    "movingAverage": "{{count}}-week average"
   }
 }

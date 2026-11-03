@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import useSWR from 'swr';
-import { CalendarDays, GlassWater, Trash2, Wallet } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, Flame, GlassWater, Minus, Trash2, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { formatMoney } from '../commissions.js';
@@ -66,72 +66,240 @@ function scaleFor(most) {
   return { top: step * 4, step };
 }
 
-/** This year's Baco's per month, from January to December. */
-function MonthlyBacos({ year, monthly, price }) {
+// The average of a list of counts, to one decimal
+const averageOf = (counts) => Math.round((counts.reduce((sum, n) => sum + n, 0) / counts.length) * 10) / 10;
+
+// The days in whole weeks, the last ending today (a few days left over at the
+// start are left out): where each starts and ends in `daily`, and its average
+function weeksOf(daily) {
+  const weeks = [];
+  for (let end = daily.length; end >= 7; end -= 7) {
+    weeks.unshift({ start: end - 7, end: end - 1, average: averageOf(daily.slice(end - 7, end)) });
+  }
+  // The moving average over the last MOVING weeks, once there are that many
+  weeks.forEach((week, i) => {
+    week.moving = i < MOVING - 1 ? null : averageOf(weeks.slice(i - MOVING + 1, i + 1).map((w) => w.average));
+  });
+  return weeks;
+}
+// The moving average's weeks
+const MOVING = 4;
+
+// Rising green, falling red, as on the chart
+const RISES = {
+  up: { Arrow: ArrowUpRight, Icon: TrendingUp, text: 'text-green-600 admin-dark:text-green-400', tone: 'bg-green-500/10 text-green-600 admin-dark:text-green-400' },
+  down: { Arrow: ArrowDownRight, Icon: TrendingDown, text: 'text-[#d4475e]', tone: 'bg-[#d4475e]/10 text-[#d4475e]' },
+  flat: { Arrow: ArrowRight, Icon: Minus, text: 'text-neutral-500 admin-dark:text-neutral-400', tone: undefined },
+};
+
+// The weeks the past 7 days are held against, as an average week
+const PAST_WEEKS = 4;
+
+/**
+ * The past 7 days against an average week of the PAST_WEEKS before: up or
+ * down, by how much. `format` writes a value; no price: `null`, a dash.
+ */
+function TrendFigure({ label, now, before, format }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
-  const { top, step } = scaleFor(Math.max(...monthly));
-  const monthName = (i, month) => new Date(2000, i, 1).toLocaleDateString(i18n.language, { month });
-  const thisMonth = new Date().getFullYear() === year ? new Date().getMonth() : -1;
+  const rise = RISES[now > before ? 'up' : now < before ? 'down' : 'flat'];
+  const change = before === 0
+    ? null
+    : ((now - before) / before).toLocaleString(i18n.language, { style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+  if (!format) return <Figure compact label={label} value="—" Icon={Minus} />;
+  return (
+    <Figure
+      compact
+      label={label}
+      value={
+        <span className="flex flex-wrap items-center gap-x-2">
+          {format(now)}
+          {/* Up or down, next to it; against what: on hover */}
+          {change !== null && (
+            <span
+              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${rise.tone ?? 'bg-neutral-100 text-neutral-500 admin-dark:bg-white/10 admin-dark:text-neutral-400'}`}
+              title={t('baco.trend.before', { value: format(before), count: PAST_WEEKS })}
+            >
+              <rise.Arrow className="size-3.5" />
+              {change}
+            </span>
+          )}
+        </span>
+      }
+      Icon={rise.Icon}
+      tone={rise.tone}
+    />
+  );
+}
+
+/** The weekday with the most Baco's on average, over the past year. */
+function BusiestDay({ from, daily }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const [fromYear, fromMonth, fromDay] = from.split('-').map(Number);
+  const days = daily.map((count, i) => ({ count, date: new Date(fromYear, fromMonth - 1, fromDay + i) }));
+  const perWeekday = [0, 1, 2, 3, 4, 5, 6].map((weekday) => {
+    const counts = days.filter(({ date }) => date.getDay() === weekday).map(({ count }) => count);
+    return { weekday, date: days.find(({ date }) => date.getDay() === weekday).date, average: averageOf(counts) };
+  });
+  const busiest = perWeekday.reduce((most, day) => (day.average > most.average ? day : most));
+  return (
+    <Figure
+      compact
+      label={t('baco.trend.busiest')}
+      value={<span className="capitalize">{busiest.date.toLocaleDateString(i18n.language, { weekday: 'long' })}</span>}
+      Icon={Flame}
+    />
+  );
+}
+
+// Each stretch of the line: green going up, red going down, grey when flat
+const TRENDS = [
+  { key: 'up', className: 'stroke-green-500', test: (a, b) => b > a },
+  { key: 'down', className: 'stroke-[#d4475e]', test: (a, b) => b < a },
+  { key: 'flat', className: 'stroke-neutral-300 admin-dark:stroke-neutral-600', test: (a, b) => b === a },
+];
+
+/**
+ * The past year's Baco's per day, averaged per week, as a line ending with
+ * this week (`from` is the first day in `daily`, "2025-11-04"). Hovering shows
+ * that week's average.
+ */
+function DailyBacos({ from, daily, price }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const [hover, setHover] = useState(null);
+  const weeks = weeksOf(daily);
+  const last = weeks.length - 1;
+  const { top, step } = scaleFor(Math.max(...weeks.map((week) => week.average)));
+  const [fromYear, fromMonth, fromDay] = from.split('-').map(Number);
+  const dayOf = (i) => new Date(fromYear, fromMonth - 1, fromDay + i);
+  // Across: the days, from the first week's last day (its point) to today's
+  const firstDay = weeks[0].end;
+  const days = weeks[last].end - firstDay;
+  const x = (day) => day - firstDay;
+  const y = (average) => top - average;
+  // The weeks themselves, plain grey
+  const weekLine = weeks.map((week, i) => `${i ? 'L' : 'M'}${x(week.end)} ${y(week.average)}`).join('');
+  // Over it the moving average, green going up and red going down
+  const paths = TRENDS.map((trend) => {
+    let d = '';
+    for (let i = MOVING - 1; i < last; i++) {
+      const [a, b] = [weeks[i], weeks[i + 1]];
+      if (trend.test(a.moving, b.moving)) d += `M${x(a.end)} ${y(a.moving)}L${x(b.end)} ${y(b.moving)}`;
+    }
+    return { ...trend, d };
+  });
+  // Where each month starts along the line (none too close to the end to fit)
+  const months = daily
+    .map((_, i) => ({ date: dayOf(i), at: x(i) / days }))
+    .filter(({ date, at }) => date.getDate() === 1 && at >= 0 && at < 0.96);
+  const shortDate = (date) => date.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' });
+  const longDate = (date) => date.toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
+  const weekDates = (week) => `${shortDate(dayOf(week.start))} – ${longDate(dayOf(week.end))}`;
+  const number = (n) => n.toLocaleString(i18n.language, { maximumFractionDigits: 1 });
+
+  const onMove = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const index = Math.round(((e.clientX - box.left) / box.width) * last);
+    setHover(Math.max(0, Math.min(last, index)));
+  };
+  const point = (i) => ({ left: `${(x(weeks[i].end) / days) * 100}%`, top: `${(y(weeks[i].average) / top) * 100}%` });
 
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section className="flex min-h-0 flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div>
-        <h2 className="text-lg font-bold">{t('baco.perMonth')}</h2>
-        <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{year}</p>
+        <h2 className="text-lg font-bold">{t('baco.perDay')}</h2>
+        <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{longDate(dayOf(weeks[0].start))} – {longDate(dayOf(weeks[last].end))}</p>
       </div>
 
-      <div className="flex gap-3" aria-hidden="true">
+      {/* Which line is which */}
+      <div className="-mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500 admin-dark:text-neutral-400">
+        <span className="flex items-center gap-1.5">
+          <span className="h-px w-4 bg-neutral-300 admin-dark:bg-neutral-600" />
+          {t('baco.weekAverage')}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="flex h-0.5 w-4 overflow-hidden rounded-full">
+            <span className="flex-1 bg-green-500" />
+            <span className="flex-1 bg-[#d4475e]" />
+          </span>
+          {t('baco.movingAverage', { count: MOVING })}
+        </span>
+      </div>
+
+      {/* At most this high; lower when the screen is */}
+      <div className="flex h-52 min-h-24 gap-3" aria-hidden="true">
         {/* The counts along the side, with faint lines across */}
-        <div className="flex h-52 flex-col justify-between pb-6 text-right text-[11px] tabular-nums text-neutral-400">
+        <div className="flex flex-col justify-between pb-6 text-right text-[11px] tabular-nums text-neutral-400">
           {[4, 3, 2, 1, 0].map((line) => (
             <span key={line} className="-my-1.5 leading-3">{(step * line).toLocaleString(i18n.language)}</span>
           ))}
         </div>
-        <div className="relative grid h-52 flex-1 grid-cols-12">
+        <div className="relative flex-1">
           <div className="pointer-events-none absolute inset-x-0 top-0 bottom-6 flex flex-col justify-between">
             {[0, 1, 2, 3, 4].map((line) => (
               <span key={line} className="border-t border-neutral-200 admin-dark:border-white/10" />
             ))}
           </div>
-          {monthly.map((count, i) => (
-            <div key={i} className="group relative flex flex-col items-center">
-              <div className="relative flex w-full flex-1 items-end justify-center px-[20%]">
-                {/* This month's bar in the full colour, the others a little lighter */}
+
+          <div className="absolute inset-x-0 top-0 bottom-6" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
+            <svg viewBox={`0 0 ${days} ${top}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+              <path d={weekLine} fill="none" strokeWidth="1" strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="stroke-neutral-200 admin-dark:stroke-neutral-700" />
+              {paths.map(({ key, className, d }) => (
+                <path key={key} d={d} fill="none" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" className={key === 'flat' ? 'stroke-neutral-500 admin-dark:stroke-neutral-400' : className} />
+              ))}
+            </svg>
+
+            {/* This week on the line */}
+            <span className="pointer-events-none absolute size-2 -translate-1/2 rounded-full bg-gold-300 ring-2 ring-white admin-dark:ring-neutral-800" style={point(last)} />
+
+            {/* The week under the pointer: a line down, its dot and its average */}
+            {hover !== null && (
+              <>
+                <span className="pointer-events-none absolute inset-y-0 border-l border-dashed border-neutral-400 admin-dark:border-neutral-500" style={{ left: point(hover).left }} />
+                <span className="pointer-events-none absolute size-2.5 -translate-1/2 rounded-full bg-neutral-900 ring-2 ring-white admin-dark:bg-white admin-dark:ring-neutral-800" style={point(hover)} />
                 <div
-                  className={`w-full max-w-6 rounded-t-[3px] transition-[height] ${i === thisMonth ? 'bg-gold-300' : 'bg-gold-300/60 group-hover:bg-gold-300'}`}
-                  style={{ height: `${(count / top) * 100}%` }}
-                />
-              </div>
-              <span className={`flex h-6 items-end text-[11px] ${i === thisMonth ? 'font-semibold text-neutral-900 admin-dark:text-white' : 'text-neutral-500 admin-dark:text-neutral-400'}`}>
-                {monthName(i, 'short')}
-              </span>
-              {/* The month's count on hover; the last months open to the left */}
-              <div
-                className={`pointer-events-none absolute top-4 z-10 overflow-hidden rounded-item bg-white text-xs whitespace-nowrap opacity-0 shadow-lg ring-1 ring-black/5 transition group-hover:opacity-100 admin-dark:bg-neutral-700 admin-dark:ring-white/10 ${
-                  i < 8 ? 'left-1/2 ml-2' : 'right-1/2 mr-2'
-                }`}
-              >
-                <p className="bg-neutral-100 px-3 py-1.5 text-neutral-600 admin-dark:bg-white/5 admin-dark:text-neutral-300">
-                  {monthName(i, 'long')} {year}
-                </p>
-                <p className="px-3 py-2 font-semibold text-neutral-900 admin-dark:text-white">
-                  🥃 {t('baco.count', { count })}
-                  {price !== null && <span className="block font-normal text-neutral-500 admin-dark:text-neutral-400">{formatMoney(count * price, i18n.language)}</span>}
-                </p>
-              </div>
-            </div>
+                  className={`pointer-events-none absolute top-2 z-10 overflow-hidden rounded-item bg-white text-xs whitespace-nowrap shadow-lg ring-1 ring-black/5 admin-dark:bg-neutral-700 admin-dark:ring-white/10 ${
+                    hover < last * 0.66 ? 'ml-3' : '-translate-x-full -ml-3'
+                  }`}
+                  style={{ left: point(hover).left }}
+                >
+                  <p className="bg-neutral-100 px-3 py-1.5 text-neutral-600 admin-dark:bg-white/5 admin-dark:text-neutral-300">
+                    {weekDates(weeks[hover])}
+                  </p>
+                  <p className="px-3 py-2 font-semibold text-neutral-900 admin-dark:text-white">
+                    🥃 {t('baco.perDayValue', { value: number(weeks[hover].average) })}
+                    {price !== null && (
+                      <span className="block font-normal text-neutral-500 admin-dark:text-neutral-400">
+                        {t('baco.perDayValue', { value: formatMoney(weeks[hover].average * price, i18n.language) })}
+                      </span>
+                    )}
+                    {weeks[hover].moving !== null && (
+                      <span className="block font-normal text-neutral-500 admin-dark:text-neutral-400">
+                        {t('baco.movingAverage', { count: MOVING })}: {number(weeks[hover].moving)}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* The months below, from where each starts */}
+          {months.map(({ date, at }) => (
+            <span key={at} className="absolute bottom-0 flex h-6 items-end text-[11px] text-neutral-500 admin-dark:text-neutral-400" style={{ left: `${at * 100}%` }}>
+              {date.toLocaleDateString(i18n.language, { month: 'short' })}
+            </span>
           ))}
         </div>
       </div>
 
-      {/* The same counts as a table, for screen readers */}
+      {/* The weeks as a table, for screen readers */}
       <table className="sr-only">
-        <caption>{t('baco.perMonth')} {year}</caption>
+        <caption>{t('baco.perDay')}</caption>
         <tbody>
-          {monthly.map((count, i) => (
-            <tr key={i}>
-              <th scope="row">{monthName(i, 'long')}</th>
-              <td>{count}</td>
+          {weeks.map((week) => (
+            <tr key={week.start}>
+              <th scope="row">{weekDates(week)}</th>
+              <td>{t('baco.perDayValue', { value: number(week.average) })}</td>
             </tr>
           ))}
         </tbody>
@@ -207,7 +375,8 @@ export default function BacoPage() {
           ...current,
           total: current.total + 1,
           today: current.today + 1,
-          monthly: current.monthly.map((count, i) => (i === new Date().getMonth() ? count + 1 : count)),
+          yearCount: current.yearCount + 1,
+          daily: current.daily.map((count, i) => (i === current.daily.length - 1 ? count + 1 : count)),
         }),
         rollbackOnError: true,
         revalidate: false,
@@ -221,14 +390,14 @@ export default function BacoPage() {
   // saved counts from the backend
   const remove = async (item) => {
     setClickError(null);
-    const month = toDate(item.clickedAt).getMonth();
     try {
       await mutate(async () => (await api.axios.delete(`baco/${item.id}`)).data, {
         optimisticData: (current) => ({
           ...current,
           total: current.total - 1,
           today: current.today - 1,
-          monthly: current.monthly.map((count, i) => (i === month ? count - 1 : count)),
+          yearCount: current.yearCount - 1,
+          daily: current.daily.map((count, i) => (i === current.daily.length - 1 ? count - 1 : count)),
           recent: current.recent.filter((other) => other.id !== item.id),
         }),
         rollbackOnError: true,
@@ -243,18 +412,21 @@ export default function BacoPage() {
     toDate(value).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   // What that many Baco's cost at the set price; no price: a dash
   const money = (count) => (data.price === null ? '—' : formatMoney(count * data.price, i18n.language));
-  const priceHint = data.price === null ? t('baco.stats.noPrice') : t('baco.stats.perBaco', { price: formatMoney(data.price, i18n.language) });
-  const yearCount = data.monthly.reduce((sum, count) => sum + count, 0);
+  // The past 7 days, and an average week of the weeks before
+  const sum = (counts) => counts.reduce((total, n) => total + n, 0);
+  const weekCount = sum(data.daily.slice(-7));
+  const pastWeekCount = sum(data.daily.slice(-7 * (PAST_WEEKS + 1), -7)) / PAST_WEEKS;
   const since = toDate(data.todayFrom).toLocaleString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
-    <div className="flex flex-col gap-4 p-6">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    // On a desktop it all fits on the screen; the chart and the list give way
+    <div className="flex flex-col gap-4 p-6 lg:h-full">
+      <div className="grid shrink-0 gap-4 lg:grid-cols-[minmax(0,1fr)_14rem_14rem] xl:grid-cols-[minmax(0,1fr)_18rem_18rem]">
         {/* The glass on the page itself, no card behind it */}
-        <section className="flex flex-col items-center justify-center gap-6 px-6 py-6 text-center">
+        <section className="flex flex-col items-center justify-center gap-6 p-6 text-center lg:gap-4 lg:p-0">
           <h1 className="text-2xl font-bold sm:text-3xl">{t('baco.title')}</h1>
 
-          <div className="relative flex size-56 items-center justify-center sm:size-64">
+          <div className="relative flex size-56 items-center justify-center sm:size-64 lg:size-44">
             {/* A soft white glow, and a few things floating around */}
             <span aria-hidden="true" className="absolute -inset-10 rounded-full bg-radial from-white via-white/60 to-transparent to-70% blur-md admin-dark:from-white/15 admin-dark:via-white/5" />
             <span aria-hidden="true" className="baco-drift absolute left-3 top-6 text-3xl">🍋</span>
@@ -321,17 +493,27 @@ export default function BacoPage() {
         {/* Next to it on a wide screen, as high as it (so the space below them
           is the same as between them); below it otherwise */}
         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 lg:grid-rows-3">
-          <Figure label={t('baco.stats.todaySpent')} value={money(data.today)} hint={priceHint} Icon={Wallet} />
-          <Figure label={t('baco.stats.yearCount')} value={yearCount.toLocaleString(i18n.language)} hint={t('baco.stats.inYear', { year: data.year })} Icon={CalendarDays} />
-          <Figure label={t('baco.stats.yearSpent')} value={money(yearCount)} hint={data.price === null ? priceHint : t('baco.stats.inYear', { year: data.year })} Icon={GlassWater} />
+          <Figure compact label={t('baco.stats.todaySpent')} value={money(data.today)} Icon={Wallet} />
+          <Figure compact label={t('baco.stats.yearCount')} value={data.yearCount.toLocaleString(i18n.language)} Icon={CalendarDays} />
+          <Figure compact label={t('baco.stats.yearSpent')} value={money(data.yearCount)} Icon={GlassWater} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 lg:grid-rows-3">
+          <TrendFigure
+            label={t('baco.trend.spent')}
+            now={weekCount}
+            before={pastWeekCount}
+            format={data.price === null ? null : (count) => formatMoney(count * data.price, i18n.language)}
+          />
+          <TrendFigure label={t('baco.trend.count')} now={weekCount} before={pastWeekCount} format={(count) => t('baco.count', { count: Math.round(count) })} />
+          <BusiestDay from={data.dailyFrom} daily={data.daily} />
         </div>
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        <MonthlyBacos year={data.year} monthly={data.monthly} price={data.price} />
+      <div className="grid items-start gap-4 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
+        <DailyBacos from={data.dailyFrom} daily={data.daily} price={data.price} />
 
         {/* No higher than the chart next to it; the rows scroll */}
-        <section className="flex max-h-80 flex-col rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <section className="flex max-h-80 min-h-0 flex-col rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="text-lg font-bold">{t('baco.recent')}</h2>
           <p className="mb-3 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('baco.since', { time: since })}</p>
           {data.recent.length === 0 ? (
