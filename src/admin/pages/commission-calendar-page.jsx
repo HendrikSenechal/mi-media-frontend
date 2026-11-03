@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -9,8 +10,29 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, CATEGORIES, categoryClasses, formatTime } from '../commissions.js';
 
-// A day in a cell before "+2 more"
+// A day in a cell before "+2 more", when the weeks' height isn't known
 const MAX_PER_DAY = 3;
+// A cell's padding and day number, and each line in it (item or "+2 more")
+// with the gap above it, in pixels
+const CELL_TOP = 12 + 24;
+const LINE = 20 + 4;
+
+// How many lines fit in a week `height` pixels high
+const linesIn = (height) => (height ? Math.max(1, Math.floor((height - CELL_TOP) / LINE)) : MAX_PER_DAY);
+
+// The height of the element the returned ref is on (once it's there), kept
+// up to date
+function useHeight() {
+  const [element, setElement] = useState(null);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if (!element) return undefined;
+    const observer = new ResizeObserver(([entry]) => setHeight(entry.contentRect.height));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+  return [setElement, height];
+}
 
 const pad = (n) => String(n).padStart(2, '0');
 // "2027-06-12" for a local date
@@ -89,6 +111,9 @@ export default function CommissionCalendarPage() {
   const weeks = weeksOf(month);
   const from = dayKey(weeks[0][0]);
   const to = dayKey(weeks.at(-1)[6]);
+  // On a desktop the weeks share the screen's height; as many items per day as fit
+  const [weekRef, weekHeight] = useHeight();
+  const lines = linesIn(weekHeight);
   const { data, error, isLoading } = useSWR(`commissions/calendar?from=${from}&to=${to}`, api.getById, { keepPreviousData: true });
 
   const go = (months) => {
@@ -110,8 +135,8 @@ export default function CommissionCalendarPage() {
     'flex size-8.5 cursor-pointer items-center justify-center rounded-full border border-neutral-200 admin-dark:border-neutral-700 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10';
 
   return (
-    <div className="flex flex-col gap-4 p-6">
-      <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <div className="flex flex-col gap-4 p-6 lg:h-full">
+      <section className="flex shrink-0 flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{t('commissions.calendar')}</h1>
@@ -155,20 +180,22 @@ export default function CommissionCalendarPage() {
       ) : (
         <>
           {/* The month, from md up */}
-          <section className="hidden overflow-hidden rounded-card bg-white admin-dark:bg-neutral-800 shadow-sm md:block">
+          <section className="hidden overflow-hidden rounded-card bg-white admin-dark:bg-neutral-800 shadow-sm md:flex md:flex-col lg:min-h-0 lg:flex-1">
             <div className="grid grid-cols-7 border-b border-neutral-200 admin-dark:border-neutral-700">
               {weekdays.map((name) => (
                 <p key={name} className="px-2 py-2 text-center text-xs font-semibold uppercase tracking-wider text-neutral-500 admin-dark:text-neutral-400">{name}</p>
               ))}
             </div>
-            {weeks.map((week) => (
-              <div key={dayKey(week[0])} className="grid grid-cols-7 border-b border-neutral-100 last:border-b-0 admin-dark:border-neutral-700/60">
+            {weeks.map((week, i) => (
+              <div key={dayKey(week[0])} ref={i === 0 ? weekRef : undefined} className="grid min-h-28 grid-cols-7 border-b lg:min-h-0 lg:flex-1 border-neutral-100 last:border-b-0 admin-dark:border-neutral-700/60">
                 {week.map((date) => {
                   const key = dayKey(date);
                   const items = byDay[key] ?? [];
-                  const hidden = items.slice(MAX_PER_DAY);
+                  // All, or one line less to say how many more
+                  const shown = items.length > lines ? lines - 1 : lines;
+                  const hidden = items.slice(shown);
                   return (
-                    <div key={key} className={`flex min-h-28 min-w-0 flex-col gap-1 border-r border-neutral-100 p-1.5 last:border-r-0 admin-dark:border-neutral-700/60 ${inMonth(date) ? '' : 'bg-neutral-50 admin-dark:bg-black/10'}`}>
+                    <div key={key} className={`flex min-w-0 flex-col gap-1 overflow-hidden border-r border-neutral-100 p-1.5 last:border-r-0 admin-dark:border-neutral-700/60 ${inMonth(date) ? '' : 'bg-neutral-50 admin-dark:bg-black/10'}`}>
                       <span
                         className={`flex size-6 items-center justify-center self-end rounded-full text-xs tabular-nums ${
                           key === today ? 'bg-gold-gradient font-bold text-(color:--admin-on-accent)' : inMonth(date) ? 'text-neutral-700 admin-dark:text-neutral-200' : 'text-neutral-400 admin-dark:text-neutral-500'
@@ -176,7 +203,7 @@ export default function CommissionCalendarPage() {
                       >
                         {date.getDate()}
                       </span>
-                      {items.slice(0, MAX_PER_DAY).map((item) => <CalendarItem key={item.id} item={item} day={key} compact />)}
+                      {items.slice(0, shown).map((item) => <CalendarItem key={item.id} item={item} day={key} compact />)}
                       {hidden.length > 0 && (
                         <p className="px-1.5 text-xs text-neutral-500 admin-dark:text-neutral-400" title={hidden.map((item) => item.commissionTitle).join('\n')}>
                           {t('commissions.more', { count: hidden.length })}
