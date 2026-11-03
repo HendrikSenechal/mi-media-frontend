@@ -61,8 +61,7 @@
     "income": {
       "title": "Inkomsten per maand",
       "income": "Inkomsten",
-      "costs": "Kosten",
-      "costsExample": "Kosten: voorbeeld"
+      "costs": "Kosten"
     },
     "figures": {
       "revenue": "Omzet",
@@ -71,7 +70,9 @@
       "profit": "Winst",
       "thisYear": "{{year}}, bevestigde en afgeronde commissies",
       "example": "Voorbeeld",
-      "exampleHint": "Voorbeeldcijfer: betalingen en kosten worden nog niet bijgehouden."
+      "exampleHint": "Voorbeeldcijfer: betalingen worden nog niet bijgehouden.",
+      "profitHint": "{{year}}, omzet min kosten",
+      "costsHint": "{{year}}, uit Werk > Kosten"
     },
     "upcoming": {
       "title": "Jouw aankomende commissies",
@@ -1016,7 +1017,40 @@
   },
   "costs": {
     "title": "Kosten",
-    "subtitle": "Wat het werk kost.",
-    "empty": "Hier komen binnenkort de kosten."
+    "subtitle": "Wat het werk kost, per jaar. Ze tellen mee als de kosten op het dashboard.",
+    "empty": "Nog geen kosten in {{year}}.",
+    "add": "Kost toevoegen",
+    "edit": "Kost bewerken",
+    "delete": "Kost verwijderen",
+    "deleteConfirm": "{{description}} verwijderen?",
+    "previousYear": "Vorig jaar",
+    "nextYear": "Volgend jaar",
+    "descriptionHint": "bv. Huur lens 70-200, Treinticket Brussel",
+    "noCommission": "Geen commissie",
+    "fields": {
+      "date": "Datum",
+      "description": "Omschrijving",
+      "category": "Soort",
+      "amount": "Bedrag (€)",
+      "commission": "Voor commissie"
+    },
+    "categories": {
+      "equipment": "Materiaal",
+      "travel": "Verplaatsing",
+      "software": "Software",
+      "subcontracting": "Onderaanneming",
+      "other": "Overige"
+    },
+    "figures": {
+      "total": "Kosten {{year}}",
+      "thisMonth": "Deze maand",
+      "perMonth": "Gemiddeld per maand",
+      "count": "Aantal kosten"
+    },
+    "errors": {
+      "date": "Kies een datum.",
+      "description": "Geef een omschrijving.",
+      "amount": "Geef een bedrag, bv. 85,50."
+    }
   }
 }

@@ -10,10 +10,9 @@ import { canEditSite } from '../roles.js';
 import Figure from '../components/figure.jsx';
 import { ASSIGNMENT_TYPE_ICONS, formatMoney, formatPeriod, statusClass } from '../commissions.js';
 
-// Payments and costs aren't tracked yet: these shares of the revenue stand in
-// for them, marked as an example on the dashboard
+// Payments aren't tracked yet: this share of the revenue stands in for what's
+// still to receive, marked as an example on the dashboard
 const EXAMPLE_TO_RECEIVE = 0.3;
-const EXAMPLE_COSTS = 0.35;
 const UPCOMING_SHOWN = 5;
 
 /** This year's revenue, with what's still to receive, the costs and the profit. */
@@ -21,15 +20,16 @@ function Figures({ figures }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const money = (amount) => (figures ? formatMoney(amount, i18n.language) : '—');
   const revenue = figures?.revenue ?? 0;
-  const costs = Math.round(revenue * EXAMPLE_COSTS);
+  // The costs entered under Werk > Kosten
+  const costs = figures?.costs ?? 0;
   const hint = figures ? t('dashboard.figures.thisYear', { year: figures.year }) : '';
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Figure label={t('dashboard.figures.profit')} value={money(revenue - costs)} Icon={TrendingUp} example />
+      <Figure label={t('dashboard.figures.profit')} value={money(revenue - costs)} hint={figures && t('dashboard.figures.profitHint', { year: figures.year })} Icon={TrendingUp} />
       <Figure label={t('dashboard.figures.revenue')} value={money(revenue)} hint={hint} Icon={ChartColumn} />
       <Figure label={t('dashboard.figures.toReceive')} value={money(Math.round(revenue * EXAMPLE_TO_RECEIVE))} Icon={HandCoins} example />
-      <Figure label={t('dashboard.figures.costs')} value={money(costs)} Icon={Receipt} example />
+      <Figure label={t('dashboard.figures.costs')} value={money(costs)} hint={figures && t('dashboard.figures.costsHint', { year: figures.year })} Icon={Receipt} />
     </div>
   );
 }
@@ -41,8 +41,7 @@ function niceCeiling(value) {
   return [1, 2, 5, 10].map((step) => step * power).find((step) => step >= value);
 }
 
-// The two bars per month: the costs (an example share for now, see above)
-// in grey, the income in the theme's colour
+// The two bars per month: the costs in grey, the income in the theme's colour
 const SERIES = [
   { key: 'costs', bar: 'bg-neutral-400 admin-dark:bg-neutral-500' },
   { key: 'income', bar: 'bg-gold-300' },
@@ -51,8 +50,8 @@ const SERIES = [
 /** This year's income and costs per month, side by side from January to December. */
 function MonthlyIncome({ figures }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
-  const months = (figures?.monthly ?? Array(12).fill(0)).map((income) => ({ income, costs: Math.round(income * EXAMPLE_COSTS) }));
-  const top = niceCeiling(Math.max(...months.map((month) => month.income)));
+  const months = (figures?.monthly ?? Array(12).fill(0)).map((income, i) => ({ income, costs: figures?.monthlyCosts?.[i] ?? 0 }));
+  const top = niceCeiling(Math.max(...months.map((month) => Math.max(month.income, month.costs))));
   const monthName = (i, month) => new Date(2000, i, 1).toLocaleDateString(i18n.language, { month });
   const money = (amount) => formatMoney(amount, i18n.language);
   const label = (key) => t(`dashboard.income.${key}`);
@@ -124,9 +123,6 @@ function MonthlyIncome({ figures }) {
             {label(series.key)}
           </span>
         ))}
-        <span className="rounded-full border border-dashed border-neutral-300 admin-dark:border-neutral-600 px-2 py-0.5 font-semibold text-neutral-500 admin-dark:text-neutral-400" title={t('dashboard.figures.exampleHint')}>
-          {t('dashboard.income.costsExample')}
-        </span>
       </div>
 
       {/* The same figures as a table, for screen readers */}

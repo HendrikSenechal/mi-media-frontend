@@ -61,8 +61,7 @@
     "income": {
       "title": "Income per month",
       "income": "Income",
-      "costs": "Costs",
-      "costsExample": "Costs: example"
+      "costs": "Costs"
     },
     "figures": {
       "revenue": "Revenue",
@@ -71,7 +70,9 @@
       "profit": "Profit",
       "thisYear": "{{year}}, confirmed and finished commissions",
       "example": "Example",
-      "exampleHint": "Example figure: payments and costs aren't tracked yet."
+      "exampleHint": "Example figure: payments aren't tracked yet.",
+      "profitHint": "{{year}}, revenue minus costs",
+      "costsHint": "{{year}}, from Work > Costs"
     },
     "upcoming": {
       "title": "Your upcoming commissions",
@@ -1016,7 +1017,40 @@
   },
   "costs": {
     "title": "Costs",
-    "subtitle": "What the work costs.",
-    "empty": "The costs will show up here soon."
+    "subtitle": "What the work costs, per year. They count as the dashboard's costs.",
+    "empty": "No costs in {{year}} yet.",
+    "add": "Add a cost",
+    "edit": "Edit cost",
+    "delete": "Delete cost",
+    "deleteConfirm": "Delete {{description}}?",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "descriptionHint": "e.g. Lens rental 70-200, Train ticket Brussels",
+    "noCommission": "No commission",
+    "fields": {
+      "date": "Date",
+      "description": "Description",
+      "category": "Kind",
+      "amount": "Amount (€)",
+      "commission": "For commission"
+    },
+    "categories": {
+      "equipment": "Equipment",
+      "travel": "Travel",
+      "software": "Software",
+      "subcontracting": "Subcontracting",
+      "other": "Other"
+    },
+    "figures": {
+      "total": "Costs {{year}}",
+      "thisMonth": "This month",
+      "perMonth": "Average per month",
+      "count": "Number of costs"
+    },
+    "errors": {
+      "date": "Choose a date.",
+      "description": "Enter a description.",
+      "amount": "Enter an amount, e.g. 85.50."
+    }
   }
 }
