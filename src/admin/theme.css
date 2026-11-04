@@ -12,9 +12,9 @@
 :root {
   /* Text on top of the accent gradient: always white, in every theme */
   --admin-on-accent: #ffffff;
-  /* A second accent per theme, from its partner theme's main colour
-   * (gold-300): purple with orange, red with green. Mi Media and HS
-   * Studio both use Facebook's notification red (here for Mi Media). White
+  /* A second accent per theme (notification badges and such): red and
+   * orange get a blue, green the red theme's red. Mi Media, HS Studio and
+   * purple use Facebook's notification red (here for Mi Media). White
    * text on it, with a slight shadow so it reads on the light ones. */
   --admin-complement: #e41e3f;
   --admin-on-complement: #ffffff;
@@ -144,7 +144,7 @@ html[data-admin-theme='hsstudio'] {
  * gradient a step darker so accent text stays legible on white. */
 
 html[data-admin-theme='red'] {
-  --admin-complement: #059669;
+  --admin-complement: #2563eb;
   --admin-on-complement: #ffffff;
 
   --color-gold-100: #f87171;
@@ -174,7 +174,7 @@ html[data-admin-theme='green'] {
 }
 
 html[data-admin-theme='orange'] {
-  --admin-complement: #9333ea;
+  --admin-complement: #0369a1;
   --admin-on-complement: #ffffff;
 
   --color-gold-100: #fb923c;
@@ -189,7 +189,7 @@ html[data-admin-theme='orange'] {
 }
 
 html[data-admin-theme='purple'] {
-  --admin-complement: #ea580c;
+  --admin-complement: #e41e3f;
   --admin-on-complement: #ffffff;
 
   --color-gold-100: #c084fc;
