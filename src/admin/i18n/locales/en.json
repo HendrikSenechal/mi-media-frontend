@@ -7,7 +7,9 @@
     "back": "Back",
     "logout": "Log out",
     "cancel": "Cancel",
-    "delete": "Delete"
+    "delete": "Delete",
+    "yes": "Yes",
+    "no": "No"
   },
   "roles": {
     "ADMINISTRATOR": "Administrator",
@@ -1017,7 +1019,7 @@
   },
   "costs": {
     "title": "Costs",
-    "subtitle": "What the work costs, per year. They count as the dashboard's costs.",
+    "subtitle": "Your purchase documents per year. What counts for the work shows on the dashboard.",
     "empty": "No costs in {{year}} yet.",
     "add": "Add a cost",
     "edit": "Edit cost",
@@ -1025,32 +1027,123 @@
     "deleteConfirm": "Delete {{description}}?",
     "previousYear": "Previous year",
     "nextYear": "Next year",
-    "descriptionHint": "e.g. Lens rental 70-200, Train ticket Brussels",
+    "descriptionHint": "e.g. Rental 70-200 lens, Train ticket Brussels",
     "noCommission": "No commission",
     "fields": {
-      "date": "Date",
+      "date": "Document date",
       "description": "Description",
-      "category": "Kind",
+      "category": "Cost category",
       "amount": "Amount (€)",
-      "commission": "For commission"
+      "commission": "For commission",
+      "bookingDate": "Booking date",
+      "sameDay": "Book the document on this day",
+      "dueDate": "Due date",
+      "reference": "Reference",
+      "supplier": "Supplier",
+      "validVatInvoice": "Valid VAT invoice",
+      "professionalUse": "Professional use",
+      "vatDeduction": "VAT deduction",
+      "amountIs": "Amount is",
+      "vatRate": "VAT rate",
+      "remarks": "Remarks"
     },
     "categories": {
-      "equipment": "Equipment",
-      "travel": "Travel",
-      "software": "Software",
+      "goods": "Goods & consumables",
+      "small_purchases": "Small purchases",
+      "equipment": "Equipment & investments",
+      "equipment_rental": "Equipment rental",
+      "software": "Software & subscriptions",
       "subcontracting": "Subcontracting",
+      "travel": "Travel",
+      "car": "Car",
+      "restaurant": "Restaurant & reception",
+      "phone_internet": "Phone & internet",
+      "office": "Office & rent",
+      "marketing": "Advertising & marketing",
+      "training": "Training",
+      "insurance": "Insurance",
+      "bank": "Bank & payment fees",
       "other": "Other"
     },
     "figures": {
       "total": "Costs {{year}}",
       "thisMonth": "This month",
       "perMonth": "Average per month",
-      "count": "Number of costs"
+      "count": "Number of costs",
+      "totalHint": "What counts for the work",
+      "deductibleVat": "Recoverable VAT",
+      "deductibleVatHint": "Deductible VAT this year"
     },
     "errors": {
       "date": "Choose a date.",
-      "description": "Enter a description.",
-      "amount": "Enter an amount, e.g. 85.50."
+      "description": "Choose a supplier or give a description.",
+      "amount": "Give an amount, e.g. 85.50.",
+      "dueDate": "The due date is before the document date.",
+      "percentage": "A number from 0 to 100."
+    },
+    "overview": "Overview",
+    "referenceHint": "Invoice number",
+    "noSupplier": "No supplier",
+    "manageSuppliers": "Manage suppliers",
+    "exclVat": "Excl. VAT",
+    "inclVat": "Incl. VAT",
+    "exclAmount": "{{amount}} excl.",
+    "summary": {
+      "amountExclVat": "Excl. VAT",
+      "vat": "VAT {{rate}}%",
+      "amountInclVat": "Incl. VAT",
+      "deductibleVat": "Recoverable VAT",
+      "businessCost": "Cost for the work"
+    },
+    "categoryHints": {
+      "goods": "What you resell or use up on a job",
+      "small_purchases": "Stationery, paper, cables, memory cards…",
+      "equipment": "Camera, lens, drone, computer",
+      "equipment_rental": "Lens, lights, studio",
+      "software": "Adobe, cloud storage, plug-ins",
+      "subcontracting": "Second shooter, editor, assistant",
+      "travel": "Train, parking, tolls, hotel",
+      "car": "Fuel, charging, upkeep; half the VAT is deductible",
+      "restaurant": "69% counts, the VAT doesn't come back",
+      "phone_internet": "Plans, devices",
+      "office": "Rent, energy, furniture",
+      "marketing": "Ads, website, printing",
+      "training": "Workshops, courses, books",
+      "insurance": "Equipment, professional liability",
+      "bank": "Account, card terminal, transaction fees",
+      "other": "Anything else"
     }
+  },
+  "suppliers": {
+    "title": "Suppliers",
+    "subtitle": "Who your costs come from. Their default category fills in a new cost.",
+    "add": "Add supplier",
+    "edit": "Edit supplier",
+    "delete": "Delete supplier",
+    "empty": "No suppliers yet.",
+    "deleteConfirm": "Delete {{name}}?",
+    "costCount_one": "{{formatted}} cost",
+    "costCount_other": "{{formatted}} costs",
+    "noCategory": "No default category",
+    "defaults": "Default cost category",
+    "defaultsHint": "A new cost from this supplier gets this category and these percentages.",
+    "types": {
+      "be_company": "Belgian company",
+      "foreign_company": "Foreign company",
+      "private": "Private person"
+    },
+    "fields": {
+      "type": "Type",
+      "vatNumber": "VAT number",
+      "companyName": "Company name",
+      "name": "Name",
+      "box": "Box",
+      "remarks": "Remarks"
+    },
+    "errors": {
+      "name": "Enter a name."
+    },
+    "deleteConfirmWithCosts_one": "Delete {{name}}? Its cost stays, without a supplier.",
+    "deleteConfirmWithCosts_other": "Delete {{name}}? Its {{count}} costs stay, without a supplier."
   }
 }

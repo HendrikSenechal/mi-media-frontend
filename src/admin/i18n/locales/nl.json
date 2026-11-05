@@ -7,7 +7,9 @@
     "back": "Terug",
     "logout": "Log uit",
     "cancel": "Annuleren",
-    "delete": "Verwijderen"
+    "delete": "Verwijderen",
+    "yes": "Ja",
+    "no": "Nee"
   },
   "roles": {
     "ADMINISTRATOR": "Beheerder",
@@ -1017,7 +1019,7 @@
   },
   "costs": {
     "title": "Kosten",
-    "subtitle": "Wat het werk kost, per jaar. Ze tellen mee als de kosten op het dashboard.",
+    "subtitle": "Je aankoopdocumenten per jaar. Wat meetelt voor het werk komt op het dashboard.",
     "empty": "Nog geen kosten in {{year}}.",
     "add": "Kost toevoegen",
     "edit": "Kost bewerken",
@@ -1028,29 +1030,120 @@
     "descriptionHint": "bv. Huur lens 70-200, Treinticket Brussel",
     "noCommission": "Geen commissie",
     "fields": {
-      "date": "Datum",
+      "date": "Documentdatum",
       "description": "Omschrijving",
-      "category": "Soort",
+      "category": "Kostencategorie",
       "amount": "Bedrag (€)",
-      "commission": "Voor commissie"
+      "commission": "Voor commissie",
+      "bookingDate": "Inboekdatum",
+      "sameDay": "Document op deze dag inboeken",
+      "dueDate": "Vervaldag",
+      "reference": "Referentie",
+      "supplier": "Leverancier",
+      "validVatInvoice": "Geldige btw-factuur",
+      "professionalUse": "Beroepsmatig gebruik",
+      "vatDeduction": "Btw-aftrek",
+      "amountIs": "Bedrag is",
+      "vatRate": "Btw-tarief",
+      "remarks": "Opmerkingen"
     },
     "categories": {
-      "equipment": "Materiaal",
-      "travel": "Verplaatsing",
-      "software": "Software",
+      "goods": "Handelsgoederen & verbruiksmaterialen",
+      "small_purchases": "Kleine aankopen allerlei",
+      "equipment": "Materiaal & investeringen",
+      "equipment_rental": "Huur materiaal",
+      "software": "Software & abonnementen",
       "subcontracting": "Onderaanneming",
+      "travel": "Verplaatsing",
+      "car": "Auto",
+      "restaurant": "Restaurant & receptie",
+      "phone_internet": "Telefoon & internet",
+      "office": "Bureau & huur",
+      "marketing": "Reclame & marketing",
+      "training": "Opleiding",
+      "insurance": "Verzekeringen",
+      "bank": "Bank- & betaalkosten",
       "other": "Overige"
     },
     "figures": {
       "total": "Kosten {{year}}",
       "thisMonth": "Deze maand",
       "perMonth": "Gemiddeld per maand",
-      "count": "Aantal kosten"
+      "count": "Aantal kosten",
+      "totalHint": "Wat meetelt voor het werk",
+      "deductibleVat": "Terug te vorderen btw",
+      "deductibleVatHint": "Aftrekbare btw van dit jaar"
     },
     "errors": {
       "date": "Kies een datum.",
-      "description": "Geef een omschrijving.",
-      "amount": "Geef een bedrag, bv. 85,50."
+      "description": "Kies een leverancier of geef een omschrijving.",
+      "amount": "Geef een bedrag, bv. 85,50.",
+      "dueDate": "De vervaldag valt voor de documentdatum.",
+      "percentage": "Een getal van 0 tot 100."
+    },
+    "overview": "Overzicht",
+    "referenceHint": "Factuurnummer",
+    "noSupplier": "Geen leverancier",
+    "manageSuppliers": "Leveranciers beheren",
+    "exclVat": "Excl. btw",
+    "inclVat": "Incl. btw",
+    "exclAmount": "{{amount}} excl.",
+    "summary": {
+      "amountExclVat": "Excl. btw",
+      "vat": "Btw {{rate}}%",
+      "amountInclVat": "Incl. btw",
+      "deductibleVat": "Terug te vorderen btw",
+      "businessCost": "Kost voor het werk"
+    },
+    "categoryHints": {
+      "goods": "Wat je doorverkoopt of opgebruikt bij een opdracht",
+      "small_purchases": "Schrijfgerief, papier, kabels, geheugenkaarten…",
+      "equipment": "Camera, lens, drone, computer",
+      "equipment_rental": "Lens, licht, studio",
+      "software": "Adobe, cloudopslag, plug-ins",
+      "subcontracting": "Tweede fotograaf, editor, assistent",
+      "travel": "Trein, parking, tol, hotel",
+      "car": "Brandstof, laden, onderhoud; de btw is voor de helft aftrekbaar",
+      "restaurant": "69% telt mee, de btw komt niet terug",
+      "phone_internet": "Abonnementen, toestellen",
+      "office": "Huur, energie, meubilair",
+      "marketing": "Advertenties, website, drukwerk",
+      "training": "Workshops, cursussen, vakboeken",
+      "insurance": "Materiaal, beroepsaansprakelijkheid",
+      "bank": "Rekening, betaalterminal, transactiekosten",
+      "other": "Wat nergens anders past"
     }
+  },
+  "suppliers": {
+    "title": "Leveranciers",
+    "subtitle": "Van wie je kosten komen. Hun standaardcategorie vult een nieuwe kost al in.",
+    "add": "Leverancier toevoegen",
+    "edit": "Leverancier bewerken",
+    "delete": "Leverancier verwijderen",
+    "empty": "Nog geen leveranciers.",
+    "deleteConfirm": "{{name}} verwijderen?",
+    "costCount_one": "{{formatted}} kost",
+    "costCount_other": "{{formatted}} kosten",
+    "noCategory": "Geen standaardcategorie",
+    "defaults": "Standaard kostencategorie",
+    "defaultsHint": "Een nieuwe kost van deze leverancier krijgt deze categorie en percentages mee.",
+    "types": {
+      "be_company": "Belgisch bedrijf",
+      "foreign_company": "Buitenlands bedrijf",
+      "private": "Particulier"
+    },
+    "fields": {
+      "type": "Type",
+      "vatNumber": "Btw-nummer",
+      "companyName": "Bedrijfsnaam",
+      "name": "Naam",
+      "box": "Busnr",
+      "remarks": "Opmerkingen"
+    },
+    "errors": {
+      "name": "Vul een naam in."
+    },
+    "deleteConfirmWithCosts_one": "{{name}} verwijderen? De kost ervan blijft bestaan, zonder leverancier.",
+    "deleteConfirmWithCosts_other": "{{name}} verwijderen? De {{count}} kosten ervan blijven bestaan, zonder leverancier."
   }
 }

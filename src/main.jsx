@@ -122,6 +122,10 @@ const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import('./admin/pages/costs-page.jsx')).default }),
                   },
                   {
+                    path: 'kosten/leveranciers',
+                    lazy: async () => ({ Component: (await import('./admin/pages/suppliers-page.jsx')).default }),
+                  },
+                  {
                     path: 'klanten',
                     lazy: async () => ({ Component: (await import('./admin/pages/clients-page.jsx')).default }),
                   },
