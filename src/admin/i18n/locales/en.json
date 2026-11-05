@@ -1028,7 +1028,6 @@
     "previousYear": "Previous year",
     "nextYear": "Next year",
     "descriptionHint": "e.g. Rental 70-200 lens, Train ticket Brussels",
-    "noCommission": "No commission",
     "fields": {
       "date": "Document date",
       "description": "Description",
@@ -1112,7 +1111,10 @@
       "insurance": "Equipment, professional liability",
       "bank": "Account, card terminal, transaction fees",
       "other": "Anything else"
-    }
+    },
+    "findCommission": "Search by title or client…",
+    "latestCommissions": "Latest commissions",
+    "noCommissionFound": "No commission found."
   },
   "suppliers": {
     "title": "Suppliers",

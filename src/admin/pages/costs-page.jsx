@@ -4,6 +4,7 @@ import useSWR, { useSWRConfig } from 'swr';
 import { CalendarDays, ChevronLeft, ChevronRight, Pencil, Plus, Receipt, Trash2, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
+import CommissionSelect from '../components/commission-select.jsx';
 import CostCategoryFields from '../components/cost-category-fields.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import Field from '../components/field.jsx';
@@ -50,7 +51,7 @@ const toValues = (cost) => ({
   amount: cost ? String(cost.amount).replace('.', ',') : '',
   amountIncludesVat: cost?.amountIncludesVat ?? false,
   vatRate: String(cost?.vatRate ?? 21),
-  commissionId: cost?.commission ? String(cost.commission.id) : '',
+  commission: cost?.commission ?? null,
   remarks: cost?.remarks ?? '',
 });
 
@@ -131,7 +132,6 @@ function CostForm({ cost, year, onDone }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { mutate } = useSWRConfig();
-  const { data: commissions } = useSWR('commissions', api.getAll);
   const { data: suppliers } = useSWR('suppliers', api.getAll);
   const [values, setValues] = useState(() => toValues(cost));
   const [saving, setSaving] = useState(false);
@@ -177,7 +177,7 @@ function CostForm({ cost, year, onDone }) {
       amountIncludesVat: values.amountIncludesVat,
       vatRate: Number(values.vatRate),
       supplierId: values.supplierId ? Number(values.supplierId) : null,
-      commissionId: values.commissionId ? Number(values.commissionId) : null,
+      commissionId: values.commission?.id ?? null,
       remarks: values.remarks,
     };
     try {
@@ -268,17 +268,7 @@ function CostForm({ cost, year, onDone }) {
             <input id="cost-description" {...invalidProps('cost-description', errors.description)} value={values.description} onChange={set('description')} maxLength={255} placeholder={t('costs.descriptionHint')} className={inputClass} />
           </Field>
           <Field id="cost-commission" label={t('costs.fields.commission')}>
-            <select id="cost-commission" value={values.commissionId} onChange={set('commissionId')} className={selectClass}>
-              <option value="" className={optionClass}>
-                {t('costs.noCommission')}
-              </option>
-              {commissions?.map((commission) => (
-                <option key={commission.id} value={commission.id} className={optionClass}>
-                  {commission.title}
-                  {commission.client?.name ? ` · ${commission.client.name}` : ''}
-                </option>
-              ))}
-            </select>
+            <CommissionSelect id="cost-commission" value={values.commission} onChange={(commission) => patch({ commission })} />
           </Field>
         </div>
 
