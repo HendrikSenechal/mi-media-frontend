@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { CalendarDays, ChevronLeft, ChevronRight, Pencil, Plus, Receipt, Trash2, Undo2 } from 'lucide-react';
+import { Briefcase, Building2, CalendarDays, Check, ChevronLeft, ChevronRight, FileText, Paperclip, Pencil, Plus, Receipt, Trash2, Undo2, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
-import CommissionSelect from '../components/commission-select.jsx';
 import CostCategoryFields from '../components/cost-category-fields.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import Field from '../components/field.jsx';
 import Figure from '../components/figure.jsx';
 import Loader from '../components/loader.jsx';
+import PickList from '../components/pick-list.jsx';
+import SupplierForm from '../components/supplier-form.jsx';
 import { useConfirm } from '../contexts/confirm.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { formatMoney } from '../commissions.js';
+import { formatMoney, statusClass } from '../commissions.js';
+import { formatEnterpriseNumber } from '../clients.js';
 import { COST_CATEGORIES, VAT_RATES, costFigures, isPercentage } from '../costs.js';
 import { invalidProps, isAmount, useFieldErrors } from '../validation.js';
 import { dangerClass } from '../buttons.js';
@@ -42,7 +44,7 @@ const toValues = (cost) => ({
   bookingDate: cost?.bookingDate ?? '',
   dueDate: cost?.dueDate ?? '',
   reference: cost?.reference ?? '',
-  supplierId: cost?.supplier ? String(cost.supplier.id) : '',
+  supplier: cost?.supplier ?? null,
   description: cost?.description ?? '',
   validVatInvoice: cost?.validVatInvoice ?? true,
   category: cost?.category ?? 'small_purchases',
@@ -60,7 +62,7 @@ function costErrors(values) {
   if (!values.date) errors.date = 'costs.errors.date';
   if (!values.sameDay && !values.bookingDate) errors.bookingDate = 'costs.errors.date';
   if (values.dueDate && values.date && values.dueDate < values.date) errors.dueDate = 'costs.errors.dueDate';
-  if (!values.supplierId && !values.description.trim()) errors.description = 'costs.errors.description';
+  if (!values.supplier && !values.description.trim()) errors.description = 'costs.errors.description';
   if (!isAmount(values.amount)) errors.amount = 'costs.errors.amount';
   if (!isPercentage(values.professionalUse)) errors.professionalUse = 'costs.errors.percentage';
   if (!isPercentage(values.vatDeduction)) errors.vatDeduction = 'costs.errors.percentage';
@@ -127,40 +129,346 @@ function Summary({ values }) {
   );
 }
 
-/** A new cost, or one being changed, as a card: saved, it joins the list. */
-function CostForm({ cost, year, onDone }) {
+// "Nothing chosen" in a pick list
+const NONE = { id: null };
+const keyOf = (item) => item.id ?? 'none';
+const muted = 'text-neutral-500 admin-dark:text-neutral-400';
+
+// The form's steps (labels under "costs.stepper"), then done
+const STEPS = ['supplier', 'document', 'cost'];
+// The fields each step fills in, to know where an error is
+const STEP_FIELDS = {
+  2: ['date', 'bookingDate', 'dueDate', 'description', 'amount'],
+  3: ['professionalUse', 'vatDeduction'],
+};
+
+/**
+ * Where the form is: a numbered circle per step, the current one dark and
+ * named, a tick at the end. Steps already reached can be clicked.
+ */
+function Stepper({ step, reached, onStep }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const circle = 'flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold';
+  const idle = 'bg-neutral-300 text-white admin-dark:bg-neutral-600 admin-dark:text-neutral-300';
+
+  return (
+    <ol className="flex items-center gap-3" aria-label={t('costs.stepper.label')}>
+      {STEPS.map((key, i) => {
+        const number = i + 1;
+        const current = number === step;
+        return (
+          <li key={key} className="contents">
+            <button
+              type="button"
+              onClick={() => onStep(number)}
+              disabled={current || number > reached}
+              aria-current={current ? 'step' : undefined}
+              aria-label={t(`costs.stepper.${key}`)}
+              title={t(`costs.stepper.${key}`)}
+              className="flex shrink-0 cursor-pointer items-center gap-2 disabled:cursor-default"
+            >
+              <span className={`${circle} ${current ? 'bg-neutral-800 text-white admin-dark:bg-white admin-dark:text-neutral-900' : idle}`}>{number}</span>
+              {current && <span className="hidden text-lg font-medium sm:inline">{t(`costs.stepper.${key}`)}</span>}
+            </button>
+            <span className="h-px min-w-4 flex-1 bg-neutral-200 admin-dark:bg-white/10" aria-hidden="true" />
+          </li>
+        );
+      })}
+      <li className={`${circle} ${idle}`} title={t('costs.stepper.done')}>
+        <Check className="size-4" strokeWidth={3} />
+      </li>
+    </ol>
+  );
+}
+
+/**
+ * The receipt of a cost: a place to drop or choose one (an image or a PDF),
+ * and once there, the receipt itself to read along.
+ */
+function ReceiptPanel({ receipt, onChange, onRemove }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState(null);
+  const [dragging, setDragging] = useState(false);
+  const inputRef = useRef(null);
+
+  const upload = async (file) => {
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      onChange(await api.post('costs/receipts', { arg: form }));
+    } catch (err) {
+      setError(err);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  if (receipt) {
+    const pdf = receipt.contentType === 'application/pdf';
+    return (
+      <div className="flex min-h-0 flex-col gap-2">
+        <div className="flex items-center gap-2 text-sm">
+          <FileText className="size-4 shrink-0 text-neutral-400" />
+          <a href={receipt.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate font-medium underline-offset-2 hover:underline">
+            {receipt.name}
+          </a>
+          <button type="button" onClick={onRemove} aria-label={t('costs.receipt.remove')} title={t('costs.receipt.remove')} className={`${iconButtonClass} ${dangerClass}`}>
+            <Trash2 className="size-4" />
+          </button>
+        </div>
+        {pdf ? (
+          <iframe src={receipt.url} title={receipt.name} className="h-[36rem] w-full rounded-item border border-neutral-200 bg-white admin-dark:border-neutral-700" />
+        ) : (
+          <div className="flex h-[36rem] items-center justify-center overflow-auto rounded-item border border-neutral-200 bg-neutral-50 admin-dark:border-neutral-700 admin-dark:bg-black/20">
+            <img src={receipt.url} alt={receipt.name} className="max-h-full max-w-full object-contain" />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={() => inputRef.current.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          upload(e.dataTransfer.files[0]);
+        }}
+        disabled={uploading}
+        className={`flex h-72 cursor-pointer flex-col items-center justify-center gap-2 rounded-item border-2 border-dashed p-6 text-center transition disabled:cursor-wait ${
+          dragging ? 'border-gold-200 bg-gold-200/5' : 'border-neutral-300 hover:border-gold-200 admin-dark:border-neutral-600'
+        }`}
+      >
+        <Upload className="size-6 text-neutral-400" />
+        <span className="font-medium">{uploading ? t('costs.receipt.uploading') : t('costs.receipt.drop')}</span>
+        <span className={`text-xs ${muted}`}>{t('costs.receipt.types')}</span>
+      </button>
+      <input ref={inputRef} type="file" accept="image/*,application/pdf" hidden onChange={(e) => upload(e.target.files[0])} />
+      {error && <ErrorMessage error={error} />}
+    </div>
+  );
+}
+
+/** Who the cost is from: found in the list, or made right here. */
+function SupplierPicker({ supplier, onSupplier }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
+  const [creating, setCreating] = useState(false);
+  const [search, setSearch] = useState('');
+  const { data: suppliers, isLoading } = useSWR('suppliers', api.getAll);
+
+  // By name, number or town; "none" on top while not searching
+  const needle = search.trim().toLowerCase();
+  const items = needle
+    ? (suppliers ?? []).filter((s) => [s.name, s.enterpriseNumber, s.city].some((field) => field?.toLowerCase().includes(needle)))
+    : [NONE, ...(suppliers ?? [])];
+
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold">{t('costs.fields.supplier')}</h3>
+        <div role="tablist" className="flex rounded-lg border border-neutral-300 p-0.5 admin-dark:border-neutral-600">
+          {[false, true].map((mode) => (
+            <button
+              key={String(mode)}
+              type="button"
+              role="tab"
+              aria-selected={creating === mode}
+              onClick={() => setCreating(mode)}
+              className={`cursor-pointer rounded-md px-3 py-1 text-sm font-medium transition ${
+                creating === mode ? 'bg-gold-200 text-(color:--admin-on-accent)' : 'text-neutral-600 hover:bg-neutral-100 admin-dark:text-neutral-300 admin-dark:hover:bg-white/10'
+              }`}
+            >
+              {mode ? t('costs.newSupplier') : t('costs.findSupplier')}
+            </button>
+          ))}
+        </div>
+      </div>
+      {creating ? (
+        <SupplierForm
+          compact
+          onDone={(saved) => {
+            if (saved) onSupplier(saved);
+            setCreating(false);
+          }}
+        />
+      ) : (
+        <>
+          <PickList
+            id="cost-supplier"
+            label={t('costs.fields.supplier')}
+            search={search}
+            onSearch={setSearch}
+            placeholder={t('costs.searchSupplier')}
+            items={items}
+            itemKey={keyOf}
+            selectedKey={supplier?.id ?? 'none'}
+            onPick={(item) => onSupplier(item.id ? item : null)}
+            loading={isLoading}
+            empty={t('costs.noSupplierFound')}
+            renderItem={(item) =>
+              item.id ? (
+                <span className="flex items-center gap-3">
+                  <Building2 className="size-4 shrink-0 text-neutral-400" />
+                  <span className="min-w-0">
+                    <span className="block truncate">{item.name}</span>
+                    <span className={`block truncate text-xs font-normal ${muted}`}>
+                      {[item.type === 'be_company' && item.enterpriseNumber && `BE ${formatEnterpriseNumber(item.enterpriseNumber)}`, item.city, item.defaultCategory && t(`costs.categories.${item.defaultCategory}`)]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </span>
+                </span>
+              ) : (
+                <span className={muted}>{t('costs.noSupplier')}</span>
+              )
+            }
+          />
+          <Link to={adminPath('/kosten/leveranciers')} className="self-start text-xs text-gold-200 underline-offset-2 hover:underline">
+            {t('costs.manageSuppliers')}
+          </Link>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** The commission a cost is for: those nearest to the cost's day first. */
+function CommissionPicker({ commission, date, onCommission }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(search.trim()), 200);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const params = new URLSearchParams({ limit: '20', ...(date && { near: date }), ...(query && { search: query }) });
+  const { data, isLoading } = useSWR(`commissions?${params}`, api.getAll, { keepPreviousData: true });
+  const found = data ?? [];
+  // The chosen one stays in the list, also when it isn't among the nearest
+  const chosen = commission && !found.some((c) => c.id === commission.id) ? [{ id: commission.id, title: commission.name }] : [];
+  const items = query ? found : [NONE, ...chosen, ...found];
+
+  const shortDate = (value) => new Date(value).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h3 className="font-semibold">{t('costs.fields.commission')}</h3>
+      <PickList
+        id="cost-commission"
+        label={t('costs.fields.commission')}
+        search={search}
+        onSearch={setSearch}
+        placeholder={t('costs.findCommission')}
+        items={items}
+        itemKey={keyOf}
+        selectedKey={commission?.id ?? 'none'}
+        onPick={(item) => onCommission(item.id ? { id: item.id, name: item.title } : null)}
+        loading={isLoading}
+        heading={date && found.length > 0 ? t('costs.nearestCommissions', { date: shortDate(date) }) : null}
+        empty={t('costs.noCommissionFound')}
+        renderItem={(item) =>
+          item.id ? (
+            <span className="flex items-center gap-3">
+              <Briefcase className="size-4 shrink-0 text-neutral-400" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{item.title}</span>
+                <span className={`block truncate text-xs font-normal ${muted}`}>{[item.client?.name, item.firstStart && shortDate(item.firstStart)].filter(Boolean).join(' · ')}</span>
+              </span>
+              {item.status && <span className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${statusClass(item.status)}`}>{t(`commissions.statuses.${item.status}`)}</span>}
+            </span>
+          ) : (
+            <span className={muted}>{t('costs.noCommission')}</span>
+          )
+        }
+      />
+    </section>
+  );
+}
+
+/**
+ * A new cost, or one being changed, as a card in three steps: who it's from
+ * with its receipt, the document's details, then its commission and what
+ * of it counts. Saved, it joins the list. A cost being changed opens on its
+ * details, with every step open.
+ */
+function CostForm({ cost, year, onDone }) {
+  const { t } = useTranslation(ADMIN_NS);
   const { mutate } = useSWRConfig();
-  const { data: suppliers } = useSWR('suppliers', api.getAll);
-  const [values, setValues] = useState(() => toValues(cost));
+  const [step, setStep] = useState(cost ? 2 : 1);
+  const [reached, setReached] = useState(cost ? 3 : 1);
+  const [values, setValues] = useState(() => ({ ...toValues(cost), receipt: cost?.receipt ?? null }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check } = useFieldErrors(costErrors, values);
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const patch = (changes) => setValues((v) => ({ ...v, ...changes }));
-  // Into view when it opens, ready to choose who it's from
+  const formId = `cost-form-${cost?.id ?? 'new'}`;
+  // Into view when it opens
   const ref = useRef(null);
   useEffect(() => {
     ref.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    ref.current.querySelector('#cost-supplier')?.focus({ preventScroll: true });
   }, []);
+  // Each step ready to type in
+  useEffect(() => {
+    ref.current.querySelector({ 1: '#cost-supplier', 2: '#cost-date', 3: '#cost-commission' }[step])?.focus({ preventScroll: true });
+  }, [step]);
+
+  const go = (to) => {
+    setStep(to);
+    setReached((r) => Math.max(r, to));
+  };
 
   // A supplier brings its usual category and percentages
-  const chooseSupplier = (e) => {
-    const supplier = suppliers?.find((s) => String(s.id) === e.target.value);
-    if (!supplier) return patch({ supplierId: e.target.value });
-    patch({
-      supplierId: e.target.value,
-      ...(supplier.defaultCategory && { category: supplier.defaultCategory }),
-      professionalUse: String(supplier.defaultProfessionalUse),
-      vatDeduction: String(supplier.defaultVatDeduction),
-    });
+  const chooseSupplier = (supplier) =>
+    patch(
+      supplier
+        ? {
+          supplier: { id: supplier.id, name: supplier.name },
+          ...(supplier.defaultCategory && { category: supplier.defaultCategory }),
+          professionalUse: String(supplier.defaultProfessionalUse),
+          vatDeduction: String(supplier.defaultVatDeduction),
+        }
+        : { supplier: null },
+    );
+
+  // A receipt uploaded here and not saved with the cost is deleted again
+  const isNew = (receipt) => receipt && receipt.id !== cost?.receipt?.id;
+  const discard = (receipt) => {
+    if (isNew(receipt)) api.deleteById('costs/receipts', { arg: receipt.id }).catch(() => {});
+  };
+  const setReceipt = (receipt) => {
+    discard(values.receipt);
+    patch({ receipt });
+  };
+  const cancel = () => {
+    discard(values.receipt);
+    onDone(null);
   };
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!check()) return;
+    // The document's details first; an error elsewhere sends you to its step
+    if (!check()) {
+      const wrong = Object.keys(costErrors(values));
+      const at = [2, 3].find((n) => STEP_FIELDS[n].some((field) => wrong.includes(field)));
+      if (at && at !== step) setStep(at);
+      return;
+    }
+    if (step === 2) return go(3);
     setSaving(true);
     setError(null);
     const body = {
@@ -176,9 +484,10 @@ function CostForm({ cost, year, onDone }) {
       amount: toNumber(values.amount),
       amountIncludesVat: values.amountIncludesVat,
       vatRate: Number(values.vatRate),
-      supplierId: values.supplierId ? Number(values.supplierId) : null,
+      supplierId: values.supplier?.id ?? null,
       commissionId: values.commission?.id ?? null,
       remarks: values.remarks,
+      receiptMediaId: values.receipt?.id ?? null,
     };
     try {
       if (cost) await api.patch('costs', { arg: { id: cost.id, ...body } });
@@ -192,120 +501,140 @@ function CostForm({ cost, year, onDone }) {
     }
   };
 
+  const receiptPanel = <ReceiptPanel receipt={values.receipt} onChange={setReceipt} onRemove={() => setReceipt(null)} />;
+
   return (
-    <form ref={ref} onSubmit={submit} noValidate className="flex scroll-mt-6 flex-col gap-5 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <div ref={ref} className="flex scroll-mt-6 flex-col gap-5 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">{cost ? t('costs.edit') : t('costs.add')}</h2>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => onDone(null)} className={secondaryClass}>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={cancel} className={secondaryClass}>
             {t('common.cancel')}
           </button>
-          <button type="submit" disabled={saving} className={goldClass}>
-            {saving ? t('settings.saving') : t('clients.save')}
-          </button>
+          {step > 1 && (
+            <button key="back" type="button" onClick={() => setStep(step - 1)} className={secondaryClass}>
+              <ChevronLeft className="size-4" />
+              {t('costs.back')}
+            </button>
+          )}
+          {/* Each its own element: a button reused as another, the same click would act twice */}
+          {step === 1 && (
+            <button key="next1" type="button" onClick={() => go(2)} className={goldClass}>
+              {t('costs.next')}
+              <ChevronRight className="size-4" />
+            </button>
+          )}
+          {step === 2 && (
+            <button key="next2" type="submit" form={formId} className={goldClass}>
+              {t('costs.next')}
+              <ChevronRight className="size-4" />
+            </button>
+          )}
+          {step === 3 && (
+            <button key="save" type="submit" form={formId} disabled={saving} className={goldClass}>
+              {saving ? t('settings.saving') : t('clients.save')}
+            </button>
+          )}
         </div>
       </div>
+      <Stepper step={step} reached={reached} onStep={setStep} />
       {error && <ErrorMessage error={error} />}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* The document: who it's from, its days and number */}
-        <div className="flex flex-col gap-4">
-          <Field
-            id="cost-supplier"
-            label={t('costs.fields.supplier')}
-            hint={
-              <Link to={adminPath('/kosten/leveranciers')} className="text-gold-200 underline-offset-2 hover:underline">
-                {t('costs.manageSuppliers')}
-              </Link>
-            }
-          >
-            <select id="cost-supplier" value={values.supplierId} onChange={chooseSupplier} className={selectClass}>
-              <option value="" className={optionClass}>
-                {t('costs.noSupplier')}
-              </option>
-              {suppliers?.map((supplier) => (
-                <option key={supplier.id} value={supplier.id} className={optionClass}>
-                  {supplier.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field id="cost-commission" label={t('costs.fields.commission')}>
-            <CommissionSelect id="cost-commission" value={values.commission} onChange={(commission) => patch({ commission })} />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="cost-date" label={t('costs.fields.date')} error={errors.date}>
-              <input id="cost-date" {...invalidProps('cost-date', errors.date)} type="date" value={values.date} onChange={set('date')} className={inputClass} />
-            </Field>
-            <Field id="cost-due" label={t('costs.fields.dueDate')} error={errors.dueDate}>
-              <input id="cost-due" {...invalidProps('cost-due', errors.dueDate)} type="date" value={values.dueDate} onChange={set('dueDate')} className={inputClass} />
-            </Field>
-          </div>
-          <div className="flex flex-col gap-3">
-            <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <input type="checkbox" checked={values.sameDay} onChange={set('sameDay')} className="size-4 cursor-pointer accent-gold-200" />
-              {t('costs.fields.sameDay')}
-            </label>
-            {!values.sameDay && (
-              <Field id="cost-booking" label={t('costs.fields.bookingDate')} error={errors.bookingDate} className="sm:w-1/2 sm:pr-2">
-                <input id="cost-booking" {...invalidProps('cost-booking', errors.bookingDate)} type="date" value={values.bookingDate} onChange={set('bookingDate')} className={inputClass} />
-              </Field>
-            )}
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="cost-reference" label={t('costs.fields.reference')}>
-              <input id="cost-reference" value={values.reference} onChange={set('reference')} maxLength={100} placeholder={t('costs.referenceHint')} className={inputClass} />
-            </Field>
-            <Choice
-              id="cost-valid"
-              label={t('costs.fields.validVatInvoice')}
-              value={values.validVatInvoice}
-              onChange={(validVatInvoice) => patch({ validVatInvoice })}
-              options={[
-                { value: true, label: t('common.yes') },
-                { value: false, label: t('common.no') },
-              ]}
-            />
-          </div>
-          <Field id="cost-description" label={t('costs.fields.description')} error={errors.description}>
-            <input id="cost-description" {...invalidProps('cost-description', errors.description)} value={values.description} onChange={set('description')} maxLength={255} placeholder={t('costs.descriptionHint')} className={inputClass} />
-          </Field>
+      {step === 1 ? (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <SupplierPicker supplier={values.supplier} onSupplier={chooseSupplier} />
+          <section className="flex flex-col gap-3">
+            {/* As high as the supplier's heading with its switch */}
+            <h3 className="flex min-h-8.5 items-center font-semibold">{t('costs.receipt.title')}</h3>
+            {receiptPanel}
+          </section>
         </div>
-
-        {/* What it costs, and what of it counts */}
-        <div className="flex flex-col gap-4">
-          <CostCategoryFields idPrefix="cost" values={values} errors={errors} onChange={patch} />
-          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem]">
-            <Field id="cost-amount" label={t('costs.fields.amount')} error={errors.amount}>
-              <input id="cost-amount" {...invalidProps('cost-amount', errors.amount)} inputMode="decimal" value={values.amount} onChange={set('amount')} placeholder="0,00" className={`${inputClass} tabular-nums`} />
-            </Field>
-            <Choice
-              id="cost-includes"
-              label={t('costs.fields.amountIs')}
-              value={values.amountIncludesVat}
-              onChange={(amountIncludesVat) => patch({ amountIncludesVat })}
-              options={[
-                { value: false, label: t('costs.exclVat') },
-                { value: true, label: t('costs.inclVat') },
-              ]}
-            />
-            <Field id="cost-rate" label={t('costs.fields.vatRate')}>
-              <select id="cost-rate" value={values.vatRate} onChange={set('vatRate')} className={selectClass}>
-                {VAT_RATES.map((rate) => (
-                  <option key={rate} value={rate} className={optionClass}>
-                    {rate}%
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
-          <Summary values={values} />
-          <Field id="cost-remarks" label={t('costs.fields.remarks')}>
-            <textarea id="cost-remarks" value={values.remarks} onChange={set('remarks')} rows={2} maxLength={5000} className={`${inputClass} resize-y`} />
-          </Field>
-        </div>
-      </div>
-    </form>
+      ) : (
+        <form id={formId} onSubmit={submit} noValidate>
+          {step === 2 ? (
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* The document's details, read off the receipt beside them */}
+              <div className="flex flex-col gap-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id="cost-date" label={t('costs.fields.date')} error={errors.date}>
+                    <input id="cost-date" {...invalidProps('cost-date', errors.date)} type="date" value={values.date} onChange={set('date')} className={inputClass} />
+                  </Field>
+                  <Field id="cost-due" label={t('costs.fields.dueDate')} error={errors.dueDate}>
+                    <input id="cost-due" {...invalidProps('cost-due', errors.dueDate)} type="date" value={values.dueDate} onChange={set('dueDate')} className={inputClass} />
+                  </Field>
+                </div>
+                <div className="flex flex-col gap-3">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm">
+                    <input type="checkbox" checked={values.sameDay} onChange={set('sameDay')} className="size-4 cursor-pointer accent-gold-200" />
+                    {t('costs.fields.sameDay')}
+                  </label>
+                  {!values.sameDay && (
+                    <Field id="cost-booking" label={t('costs.fields.bookingDate')} error={errors.bookingDate} className="sm:w-1/2 sm:pr-2">
+                      <input id="cost-booking" {...invalidProps('cost-booking', errors.bookingDate)} type="date" value={values.bookingDate} onChange={set('bookingDate')} className={inputClass} />
+                    </Field>
+                  )}
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id="cost-reference" label={t('costs.fields.reference')}>
+                    <input id="cost-reference" value={values.reference} onChange={set('reference')} maxLength={100} placeholder={t('costs.referenceHint')} className={inputClass} />
+                  </Field>
+                  <Choice
+                    id="cost-valid"
+                    label={t('costs.fields.validVatInvoice')}
+                    value={values.validVatInvoice}
+                    onChange={(validVatInvoice) => patch({ validVatInvoice })}
+                    options={[
+                      { value: true, label: t('common.yes') },
+                      { value: false, label: t('common.no') },
+                    ]}
+                  />
+                </div>
+                <Field id="cost-description" label={t('costs.fields.description')} error={errors.description}>
+                  <input id="cost-description" {...invalidProps('cost-description', errors.description)} value={values.description} onChange={set('description')} maxLength={255} placeholder={t('costs.descriptionHint')} className={inputClass} />
+                </Field>
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7rem]">
+                  <Field id="cost-amount" label={t('costs.fields.amount')} error={errors.amount}>
+                    <input id="cost-amount" {...invalidProps('cost-amount', errors.amount)} inputMode="decimal" value={values.amount} onChange={set('amount')} placeholder="0,00" className={`${inputClass} tabular-nums`} />
+                  </Field>
+                  <Choice
+                    id="cost-includes"
+                    label={t('costs.fields.amountIs')}
+                    value={values.amountIncludesVat}
+                    onChange={(amountIncludesVat) => patch({ amountIncludesVat })}
+                    options={[
+                      { value: false, label: t('costs.exclVat') },
+                      { value: true, label: t('costs.inclVat') },
+                    ]}
+                  />
+                  <Field id="cost-rate" label={t('costs.fields.vatRate')}>
+                    <select id="cost-rate" value={values.vatRate} onChange={set('vatRate')} className={selectClass}>
+                      {VAT_RATES.map((rate) => (
+                        <option key={rate} value={rate} className={optionClass}>
+                          {rate}%
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+              </div>
+              {receiptPanel}
+            </div>
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <CommissionPicker commission={values.commission} date={values.date} onCommission={(commission) => patch({ commission })} />
+              {/* What of it counts for the work */}
+              <div className="flex flex-col gap-4">
+                <CostCategoryFields idPrefix="cost" values={values} errors={errors} onChange={patch} />
+                <Summary values={values} />
+                <Field id="cost-remarks" label={t('costs.fields.remarks')}>
+                  <textarea id="cost-remarks" value={values.remarks} onChange={set('remarks')} rows={2} maxLength={5000} className={`${inputClass} resize-y`} />
+                </Field>
+              </div>
+            </div>
+          )}
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -432,6 +761,11 @@ export default function CostsPage() {
                     <p className="text-xs tabular-nums text-neutral-500 admin-dark:text-neutral-400">{t('costs.exclAmount', { amount: money(cost.amountExclVat) })}</p>
                   </div>
                   <div className="flex">
+                    {cost.receipt && (
+                      <a href={cost.receipt.url} target="_blank" rel="noreferrer" aria-label={t('costs.receipt.open')} title={t('costs.receipt.open')} className={iconButtonClass}>
+                        <Paperclip className="size-4" />
+                      </a>
+                    )}
                     <button type="button" onClick={() => setEditing(cost.id)} aria-label={t('costs.edit')} title={t('costs.edit')} className={iconButtonClass}>
                       <Pencil className="size-4" />
                     </button>

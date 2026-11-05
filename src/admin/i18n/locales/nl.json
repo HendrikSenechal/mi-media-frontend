@@ -1113,8 +1113,30 @@
       "other": "Wat nergens anders past"
     },
     "findCommission": "Zoek op titel of klant…",
-    "latestCommissions": "Laatste commissies",
-    "noCommissionFound": "Geen commissie gevonden."
+    "noCommissionFound": "Geen commissie gevonden.",
+    "next": "Volgende",
+    "back": "Vorige",
+    "newSupplier": "Nieuwe aanmaken",
+    "findSupplier": "Zoeken",
+    "searchSupplier": "Zoek op naam, nummer of gemeente…",
+    "noSupplierFound": "Geen leverancier gevonden.",
+    "noCommission": "Geen commissie",
+    "stepper": {
+      "label": "Stappen",
+      "supplier": "Leverancier",
+      "document": "Document",
+      "cost": "Commissie en kost",
+      "done": "Klaar"
+    },
+    "receipt": {
+      "title": "Betaalbewijs",
+      "drop": "Sleep een betaalbewijs hierheen of kies een bestand",
+      "types": "Een foto of PDF, tot 10 MB",
+      "uploading": "Bezig met uploaden…",
+      "remove": "Betaalbewijs verwijderen",
+      "open": "Betaalbewijs openen"
+    },
+    "nearestCommissions": "Dichtst bij {{date}}"
   },
   "suppliers": {
     "title": "Leveranciers",

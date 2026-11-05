@@ -1113,8 +1113,30 @@
       "other": "Anything else"
     },
     "findCommission": "Search by title or client…",
-    "latestCommissions": "Latest commissions",
-    "noCommissionFound": "No commission found."
+    "noCommissionFound": "No commission found.",
+    "next": "Next",
+    "back": "Back",
+    "newSupplier": "Create new",
+    "findSupplier": "Search",
+    "searchSupplier": "Search by name, number or town…",
+    "noSupplierFound": "No supplier found.",
+    "noCommission": "No commission",
+    "stepper": {
+      "label": "Steps",
+      "supplier": "Supplier",
+      "document": "Document",
+      "cost": "Commission and cost",
+      "done": "Done"
+    },
+    "receipt": {
+      "title": "Proof of payment",
+      "drop": "Drop a proof of payment here or choose a file",
+      "types": "A photo or PDF, up to 10 MB",
+      "uploading": "Uploading…",
+      "remove": "Remove proof of payment",
+      "open": "Open proof of payment"
+    },
+    "nearestCommissions": "Nearest to {{date}}"
   },
   "suppliers": {
     "title": "Suppliers",
