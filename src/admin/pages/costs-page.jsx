@@ -230,6 +230,9 @@ function CostForm({ cost, year, onDone }) {
               ))}
             </select>
           </Field>
+          <Field id="cost-commission" label={t('costs.fields.commission')}>
+            <CommissionSelect id="cost-commission" value={values.commission} onChange={(commission) => patch({ commission })} />
+          </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="cost-date" label={t('costs.fields.date')} error={errors.date}>
               <input id="cost-date" {...invalidProps('cost-date', errors.date)} type="date" value={values.date} onChange={set('date')} className={inputClass} />
@@ -266,9 +269,6 @@ function CostForm({ cost, year, onDone }) {
           </div>
           <Field id="cost-description" label={t('costs.fields.description')} error={errors.description}>
             <input id="cost-description" {...invalidProps('cost-description', errors.description)} value={values.description} onChange={set('description')} maxLength={255} placeholder={t('costs.descriptionHint')} className={inputClass} />
-          </Field>
-          <Field id="cost-commission" label={t('costs.fields.commission')}>
-            <CommissionSelect id="cost-commission" value={values.commission} onChange={(commission) => patch({ commission })} />
           </Field>
         </div>
 
