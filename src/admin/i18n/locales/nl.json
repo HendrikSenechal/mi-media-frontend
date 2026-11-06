@@ -42,7 +42,8 @@
       "manage": "Beheer"
     },
     "baco": "Baco counter",
-    "costs": "Kosten"
+    "costs": "Kosten",
+    "darkMode": "Donkere modus"
   },
   "login": {
     "title": "Welkom terug",

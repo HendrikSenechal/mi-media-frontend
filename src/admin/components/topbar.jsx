@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bell, ChevronDown, Languages, LogOut, Menu, Settings, UserRound } from 'lucide-react';
+import { ArrowLeft, Bell, ChevronDown, Languages, LogOut, Menu, Moon, Settings, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
 import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -13,6 +13,7 @@ import { canEditSite, isAdministrator } from '../roles.js';
 import FiscalYearPicker from './fiscal-year-picker.jsx';
 import { barButtonClass } from '../buttons.js';
 import { useNotifications } from '../notifications.js';
+import { applyMode, readCachedMode } from '../theme.js';
 
 // Breadcrumb labels for the admin's URL segments
 const PATH_LABEL_KEYS = {
@@ -45,6 +46,23 @@ export default function Topbar({ onOpenMenu }) {
   const adminPath = useAdminPath();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const { mutate } = useSWRConfig();
+  const mode = user?.colorMode ?? readCachedMode();
+  // "Systeem" shows as whatever the device is in now
+  const dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  // Light or dark straight away, saved with the account (like on /account);
+  // back to the previous mode when saving fails
+  const toggleDark = async () => {
+    const next = dark ? 'light' : 'dark';
+    applyMode(next);
+    try {
+      const updated = await api.patch('users', { arg: { id: 'me/settings', colorMode: next } });
+      await mutate('users/me', updated, { revalidate: false });
+    } catch {
+      applyMode(mode);
+    }
+  };
 
   // The first URL segment is the language (/nl/paginas): not a breadcrumb
   const [lang, ...pathParts] = pathname.split('/').filter(Boolean);
@@ -132,7 +150,7 @@ export default function Topbar({ onOpenMenu }) {
           title={t('common.back')}
           className={`${barButtonClass} w-10.5`}
         >
-          <ArrowLeft className="size-4" />
+          <ArrowLeft className="size-5" />
         </button>
 
         {breadcrumbItems.map((item, index) => {
@@ -219,6 +237,22 @@ export default function Topbar({ onOpenMenu }) {
                     {t('nav.settings')}
                   </Link>
                 )}
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={dark}
+                  onClick={toggleDark}
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-item px-3 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+                >
+                  <span className="flex items-center gap-3">
+                    <Moon className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
+                    {t('nav.darkMode')}
+                  </span>
+                  <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${dark ? 'bg-gold-gradient' : 'bg-neutral-300 admin-dark:bg-neutral-600'}`}>
+                    <span className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-sm transition ${dark ? 'translate-x-4' : ''}`} />
+                  </span>
+                </button>
 
                 <div className="flex items-center justify-between gap-3 rounded-item px-3 py-1.5 text-sm font-medium">
                   <span className="flex items-center gap-3">

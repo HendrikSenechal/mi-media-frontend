@@ -42,7 +42,8 @@
       "manage": "Manage"
     },
     "baco": "Baco counter",
-    "costs": "Costs"
+    "costs": "Costs",
+    "darkMode": "Dark mode"
   },
   "login": {
     "title": "Welcome back",
