@@ -73,9 +73,7 @@
       "profit": "Winst",
       "thisYear": "{{year}}, bevestigde en afgeronde commissies",
       "example": "Voorbeeld",
-      "exampleHint": "Voorbeeldcijfer: betalingen worden nog niet bijgehouden.",
-      "profitHint": "{{year}}, omzet min kosten",
-      "costsHint": "{{year}}, uit Werk > Kosten"
+      "exampleHint": "Voorbeeldcijfer: betalingen worden nog niet bijgehouden."
     },
     "upcoming": {
       "title": "Jouw aankomende commissies",

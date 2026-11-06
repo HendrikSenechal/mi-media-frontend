@@ -73,9 +73,7 @@
       "profit": "Profit",
       "thisYear": "{{year}}, confirmed and finished commissions",
       "example": "Example",
-      "exampleHint": "Example figure: payments aren't tracked yet.",
-      "profitHint": "{{year}}, revenue minus costs",
-      "costsHint": "{{year}}, from Work > Costs"
+      "exampleHint": "Example figure: payments aren't tracked yet."
     },
     "upcoming": {
       "title": "Your upcoming commissions",

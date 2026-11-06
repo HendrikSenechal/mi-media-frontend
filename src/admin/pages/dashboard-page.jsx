@@ -23,14 +23,13 @@ function Figures({ figures }) {
   const revenue = figures?.revenue ?? 0;
   // The costs entered under Werk > Kosten
   const costs = figures?.costs ?? 0;
-  const hint = figures ? t('dashboard.figures.thisYear', { year: figures.year }) : '';
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Figure label={t('dashboard.figures.profit')} value={money(revenue - costs)} hint={figures && t('dashboard.figures.profitHint', { year: figures.year })} Icon={TrendingUp} />
-      <Figure label={t('dashboard.figures.revenue')} value={money(revenue)} hint={hint} Icon={ChartColumn} />
+      <Figure label={t('dashboard.figures.profit')} value={money(revenue - costs)} Icon={TrendingUp} />
+      <Figure label={t('dashboard.figures.revenue')} value={money(revenue)} Icon={ChartColumn} />
       <Figure label={t('dashboard.figures.toReceive')} value={money(Math.round(revenue * EXAMPLE_TO_RECEIVE))} Icon={HandCoins} example />
-      <Figure label={t('dashboard.figures.costs')} value={money(costs)} hint={figures && t('dashboard.figures.costsHint', { year: figures.year })} Icon={Receipt} />
+      <Figure label={t('dashboard.figures.costs')} value={money(costs)} Icon={Receipt} />
     </div>
   );
 }
