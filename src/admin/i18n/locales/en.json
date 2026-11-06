@@ -1136,7 +1136,8 @@
       "remove": "Remove proof of payment",
       "open": "Open proof of payment"
     },
-    "nearestCommissions": "Nearest to {{date}}"
+    "nearestCommissions": "Nearest to {{date}}",
+    "bookedOn": "booked on {{date}}"
   },
   "suppliers": {
     "title": "Suppliers",
@@ -1184,5 +1185,35 @@
     "renewConfirm": "Make new links? The current links stop right away: calendars following them get nothing until you add the new ones.",
     "localNote": "These links point to your own computer (localhost). Google can't reach that; in the online webapp they do work.",
     "link": "Connect calendar"
+  },
+  "fiscal": {
+    "pageTitle": "Fiscal years",
+    "title": "Fiscal year {{year}}",
+    "help": "A fiscal year runs from January to December, in four quarters. Costs count on their booking date (else the document's date), commissions on the day their last period ends: a job from 31/12 to 01/01 belongs to the new year. Quarters close in order, once they're over; what's booked in them is then fixed. Closing the 4th quarter closes the fiscal year.",
+    "year": "Fiscal year",
+    "years": "Fiscal years",
+    "yearLabel": "Choose fiscal year {{year}}",
+    "manage": "Close quarters",
+    "closed": "Closed",
+    "closedCount_one": "{{count}} quarter closed",
+    "closedCount_other": "{{count}} quarters closed",
+    "quarterClosed": "Closed",
+    "quarterOpen": "Open",
+    "revenue": "Revenue",
+    "costs": "Costs",
+    "deductibleVat": "Deductible VAT",
+    "result": "Result",
+    "closedBy": "Closed on {{date}} by {{name}}",
+    "closedOn": "Closed on {{date}}",
+    "close": "Close quarter",
+    "closeYear": "Close quarter and fiscal year",
+    "reopen": "Reopen",
+    "closeConfirm": "Close {{quarter}}? Its costs and commissions are then fixed.",
+    "closeYearConfirm": "Close Q4 and with it fiscal year {{year}}? This can't be undone.",
+    "reopenConfirm": "Reopen {{quarter}}? Its costs and commissions can change again.",
+    "nextElsewhere": "Close {{quarter}} first: quarters close in order.",
+    "adminOnly": "Only an administrator can close quarters.",
+    "lockedHint": "In a closed quarter: can't change any more",
+    "commissionLocked": "Booked in {{quarter}}, which is closed: its prices, days, status and invoice are fixed."
   }
 }

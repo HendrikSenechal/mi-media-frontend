@@ -8,6 +8,7 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { canEditSite } from '../roles.js';
 import Figure from '../components/figure.jsx';
+import { useFiscalYear } from '../fiscal-year.js';
 import { ASSIGNMENT_TYPE_ICONS, formatMoney, formatPeriod, statusClass } from '../commissions.js';
 
 // Payments aren't tracked yet: this share of the revenue stands in for what's
@@ -224,7 +225,11 @@ function Upcoming({ items }) {
 }
 
 export default function DashboardPage() {
-  const { data } = useSWR('commissions/dashboard', api.getById);
+  const { user } = useAuth();
+  const [year] = useFiscalYear();
+  // The figures of the fiscal year picked in the top bar (only shown to who
+  // can pick one)
+  const { data } = useSWR(canEditSite(user?.role) ? `commissions/dashboard?year=${year}` : 'commissions/dashboard', api.getById, { keepPreviousData: true });
 
   return (
     <div className="flex flex-col gap-4 p-6">

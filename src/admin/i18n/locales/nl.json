@@ -1136,7 +1136,8 @@
       "remove": "Betaalbewijs verwijderen",
       "open": "Betaalbewijs openen"
     },
-    "nearestCommissions": "Dichtst bij {{date}}"
+    "nearestCommissions": "Dichtst bij {{date}}",
+    "bookedOn": "geboekt op {{date}}"
   },
   "suppliers": {
     "title": "Leveranciers",
@@ -1184,5 +1185,35 @@
     "renewConfirm": "Nieuwe links maken? De huidige links stoppen meteen: agenda's die ze volgen, krijgen niets meer tot je de nieuwe toevoegt.",
     "localNote": "Deze links wijzen naar je eigen computer (localhost). Google kan die niet bereiken: in de online webapp werken ze wel.",
     "link": "Agenda koppelen"
+  },
+  "fiscal": {
+    "pageTitle": "Boekjaren",
+    "title": "Boekjaar {{year}}",
+    "help": "Een boekjaar loopt van januari tot december, in vier kwartalen. Kosten tellen op hun boekdatum (anders de documentdatum), commissies op de dag dat hun laatste periode eindigt: een opdracht van 31/12 tot 01/01 hoort bij het nieuwe jaar. Kwartalen sluiten in volgorde, zodra ze voorbij zijn; wat erin geboekt is, ligt dan vast. Het 4e kwartaal sluiten sluit het boekjaar.",
+    "year": "Boekjaar",
+    "years": "Boekjaren",
+    "yearLabel": "Boekjaar {{year}} kiezen",
+    "manage": "Kwartalen afsluiten",
+    "closed": "Afgesloten",
+    "closedCount_one": "{{count}} kwartaal afgesloten",
+    "closedCount_other": "{{count}} kwartalen afgesloten",
+    "quarterClosed": "Afgesloten",
+    "quarterOpen": "Open",
+    "revenue": "Omzet",
+    "costs": "Kosten",
+    "deductibleVat": "Aftrekbare btw",
+    "result": "Resultaat",
+    "closedBy": "Afgesloten op {{date}} door {{name}}",
+    "closedOn": "Afgesloten op {{date}}",
+    "close": "Kwartaal afsluiten",
+    "closeYear": "Kwartaal en boekjaar afsluiten",
+    "reopen": "Opnieuw openen",
+    "closeConfirm": "{{quarter}} afsluiten? De kosten en commissies erin liggen dan vast.",
+    "closeYearConfirm": "Q4 en daarmee boekjaar {{year}} afsluiten? Dat kan niet meer ongedaan gemaakt worden.",
+    "reopenConfirm": "{{quarter}} opnieuw openen? De kosten en commissies erin kunnen dan weer veranderen.",
+    "nextElsewhere": "Eerst {{quarter}} afsluiten: kwartalen sluiten in volgorde.",
+    "adminOnly": "Alleen een beheerder kan kwartalen afsluiten.",
+    "lockedHint": "In een afgesloten kwartaal: kan niet meer veranderen",
+    "commissionLocked": "Geboekt in {{quarter}}, dat is afgesloten: de prijzen, dagen, status en factuur liggen vast."
   }
 }

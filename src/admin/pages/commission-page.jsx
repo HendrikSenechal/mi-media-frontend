@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { Ban, Building2, Check, ChevronsRight, Inbox, MapPin, Pencil, Plus, Trash2, User, UserX } from 'lucide-react';
+import { Ban, Building2, Check, ChevronsRight, Inbox, Lock, MapPin, Pencil, Plus, Trash2, User, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
@@ -35,7 +35,7 @@ const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
 const deleteClass = `${secondaryClass} ${dangerClass}`;
 const linkClass = 'text-gold-200 underline-offset-2 hover:underline';
-const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients'].some((prefix) => key.startsWith(prefix));
+const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients', 'fiscal-years'].some((prefix) => key.startsWith(prefix));
 
 const hasPoint = (location) => location?.latitude !== null && location?.latitude !== undefined && location?.longitude !== null;
 
@@ -181,9 +181,11 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
             <Pencil className="size-4" />
             {t('clients.edit')}
           </Link>
-          <button type="button" onClick={() => onRemove(assignment)} disabled={busy} className={deleteClass} aria-label={t('commissions.deleteAssignment')}>
-            <Trash2 className="size-4" />
-          </button>
+          {!commission.locked && (
+            <button type="button" onClick={() => onRemove(assignment)} disabled={busy} className={deleteClass} aria-label={t('commissions.deleteAssignment')}>
+              <Trash2 className="size-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -327,18 +329,23 @@ export default function CommissionPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setAdding(true)} disabled={adding} className={secondaryClass}>
-              <Plus className="size-4" />
-              {t('commissions.addAssignment')}
-            </button>
+            {/* Booked in a closed quarter: no jobs added or the whole removed */}
+            {!commission.locked && (
+              <button type="button" onClick={() => setAdding(true)} disabled={adding} className={secondaryClass}>
+                <Plus className="size-4" />
+                {t('commissions.addAssignment')}
+              </button>
+            )}
             <Link to={adminPath(`/commissies/${commission.id}/bewerken`)} className={secondaryClass}>
               <Pencil className="size-4" />
               {t('clients.edit')}
             </Link>
-            <button type="button" onClick={remove} disabled={busy} className={deleteClass}>
-              <Trash2 className="size-4" />
-              {t('clients.delete')}
-            </button>
+            {!commission.locked && (
+              <button type="button" onClick={remove} disabled={busy} className={deleteClass}>
+                <Trash2 className="size-4" />
+                {t('clients.delete')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -381,6 +388,13 @@ export default function CommissionPage() {
         </div>
       </section>
 
+      {commission.locked && (
+        // Booked in a closed quarter: its prices, days, status and invoice stay
+        <p className="flex items-start gap-2 rounded-item bg-amber-50 p-3 text-sm text-amber-800 admin-dark:bg-amber-500/10 admin-dark:text-amber-300">
+          <Lock className="mt-0.5 size-4 shrink-0" />
+          {t('fiscal.commissionLocked', { quarter: `Q${Math.ceil(Number(commission.bookedOn.slice(5, 7)) / 3)} ${commission.bookedOn.slice(0, 4)}` })}
+        </p>
+      )}
       <ErrorMessage error={actionError} />
 
       {commission.assignments.map((assignment) => (

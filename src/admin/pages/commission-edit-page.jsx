@@ -33,7 +33,7 @@ const selectClass =
 const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 
 // Every cached list or view that a commission shows up in
-const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients'].some((prefix) => key.startsWith(prefix));
+const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients', 'fiscal-years'].some((prefix) => key.startsWith(prefix));
 
 // A job in the form: its key in the list, its id once saved, and its values
 let nextJob = 0;

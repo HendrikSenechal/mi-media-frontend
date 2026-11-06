@@ -9,7 +9,8 @@ import { ADMIN_NS } from '../i18n/index.js';
 import AdminLanguageSwitch from './admin-language-switch.jsx';
 import UserAvatar from './user-avatar.jsx';
 import { useAdminPath } from '../paths.js';
-import { isAdministrator } from '../roles.js';
+import { canEditSite, isAdministrator } from '../roles.js';
+import FiscalYearPicker from './fiscal-year-picker.jsx';
 import { useNotifications } from '../notifications.js';
 
 // Breadcrumb labels for the admin's URL segments
@@ -22,6 +23,7 @@ const PATH_LABEL_KEYS = {
   klanten: 'nav.clients',
   commissies: 'nav.commissions',
   kosten: 'nav.costs',
+  boekjaren: 'fiscal.pageTitle',
   leveranciers: 'suppliers.title',
   opdrachten: 'commissions.assignments',
   kalender: 'commissions.calendar',
@@ -148,6 +150,7 @@ export default function Topbar({ onOpenMenu }) {
       </div>
 
       <div className="flex items-center gap-3">
+        {canEditSite(user?.role) && <FiscalYearPicker />}
         <Link
           to={adminPath('/meldingen')}
           title={t('nav.notifications')}

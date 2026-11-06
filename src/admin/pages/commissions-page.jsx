@@ -11,6 +11,7 @@ import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, COMMISSION_STATUSES, formatMoney, formatSpan, statusClass } from '../commissions.js';
+import { useFiscalYear } from '../fiscal-year.js';
 
 const selectClass =
   'cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 h-8.5 px-3 py-1.5 text-sm outline-none transition focus:border-gold-300';
@@ -19,21 +20,25 @@ const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-d
 const rowClass =
   'items-center gap-x-4 gap-y-1 px-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_8rem_6rem_minmax(0,1.3fr)_6rem]';
 
-/** Commissies: every commission, newest first. */
+/**
+ * Commissies: the commissions of the fiscal year picked in the top bar (by
+ * the day they end; from this year on also those without days), newest first.
+ */
 export default function CommissionsPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
+  const [year] = useFiscalYear();
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(search.trim()), 300);
     return () => clearTimeout(timer);
   }, [search]);
 
-  const params = new URLSearchParams({ ...(query && { search: query }), ...(status && { status }) });
-  const { page, setPage, pageSize, setPageSize, onTotal } = usePage(`${query}|${status}`);
+  const params = new URLSearchParams({ year: String(year), ...(query && { search: query }), ...(status && { status }) });
+  const { page, setPage, pageSize, setPageSize, onTotal } = usePage(`${query}|${status}|${year}`);
   const { data, error, isLoading } = useSWR(`commissions?${params}&page=${page}&limit=${pageSize}`, api.getPage, {
     keepPreviousData: true,
     onSuccess: (result) => onTotal(result.total),
@@ -45,7 +50,9 @@ export default function CommissionsPage() {
       <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>
+            <h1 className="text-2xl font-bold">
+              {t('commissions.title')} <span className="text-neutral-400">{year}</span>
+            </h1>
           </div>
           <Link to={adminPath('/commissies/nieuw')} className="flex items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400">
             <Plus className="size-4" />

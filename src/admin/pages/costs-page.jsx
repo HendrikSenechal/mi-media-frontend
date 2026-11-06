@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { Briefcase, Building2, CalendarDays, Check, ChevronLeft, ChevronRight, FileText, Paperclip, Pencil, Plus, Receipt, Trash2, Undo2, Upload } from 'lucide-react';
+import { Briefcase, Building2, CalendarDays, Check, ChevronLeft, ChevronRight, FileText, Lock, Paperclip, Pencil, Plus, Receipt, Trash2, Undo2, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import CostCategoryFields from '../components/cost-category-fields.jsx';
@@ -19,6 +19,7 @@ import { formatEnterpriseNumber } from '../clients.js';
 import { COST_CATEGORIES, VAT_RATES, costFigures, isPercentage } from '../costs.js';
 import { invalidProps, isAmount, useFieldErrors } from '../validation.js';
 import { dangerClass } from '../buttons.js';
+import { costDay, quarterOf, useFiscalYear, useFiscalYears } from '../fiscal-year.js';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
@@ -493,8 +494,10 @@ function CostForm({ cost, year, onDone }) {
       if (cost) await api.patch('costs', { arg: { id: cost.id, ...body } });
       else await api.post('costs', { arg: body });
       // The list (of whichever year), the suppliers' counts and the dashboard's figures
-      await mutate((key) => typeof key === 'string' && (key.startsWith('costs') || key === 'suppliers' || key === 'commissions/dashboard'), undefined, { revalidate: true });
-      onDone(Number(values.date.slice(0, 4)) !== year ? Number(values.date.slice(0, 4)) : null);
+      await mutate((key) => typeof key === 'string' && (key.startsWith('costs') || key === 'suppliers' || key === 'fiscal-years' || key.startsWith('commissions/dashboard')), undefined, { revalidate: true });
+      // Counted in the year of its booking day (else its document's)
+      const booked = Number(costDay(values).slice(0, 4));
+      onDone(booked !== year ? booked : null);
     } catch (err) {
       setError(err);
       setSaving(false);
@@ -639,8 +642,9 @@ function CostForm({ cost, year, onDone }) {
 }
 
 /**
- * Werk > Kosten: what the work costs, a year at a time (by the document's
- * day). Each cost is a document from a supplier, with what of it counts for
+ * Werk > Kosten: what the work costs in the fiscal year picked in the top bar
+ * (by booking day, else the document's), quarter by quarter; a closed
+ * quarter's costs can't change. Each cost is a document from a supplier, with what of it counts for
  * the work; that counts as the dashboard's costs.
  */
 export default function CostsPage() {
@@ -649,8 +653,10 @@ export default function CostsPage() {
   const adminPath = useAdminPath();
   const { mutate } = useSWRConfig();
   const thisYear = new Date().getFullYear();
-  const [year, setYear] = useState(thisYear);
+  const [year, setYear] = useFiscalYear();
   const { data, error, isLoading } = useSWR(`costs?year=${year}`, api.getById, { keepPreviousData: true });
+  const { data: fiscalYears } = useFiscalYears();
+  const quarterClosed = (quarter) => fiscalYears?.find((y) => y.year === year)?.quarters.find((q) => q.quarter === quarter)?.closed;
   // The cost being changed (its id), or 'new'
   const [editing, setEditing] = useState(null);
   const [removeError, setRemoveError] = useState(null);
@@ -668,7 +674,7 @@ export default function CostsPage() {
     setRemoveError(null);
     try {
       await api.deleteById('costs', { arg: cost.id });
-      await mutate((key) => typeof key === 'string' && (key.startsWith('costs') || key === 'suppliers' || key === 'commissions/dashboard'), undefined, { revalidate: true });
+      await mutate((key) => typeof key === 'string' && (key.startsWith('costs') || key === 'suppliers' || key === 'fiscal-years' || key.startsWith('commissions/dashboard')), undefined, { revalidate: true });
     } catch (err) {
       setRemoveError(err);
     }
@@ -683,17 +689,16 @@ export default function CostsPage() {
     <div className="flex flex-col gap-4 p-6">
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold">{t('costs.title')}</h1>
+          <h1 className="text-2xl font-bold">
+            {t('costs.title')} <span className="text-neutral-400">{year}</span>
+          </h1>
           <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('costs.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setYear((y) => y - 1)} aria-label={t('costs.previousYear')} title={t('costs.previousYear')} className={iconButtonClass}>
+          <button type="button" onClick={() => setYear(year - 1)} aria-label={t('costs.previousYear')} title={t('costs.previousYear')} className={iconButtonClass}>
             <ChevronLeft className="size-4" />
           </button>
-          <h2 className="min-w-14 text-center font-semibold tabular-nums" aria-live="polite">
-            {year}
-          </h2>
-          <button type="button" onClick={() => setYear((y) => y + 1)} aria-label={t('costs.nextYear')} title={t('costs.nextYear')} className={iconButtonClass}>
+          <button type="button" onClick={() => setYear(year + 1)} aria-label={t('costs.nextYear')} title={t('costs.nextYear')} className={iconButtonClass}>
             <ChevronRight className="size-4" />
           </button>
           <button type="button" onClick={() => setEditing('new')} disabled={editing === 'new'} className={`ml-2 ${goldClass}`}>
@@ -706,7 +711,7 @@ export default function CostsPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Figure label={t('costs.figures.total', { year })} value={money(sum(costs, 'businessCost'))} hint={t('costs.figures.totalHint')} Icon={Receipt} />
         {year === thisYear ? (
-          <Figure label={t('costs.figures.thisMonth')} value={money(sum(costs.filter((cost) => cost.date.slice(5, 7) === month), 'businessCost'))} Icon={CalendarDays} />
+          <Figure label={t('costs.figures.thisMonth')} value={money(sum(costs.filter((cost) => costDay(cost).slice(5, 7) === month), 'businessCost'))} Icon={CalendarDays} />
         ) : (
           <Figure label={t('costs.figures.perMonth')} value={money(sum(costs, 'businessCost') / 12)} Icon={CalendarDays} />
         )}
@@ -728,14 +733,31 @@ export default function CostsPage() {
       ) : (
         <section className="overflow-hidden rounded-card bg-white admin-dark:bg-neutral-800 shadow-sm">
           <ul className="divide-y divide-neutral-100 admin-dark:divide-white/5">
-            {costs.map((cost) =>
+            {costs.flatMap((cost, index) => [
+              // A heading above each quarter, newest first like the costs
+              (index === 0 || quarterOf(costDay(costs[index - 1])) !== quarterOf(costDay(cost))) && (
+                <li key={`q${quarterOf(costDay(cost))}`} className="flex items-center justify-between gap-3 bg-neutral-50 px-6 py-2 text-xs font-semibold uppercase tracking-wider text-neutral-500 admin-dark:bg-black/10 admin-dark:text-neutral-400">
+                  <span>
+                    Q{quarterOf(costDay(cost))} {year}
+                  </span>
+                  {quarterClosed(quarterOf(costDay(cost))) && (
+                    <span className="flex items-center gap-1 normal-case tracking-normal">
+                      <Lock className="size-3" />
+                      {t('fiscal.quarterClosed')}
+                    </span>
+                  )}
+                </li>
+              ),
               editing === cost.id ? (
                 <li key={cost.id} className="bg-neutral-50 p-2 admin-dark:bg-black/10">
                   <CostForm cost={cost} year={year} onDone={done} />
                 </li>
               ) : (
                 <li key={cost.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-3">
-                  <span className="w-28 shrink-0 text-sm tabular-nums text-neutral-500 admin-dark:text-neutral-400">{longDate(cost.date)}</span>
+                  <span className="w-28 shrink-0 text-sm tabular-nums text-neutral-500 admin-dark:text-neutral-400" title={cost.bookingDate ? t('costs.bookedOn', { date: longDate(cost.bookingDate) }) : undefined}>
+                    {longDate(cost.date)}
+                    {cost.bookingDate && cost.bookingDate !== cost.date && <span className="block text-xs">{t('costs.bookedOn', { date: longDate(cost.bookingDate) })}</span>}
+                  </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{nameOf(cost)}</p>
                     <p className="truncate text-xs text-neutral-500 admin-dark:text-neutral-400">
@@ -766,16 +788,25 @@ export default function CostsPage() {
                         <Paperclip className="size-4" />
                       </a>
                     )}
-                    <button type="button" onClick={() => setEditing(cost.id)} aria-label={t('costs.edit')} title={t('costs.edit')} className={iconButtonClass}>
-                      <Pencil className="size-4" />
-                    </button>
-                    <button type="button" onClick={() => remove(cost)} aria-label={t('costs.delete')} title={t('costs.delete')} className={`${iconButtonClass} ${dangerClass}`}>
-                      <Trash2 className="size-4" />
-                    </button>
+                    {cost.locked ? (
+                      // In a closed quarter: stays as it is
+                      <span title={t('fiscal.lockedHint')} aria-label={t('fiscal.lockedHint')} className="flex size-8 items-center justify-center text-neutral-400">
+                        <Lock className="size-4" />
+                      </span>
+                    ) : (
+                      <>
+                        <button type="button" onClick={() => setEditing(cost.id)} aria-label={t('costs.edit')} title={t('costs.edit')} className={iconButtonClass}>
+                          <Pencil className="size-4" />
+                        </button>
+                        <button type="button" onClick={() => remove(cost)} aria-label={t('costs.delete')} title={t('costs.delete')} className={`${iconButtonClass} ${dangerClass}`}>
+                          <Trash2 className="size-4" />
+                        </button>
+                      </>
+                    )}
                   </div>
                 </li>
               ),
-            )}
+            ])}
           </ul>
         </section>
       )}

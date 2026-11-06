@@ -11,7 +11,7 @@ import { useAdminPath } from '../paths.js';
 import { useFieldErrors } from '../validation.js';
 import { assignmentErrors, assignmentToInput, assignmentToValues, newPeriod, periodsFromRequest } from '../commissions.js';
 
-const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'clients'].some((prefix) => key.startsWith(prefix));
+const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'clients', 'fiscal-years'].some((prefix) => key.startsWith(prefix));
 
 function AssignmentForm({ commission, assignment, request }) {
   const { t } = useTranslation(ADMIN_NS);
