@@ -1169,5 +1169,20 @@
     },
     "deleteConfirmWithCosts_one": "Delete {{name}}? Its cost stays, without a supplier.",
     "deleteConfirmWithCosts_other": "Delete {{name}}? Its {{count}} costs stay, without a supplier."
+  },
+  "calendarFeeds": {
+    "title": "Connect your calendar",
+    "help": "Follow your jobs in Google Calendar, Apple Calendar or Outlook. The calendar fetches them itself and updates about every hour, with all details: client, contact, location, status and a link to the commission.",
+    "mine": "My jobs",
+    "mineHelp": "Only the jobs assigned to you.",
+    "all": "All jobs",
+    "allHelp": "Everything on the calendar. Your jobs have a ★, other people's their first name in brackets and jobs without anyone [Open].",
+    "addToGoogle": "Add to Google Calendar",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "renew": "Make new links",
+    "renewConfirm": "Make new links? The current links stop right away: calendars following them get nothing until you add the new ones.",
+    "localNote": "These links point to your own computer (localhost). Google can't reach that; in the online webapp they do work.",
+    "link": "Connect calendar"
   }
 }

@@ -1169,5 +1169,20 @@
     },
     "deleteConfirmWithCosts_one": "{{name}} verwijderen? De kost ervan blijft bestaan, zonder leverancier.",
     "deleteConfirmWithCosts_other": "{{name}} verwijderen? De {{count}} kosten ervan blijven bestaan, zonder leverancier."
+  },
+  "calendarFeeds": {
+    "title": "Agenda koppelen",
+    "help": "Volg je opdrachten in Google Agenda, Apple Agenda of Outlook. De agenda haalt ze zelf op en werkt ze ongeveer elk uur bij, met alle info: klant, contact, locatie, status en een link naar de commissie.",
+    "mine": "Mijn opdrachten",
+    "mineHelp": "Alleen de opdrachten die aan jou toegewezen zijn.",
+    "all": "Alle opdrachten",
+    "allHelp": "Alles wat op de kalender staat. Jouw opdrachten hebben een ★, die van anderen hun voornaam tussen haakjes en opdrachten zonder iemand [Open].",
+    "addToGoogle": "Toevoegen aan Google Agenda",
+    "copy": "Link kopiëren",
+    "copied": "Gekopieerd",
+    "renew": "Nieuwe links maken",
+    "renewConfirm": "Nieuwe links maken? De huidige links stoppen meteen: agenda's die ze volgen, krijgen niets meer tot je de nieuwe toevoegt.",
+    "localNote": "Deze links wijzen naar je eigen computer (localhost). Google kan die niet bereiken: in de online webapp werken ze wel.",
+    "link": "Agenda koppelen"
   }
 }

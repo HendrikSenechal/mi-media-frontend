@@ -6,6 +6,7 @@ import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
 import ErrorMessage from '../components/error-message.jsx';
 import AccountSettings from '../components/account-settings.jsx';
+import CalendarFeeds from '../components/calendar-feeds.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { MODES, THEMES, applyMode, applyTheme, readCachedMode, readCachedTheme } from '../theme.js';
 
@@ -83,6 +84,9 @@ export default function AccountPage() {
       </div>
 
       <AccountSettings user={user} />
+
+      {/* Clients have no jobs */}
+      {user && user.role !== 'CLIENT' && <CalendarFeeds />}
 
       {error && <ErrorMessage error={error} />}
 

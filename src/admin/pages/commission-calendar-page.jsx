@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -106,6 +106,7 @@ function CalendarItem({ item, day, compact = false }) {
  */
 export default function CommissionCalendarPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
   const [searchParams, setSearchParams] = useSearchParams();
   const month = monthFrom(searchParams.get('maand'));
   const weeks = weeksOf(month);
@@ -159,6 +160,13 @@ export default function CommissionCalendarPage() {
             >
               {t('commissions.thisMonth')}
             </button>
+            <Link
+              to={`${adminPath('/account')}#agenda`}
+              className="flex items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+            >
+              <CalendarPlus className="size-4" />
+              {t('calendarFeeds.link')}
+            </Link>
           </div>
         </div>
 
