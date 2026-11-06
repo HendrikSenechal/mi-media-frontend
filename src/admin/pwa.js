@@ -21,9 +21,13 @@ function addToHead(tag, attributes) {
   document.head.appendChild(element);
 }
 
-/** Links the manifest and registers the service worker (once, on the webapp's address). */
-export function startWebappPwa() {
-  if (started || !onAdminHost()) return;
+/**
+ * Links the manifest and registers the service worker (once, on the
+ * webapp's address). `forPush`: in development too, where turning on push
+ * notifications needs it.
+ */
+export function startWebappPwa(forPush = false) {
+  if (started || !(onAdminHost() || (forPush && import.meta.env.DEV))) return;
   started = true;
 
   addToHead('link', { rel: 'manifest', href: '/manifest.webmanifest' });

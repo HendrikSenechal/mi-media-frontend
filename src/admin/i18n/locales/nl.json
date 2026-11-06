@@ -21,6 +21,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "notifications": "Meldingen",
+    "myJobs": "Mijn opdrachten",
     "pages": "Pagina's",
     "list": "Lijst",
     "collapse": "Menu inklappen",
@@ -911,7 +912,10 @@
     "nothingThisMonth": "Geen opdrachten gepland deze maand.",
     "more_one": "+{{count}} andere",
     "more_other": "+{{count}} andere",
-    "allDay": "Hele dag"
+    "allDay": "Hele dag",
+    "awaitingAnswer": "wacht op antwoord",
+    "employeeAskedHint": "Die krijgt een melding en bevestigt of hij of zij beschikbaar is.",
+    "employeeOnlyManagers": "Alleen beheerders en managers wijzen een medewerker toe."
   },
   "pwa": {
     "offline": "Je bent offline.",
@@ -923,52 +927,72 @@
   "notifications": {
     "title": "Meldingen",
     "markAllRead": "Alles als gelezen markeren",
-    "exampleNotice": "Voorbeeldmeldingen: echte meldingen (nieuwe aanvragen, ingepland worden, herinneringen) komen later.",
     "filter": "Tonen",
     "filters": {
       "all": "Alle",
       "unread": "Ongelezen"
     },
     "empty": "Geen ongelezen meldingen.",
+    "none": "Nog geen meldingen.",
     "unreadCount_one": "{{count}} ongelezen melding",
     "unreadCount_other": "{{count}} ongelezen meldingen",
-    "types": {
-      "request": "Aanvraag",
-      "crew": "Planning",
-      "reminder": "Herinnering",
-      "commission": "Commissie"
-    },
-    "examples": {
-      "request-new": {
-        "title": "Nieuwe aanvraag van Ruben Vermeulen",
-        "body": "Vermeulen Bouw zoekt een fotograaf voor hun jubileumavond."
+    "kinds": {
+      "assigned": {
+        "title": "Nieuwe opdracht voor jou",
+        "body": "{{name}} vraagt je voor “{{job}}”. Ben je beschikbaar?"
       },
-      "crew-added": {
-        "title": "Je bent ingepland als fotograaf",
-        "body": "Groepsfoto’s vooraf, Brouwerij De Kaai: zo 1 nov, 10:00 – 18:00."
+      "unassigned": {
+        "title": "Niet meer ingepland",
+        "body": "Je staat niet meer op “{{job}}”."
       },
-      "reminder-tomorrow": {
-        "title": "Morgen: Clubnacht november",
-        "body": "Club Volta, Overpoortstraat 40, Gent. Vanaf 23:00."
+      "accepted": {
+        "title": "{{name}} bevestigt",
+        "body": "{{name}} is beschikbaar voor “{{job}}”."
       },
-      "commission-confirmed": {
-        "title": "Tweedaags congres Leiezicht is bevestigd",
-        "body": "De offerte van € 2.850,00 is goedgekeurd."
-      },
-      "request-booking": {
-        "title": "Nieuwe boekingsaanvraag van Lotte Maes",
-        "body": "Huwelijk volgend jaar in Laarne, ceremonie en feest."
-      },
-      "crew-changed": {
-        "title": "Je planning is gewijzigd",
-        "body": "Trouwdag Lotte & Pieter: je rol is nu fotograaf."
+      "declined": {
+        "title": "{{name}} kan niet",
+        "body": "{{name}} is niet beschikbaar voor “{{job}}”. Zoek iemand anders."
       }
     },
     "push": {
       "title": "Pushmeldingen op dit toestel",
       "description": "Meldingen op je gsm of computer, ook als de webapp dicht is. Werkt met de geïnstalleerde app.",
-      "soon": "Binnenkort"
+      "enable": "Aanzetten",
+      "disable": "Uitzetten",
+      "states": {
+        "unsupported": "Dit toestel of deze browser ondersteunt geen pushmeldingen. Op een iPhone: zet de webapp op je beginscherm.",
+        "denied": "Meldingen zijn geblokkeerd in je browser. Sta ze toe in de instellingen van de site.",
+        "on": "Aan op dit toestel.",
+        "off": "Uit. Zonder pushmeldingen krijg je een e-mail."
+      }
     }
+  },
+  "myJobs": {
+    "title": "Mijn opdrachten",
+    "subtitle": "De opdrachten waarvoor je gevraagd bent. Laat weten of je beschikbaar bent.",
+    "empty": "Je hebt nog geen opdrachten.",
+    "waiting": "Wacht op je antwoord",
+    "planned": "Ingepland",
+    "past": "Afgelopen",
+    "noDays": "Nog geen dagen gepland",
+    "moreDays_one": "en nog {{count}} dag",
+    "moreDays_other": "en nog {{count}} dagen",
+    "accept": "Beschikbaar",
+    "decline": "Niet beschikbaar",
+    "declineConfirm": "Je bent niet beschikbaar voor “{{title}}”? Wie je vroeg krijgt een melding en zoekt iemand anders.",
+    "withdrawConfirm": "Je toch afmelden voor “{{title}}”? Wie je vroeg krijgt een melding en zoekt iemand anders.",
+    "withdraw": "Toch niet beschikbaar? Afmelden",
+    "waitingBadge": "Wacht op je antwoord",
+    "acceptedBadge": "Bevestigd",
+    "askedBy": "{{name}} vraagt of je deze opdracht kan doen.",
+    "asked": "Je bent gevraagd voor deze opdracht.",
+    "when": "Wanneer",
+    "where": "Waar",
+    "noPlace": "Nog geen locatie.",
+    "client": "Klant",
+    "notYours": "Deze opdracht is niet (meer) aan jou toegewezen.",
+    "waitingCount_one": "{{count}} opdracht wacht op je antwoord",
+    "waitingCount_other": "{{count}} opdrachten wachten op je antwoord"
   },
   "pagination": {
     "label": "Paginering",

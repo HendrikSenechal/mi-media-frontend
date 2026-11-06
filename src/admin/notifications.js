@@ -1,65 +1,55 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback } from 'react';
+import useSWR, { useSWRConfig } from 'swr';
+import * as api from './api/index.js';
+import { useAuth } from './contexts/auth.js';
+import { formatDay, formatTime } from './commissions.js';
 
-// Meldingen. For now example notifications only: nothing creates real ones
-// yet (no table, no triggers, no push). What's read is remembered in this
-// browser, so the page and the bell in the top bar can be tried out.
+// Meldingen: what happened that's for you (a job you're asked to do, an
+// employee's answer...), kept by the backend and checked every minute. The
+// same notifications come as push messages (push.js) or emails.
 
-export const NOTIFICATION_TYPES = ['request', 'crew', 'reminder', 'commission'];
+export const NOTIFICATION_TYPES = ['assigned', 'unassigned', 'accepted', 'declined'];
+
+// Clients don't get any
+const TEAM = ['ADMINISTRATOR', 'MANAGER', 'EDITOR', 'EMPLOYEE'];
+
+/** { items (newest first, each with `read`), unread }; nothing for clients. */
+export function useNotifications() {
+  const { user } = useAuth();
+  const { data } = useSWR(TEAM.includes(user?.role) ? 'notifications' : null, api.getById, { refreshInterval: 60_000 });
+  return data ?? { items: [], unread: 0 };
+}
+
+/** Marking one read, or all of them; the list follows. */
+export function useMarkRead() {
+  const { mutate } = useSWRConfig();
+  return useCallback(
+    async (id) => {
+      await api.post(id ? `notifications/${id}/read` : 'notifications/read', { arg: {} });
+      await mutate('notifications');
+    },
+    [mutate],
+  );
+}
+
+/** The screen it opens: the job for its employee, else the commission. */
+export function notificationPath(item) {
+  if ((item.type === 'assigned' || item.type === 'unassigned') && item.assignmentId) return `/opdrachten/${item.assignmentId}`;
+  return item.commissionId ? `/commissies/${item.commissionId}` : '/meldingen';
+}
+
+/** What's in it for the texts: "Fotografie · Huwelijk Lotte, za 12 jun, 14:00" and who. */
+export function notificationValues(item, lang) {
+  const { assignmentTitle, commissionTitle, startAt, actorName } = item.data ?? {};
+  const what = [assignmentTitle, commissionTitle].filter(Boolean).join(' · ');
+  const when = startAt ? `${formatDay(startAt, lang)}, ${formatTime(startAt, lang)}` : '';
+  return { job: [what, when].filter(Boolean).join(', '), name: actorName ?? '' };
+}
+
+/** When it came: the server sends it in UTC ("2026-11-06T14:05:00Z"). */
+export const createdAt = (item) => new Date(item.createdAt);
 
 const MINUTE = 60 * 1000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-
-// `ago`: how long ago, `to`: the screen it opens; texts are in the locales
-// under notifications.examples.<id>
-const EXAMPLES = [
-  { id: 'request-new', type: 'request', ago: 12 * MINUTE, to: '/aanvragen' },
-  { id: 'crew-added', type: 'crew', ago: 2 * HOUR, to: '/commissies' },
-  { id: 'reminder-tomorrow', type: 'reminder', ago: 5 * HOUR, to: '/commissies' },
-  { id: 'commission-confirmed', type: 'commission', ago: 26 * HOUR, to: '/commissies' },
-  { id: 'request-booking', type: 'request', ago: 3 * DAY, to: '/aanvragen', read: true },
-  { id: 'crew-changed', type: 'crew', ago: 6 * DAY, to: '/commissies', read: true },
-];
-
-// Fixed when the webapp loads, so "12 minutes ago" doesn't drift between screens
-const loadedAt = Date.now();
-export const NOTIFICATIONS = EXAMPLES.map(({ ago, ...item }) => ({ ...item, createdAt: new Date(loadedAt - ago) }));
-
-const STORAGE_KEY = 'adminNotificationsRead';
-const listeners = new Set();
-
-function readStored() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'));
-  } catch {
-    return new Set();
-  }
-}
-
-let readIds = readStored();
-let snapshot = NOTIFICATIONS.map((item) => ({ ...item, read: Boolean(item.read) || readIds.has(item.id) }));
-
-function setRead(ids) {
-  readIds = new Set([...readIds, ...ids]);
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...readIds]));
-  } catch {
-    // Read until the page reloads
-  }
-  snapshot = NOTIFICATIONS.map((item) => ({ ...item, read: Boolean(item.read) || readIds.has(item.id) }));
-  listeners.forEach((listener) => listener());
-}
-
-const subscribe = (listener) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
-
-/** The notifications, newest first, each with `read`. */
-export const useNotifications = () => useSyncExternalStore(subscribe, () => snapshot);
-
-export const markRead = (id) => setRead([id]);
-export const markAllRead = () => setRead(NOTIFICATIONS.map((item) => item.id));
 
 /** "12 minuten geleden", "gisteren", "3 dagen geleden" */
 export function formatAgo(date, lang) {

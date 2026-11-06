@@ -32,6 +32,8 @@ function webappPwa(apiUrl) {
       navigateFallback: '/index.html',
       navigateFallbackDenylist: [/\.php$/, /^\/sitemap\.xml$/, /^\/robots\.txt$/],
       cleanupOutdatedCaches: true,
+      // Shows push notifications and opens their screen on a click
+      importScripts: ['/push-sw.js'],
       // The rules are copied into the service worker as text: no variables
       // from this file inside them, only literal values (the API's address
       // goes in as a regular expression)

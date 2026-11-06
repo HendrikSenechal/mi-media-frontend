@@ -21,6 +21,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "notifications": "Notifications",
+    "myJobs": "My jobs",
     "pages": "Pages",
     "list": "List",
     "collapse": "Collapse menu",
@@ -911,7 +912,10 @@
     "nothingThisMonth": "No assignments planned this month.",
     "more_one": "+{{count}} more",
     "more_other": "+{{count}} more",
-    "allDay": "All day"
+    "allDay": "All day",
+    "awaitingAnswer": "awaiting answer",
+    "employeeAskedHint": "They get a notification and confirm whether they’re available.",
+    "employeeOnlyManagers": "Only administrators and managers assign an employee."
   },
   "pwa": {
     "offline": "You're offline.",
@@ -923,52 +927,72 @@
   "notifications": {
     "title": "Notifications",
     "markAllRead": "Mark all as read",
-    "exampleNotice": "Example notifications: real ones (new requests, being scheduled, reminders) come later.",
     "filter": "Show",
     "filters": {
       "all": "All",
       "unread": "Unread"
     },
     "empty": "No unread notifications.",
+    "none": "No notifications yet.",
     "unreadCount_one": "{{count}} unread notification",
     "unreadCount_other": "{{count}} unread notifications",
-    "types": {
-      "request": "Request",
-      "crew": "Schedule",
-      "reminder": "Reminder",
-      "commission": "Commission"
-    },
-    "examples": {
-      "request-new": {
-        "title": "New request from Ruben Vermeulen",
-        "body": "Vermeulen Bouw is looking for a photographer for their anniversary evening."
+    "kinds": {
+      "assigned": {
+        "title": "A new job for you",
+        "body": "{{name}} asks you for “{{job}}”. Are you available?"
       },
-      "crew-added": {
-        "title": "You’re scheduled as photographer",
-        "body": "Group photos beforehand, Brouwerij De Kaai: Sun 1 Nov, 10:00 – 18:00."
+      "unassigned": {
+        "title": "No longer planned",
+        "body": "You’re no longer on “{{job}}”."
       },
-      "reminder-tomorrow": {
-        "title": "Tomorrow: November club night",
-        "body": "Club Volta, Overpoortstraat 40, Ghent. From 23:00."
+      "accepted": {
+        "title": "{{name}} confirms",
+        "body": "{{name}} is available for “{{job}}”."
       },
-      "commission-confirmed": {
-        "title": "Two-day congress Leiezicht is confirmed",
-        "body": "The quote of € 2,850.00 was approved."
-      },
-      "request-booking": {
-        "title": "New booking request from Lotte Maes",
-        "body": "Wedding next year in Laarne, ceremony and party."
-      },
-      "crew-changed": {
-        "title": "Your schedule changed",
-        "body": "Wedding day Lotte & Pieter: your role is now photographer."
+      "declined": {
+        "title": "{{name}} can’t make it",
+        "body": "{{name}} isn’t available for “{{job}}”. Find someone else."
       }
     },
     "push": {
       "title": "Push notifications on this device",
       "description": "Notifications on your phone or computer, also when the webapp is closed. Works with the installed app.",
-      "soon": "Coming soon"
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "states": {
+        "unsupported": "This device or browser doesn’t support push notifications. On an iPhone: add the webapp to your home screen.",
+        "denied": "Notifications are blocked in your browser. Allow them in the site settings.",
+        "on": "On for this device.",
+        "off": "Off. Without push notifications you get an email."
+      }
     }
+  },
+  "myJobs": {
+    "title": "My jobs",
+    "subtitle": "The jobs you’ve been asked to do. Let us know whether you’re available.",
+    "empty": "You have no jobs yet.",
+    "waiting": "Waiting for your answer",
+    "planned": "Planned",
+    "past": "Past",
+    "noDays": "No days planned yet",
+    "moreDays_one": "and {{count}} more day",
+    "moreDays_other": "and {{count}} more days",
+    "accept": "Available",
+    "decline": "Not available",
+    "declineConfirm": "Not available for “{{title}}”? Whoever asked you is notified and finds someone else.",
+    "withdrawConfirm": "Withdraw from “{{title}}” after all? Whoever asked you is notified and finds someone else.",
+    "withdraw": "Not available after all? Withdraw",
+    "waitingBadge": "Waiting for your answer",
+    "acceptedBadge": "Confirmed",
+    "askedBy": "{{name}} asks whether you can do this job.",
+    "asked": "You’ve been asked to do this job.",
+    "when": "When",
+    "where": "Where",
+    "noPlace": "No location yet.",
+    "client": "Client",
+    "notYours": "This job isn’t (or no longer) assigned to you.",
+    "waitingCount_one": "{{count}} job waiting for your answer",
+    "waitingCount_other": "{{count}} jobs waiting for your answer"
   },
   "pagination": {
     "label": "Pagination",

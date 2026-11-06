@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { Ban, Building2, Check, ChevronsRight, Inbox, Lock, MapPin, Pencil, Plus, Trash2, User, UserX } from 'lucide-react';
+import { Ban, Building2, Check, ChevronsRight, Clock, Inbox, Lock, MapPin, Pencil, Plus, Trash2, User, UserCheck, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
@@ -153,9 +153,11 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
               <span className="break-words">{assignment.title}</span>
             </h3>
             {assignment.employee ? (
-              <Pill className={PILL_EMPLOYEE}>
-                <User className="size-3" />
+              // Asked, until they confirm they're available
+              <Pill className={assignment.response === 'pending' ? PILL_MISSING : PILL_EMPLOYEE}>
+                {assignment.response === 'pending' ? <Clock className="size-3" /> : assignment.response === 'accepted' ? <UserCheck className="size-3" /> : <User className="size-3" />}
                 {`${assignment.employee.name} ${assignment.employee.lastname}`.trim()}
+                {assignment.response === 'pending' && <span className="font-normal">· {t('commissions.awaitingAnswer')}</span>}
               </Pill>
             ) : (
               <Pill className={PILL_MISSING}>

@@ -8,6 +8,12 @@ export const ROLES = ['ADMINISTRATOR', 'MANAGER', 'EDITOR', 'EMPLOYEE', 'CLIENT'
 /** The website's pages and the list: administrators, managers and editors. */
 export const canEditSite = (role) => ['ADMINISTRATOR', 'MANAGER', 'EDITOR'].includes(role);
 
+/** The team (everyone but clients): their own jobs and notifications. */
+export const isTeam = (role) => ['ADMINISTRATOR', 'MANAGER', 'EDITOR', 'EMPLOYEE'].includes(role);
+
+/** Putting an employee on a job: administrators and managers. */
+export const canAssign = (role) => role === 'ADMINISTRATOR' || role === 'MANAGER';
+
 /** Settings for the whole webapp (writing style, API status): administrators. */
 export const isAdministrator = (role) => role === 'ADMINISTRATOR';
 

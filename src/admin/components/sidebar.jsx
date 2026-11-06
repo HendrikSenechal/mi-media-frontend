@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Bell, Briefcase, Building2, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, Receipt, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
+import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, Receipt, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { useAdminPath } from '../paths.js';
-import { canEditSite, canManageUsers, isAdministrator } from '../roles.js';
+import { canEditSite, canManageUsers, isAdministrator, isTeam } from '../roles.js';
 import { useNotifications } from '../notifications.js';
 import SnapLogo from './snap-logo.jsx';
 
@@ -17,13 +17,15 @@ import SnapLogo from './snap-logo.jsx';
 // `menu`: a menu instead of a link of its own: 'pages' the website pages,
 // 'commissions' the list and the calendar.
 // `allow`: only shown to the roles it lets in (admin/roles.js).
-// `badge`: shows a count: 'requests' the new website requests,
+// `badge`: shows a count: 'requests' the new website requests, 'jobs' your
+// jobs waiting for your answer,
 // 'notifications' the unread notifications.
 const groups = [
   {
     key: 'start',
     links: [
       { to: '/dashboard', labelKey: 'nav.dashboard', Icon: LayoutDashboard },
+      { to: '/opdrachten', labelKey: 'nav.myJobs', Icon: CalendarCheck, allow: isTeam, badge: 'jobs' },
       { to: '/meldingen', labelKey: 'nav.notifications', Icon: Bell, badge: 'notifications' },
     ],
   },
@@ -235,8 +237,12 @@ export function NavItems({ collapsed = false, onNavigate }) {
   // New website requests, checked again every minute
   const { data: requestCount } = useSWR(canEditSite(user?.role) ? 'requests/count' : null, api.getById, { refreshInterval: 60_000 });
   const newRequests = requestCount?.new ?? 0;
-  const unreadNotifications = useNotifications().filter((item) => !item.read).length;
+  const unreadNotifications = useNotifications().unread;
+  // Your jobs waiting for your answer
+  const { data: myJobs } = useSWR(isTeam(user?.role) ? 'my-assignments' : null, api.getAll, { refreshInterval: 60_000 });
+  const waitingJobs = myJobs?.filter((job) => job.response === 'pending').length ?? 0;
   const badges = {
+    jobs: { count: waitingJobs, label: t('myJobs.waitingCount', { count: waitingJobs }) },
     requests: { count: newRequests, label: t('requests.newCount', { count: newRequests }) },
     notifications: { count: unreadNotifications, label: t('notifications.unreadCount', { count: unreadNotifications }) },
   };

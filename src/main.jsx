@@ -65,6 +65,20 @@ const router = createBrowserRouter([
                 lazy: async () => ({ Component: (await import('./admin/pages/dashboard-page.jsx')).default }),
               },
               {
+                // Your own jobs: the team, not clients
+                lazy: async () => ({ element: await roleGuard('isTeam') }),
+                children: [
+                  {
+                    path: 'opdrachten',
+                    lazy: async () => ({ Component: (await import('./admin/pages/my-jobs-page.jsx')).default }),
+                  },
+                  {
+                    path: 'opdrachten/:id',
+                    lazy: async () => ({ Component: (await import('./admin/pages/my-job-page.jsx')).default }),
+                  },
+                ],
+              },
+              {
                 // For every account
                 path: 'baco',
                 lazy: async () => ({ Component: (await import('./admin/pages/baco-page.jsx')).default }),

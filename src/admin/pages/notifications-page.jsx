@@ -1,22 +1,78 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, Briefcase, CalendarClock, CheckCheck, Inbox, UsersRound } from 'lucide-react';
+import { BellOff, BellRing, CalendarPlus, CalendarX, CheckCheck, CircleCheck, CircleX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import ErrorMessage from '../components/error-message.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { formatAgo, markAllRead, markRead, useNotifications } from '../notifications.js';
+import { createdAt, formatAgo, notificationPath, notificationValues, useMarkRead, useNotifications } from '../notifications.js';
+import { disablePush, enablePush, pushState } from '../push.js';
 
 const FILTERS = ['all', 'unread'];
-const TYPE_ICONS = { request: Inbox, crew: UsersRound, reminder: CalendarClock, commission: Briefcase };
+const TYPE_ICONS = { assigned: CalendarPlus, unassigned: CalendarX, accepted: CircleCheck, declined: CircleX };
 
-/** Meldingen: what happened that concerns you, newest first (example data for now). */
+/** Push messages on this phone or browser: on, off, or why they can't be. */
+function PushCard() {
+  const { t } = useTranslation(ADMIN_NS);
+  const [state, setState] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    pushState().then(setState);
+  }, []);
+
+  const toggle = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setState(await (state === 'on' ? disablePush() : enablePush()));
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          {state === 'on' ? <BellRing className="mt-0.5 size-5 shrink-0 text-gold-200" /> : <BellOff className="mt-0.5 size-5 shrink-0 text-neutral-500 admin-dark:text-neutral-400" />}
+          <div>
+            <h2 className="text-lg font-bold">{t('notifications.push.title')}</h2>
+            <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{state ? t(`notifications.push.states.${state}`) : '…'}</p>
+          </div>
+        </div>
+        {(state === 'on' || state === 'off') && (
+          <button
+            type="button"
+            onClick={toggle}
+            disabled={busy}
+            className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold transition disabled:cursor-wait disabled:opacity-60 ${
+              state === 'on'
+                ? 'border border-neutral-200 font-medium hover:bg-neutral-100 admin-dark:border-neutral-700 admin-dark:hover:bg-white/10'
+                : 'bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 text-(color:--admin-on-accent) hover:from-gold-200 hover:via-gold-300 hover:to-gold-400'
+            }`}
+          >
+            {state === 'on' ? <BellOff className="size-4" /> : <BellRing className="size-4" />}
+            {state === 'on' ? t('notifications.push.disable') : t('notifications.push.enable')}
+          </button>
+        )}
+      </div>
+      <ErrorMessage error={error} />
+    </section>
+  );
+}
+
+/** Meldingen: what happened that's for you, newest first, and push on this device. */
 export default function NotificationsPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
-  const notifications = useNotifications();
+  const { items, unread } = useNotifications();
+  const markRead = useMarkRead();
   const [filter, setFilter] = useState('all');
-  const unread = notifications.filter((item) => !item.read).length;
-  const shown = filter === 'unread' ? notifications.filter((item) => !item.read) : notifications;
+  const shown = filter === 'unread' ? items.filter((item) => !item.read) : items;
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -27,7 +83,7 @@ export default function NotificationsPage() {
           </div>
           <button
             type="button"
-            onClick={markAllRead}
+            onClick={() => markRead()}
             disabled={!unread}
             className="flex cursor-pointer items-center gap-2 rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-4 py-2 text-sm font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
           >
@@ -56,19 +112,18 @@ export default function NotificationsPage() {
         </div>
       </section>
 
-      <p className="rounded-card border border-dashed border-neutral-300 admin-dark:border-neutral-600 px-4 py-3 text-sm text-neutral-500 admin-dark:text-neutral-400">
-        {t('notifications.exampleNotice')}
-      </p>
+      <PushCard />
 
       {shown.length ? (
         <ul className="flex flex-col gap-1 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
           {shown.map((item) => {
-            const Icon = TYPE_ICONS[item.type];
+            const Icon = TYPE_ICONS[item.type] ?? BellRing;
+            const values = notificationValues(item, i18n.resolvedLanguage);
             return (
               <li key={item.id}>
                 <Link
-                  to={adminPath(item.to)}
-                  onClick={() => markRead(item.id)}
+                  to={adminPath(notificationPath(item))}
+                  onClick={() => !item.read && markRead(item.id)}
                   className={`flex items-start gap-3 rounded-item px-3 py-3 transition hover:bg-neutral-100 admin-dark:hover:bg-white/5 ${item.read ? 'opacity-70' : ''}`}
                 >
                   <span className="relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
@@ -77,11 +132,10 @@ export default function NotificationsPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <span className={item.read ? 'font-medium' : 'font-bold'}>{t(`notifications.examples.${item.id}.title`)}</span>
-                      <span className="text-xs text-neutral-500 admin-dark:text-neutral-400">{formatAgo(item.createdAt, i18n.resolvedLanguage)}</span>
+                      <span className={item.read ? 'font-medium' : 'font-bold'}>{t(`notifications.kinds.${item.type}.title`, values)}</span>
+                      <span className="text-xs text-neutral-500 admin-dark:text-neutral-400">{formatAgo(createdAt(item), i18n.resolvedLanguage)}</span>
                     </span>
-                    <span className="block text-sm text-neutral-600 admin-dark:text-neutral-300">{t(`notifications.examples.${item.id}.body`)}</span>
-                    <span className="mt-1 block text-xs text-neutral-500 admin-dark:text-neutral-400">{t(`notifications.types.${item.type}`)}</span>
+                    <span className="block text-sm text-neutral-600 admin-dark:text-neutral-300">{t(`notifications.kinds.${item.type}.body`, values)}</span>
                   </span>
                 </Link>
               </li>
@@ -90,24 +144,9 @@ export default function NotificationsPage() {
         </ul>
       ) : (
         <p className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
-          {t('notifications.empty')}
+          {filter === 'unread' ? t('notifications.empty') : t('notifications.none')}
         </p>
       )}
-
-      <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <BellRing className="mt-0.5 size-5 shrink-0 text-neutral-500 admin-dark:text-neutral-400" />
-            <div>
-              <h2 className="text-lg font-bold">{t('notifications.push.title')}</h2>
-              <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('notifications.push.description')}</p>
-            </div>
-          </div>
-          <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-3 py-1 text-xs font-semibold text-neutral-600 admin-dark:text-neutral-300">
-            {t('notifications.push.soon')}
-          </span>
-        </div>
-      </section>
     </div>
   );
 }

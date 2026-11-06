@@ -1,6 +1,8 @@
 import useSWR from 'swr';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
+import { useAuth } from '../contexts/auth.js';
+import { canAssign } from '../roles.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { invalidProps } from '../validation.js';
 import Field from './field.jsx';
@@ -21,6 +23,9 @@ const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-d
 export default function AssignmentFields({ values, onChange, errors = {}, idPrefix = 'assignment' }) {
   const { t } = useTranslation(ADMIN_NS);
   const { data: employees } = useSWR('commissions/employees', api.getAll);
+  // Only administrators and managers put someone on a job
+  const { user } = useAuth();
+  const assigns = canAssign(user?.role);
   const set = (key) => (e) => onChange({ ...values, [key]: e.target.value });
 
   return (
@@ -54,8 +59,8 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
           <input id={`${idPrefix}-title`} {...invalidProps(`${idPrefix}-title`, errors.title)} value={values.title} onChange={set('title')} maxLength={255} placeholder={t('commissions.assignmentTitleHint')} className={inputClass} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id={`${idPrefix}-employee`} label={t('commissions.fields.employee')}>
-            <select id={`${idPrefix}-employee`} value={values.employeeId} onChange={set('employeeId')} className={selectClass}>
+          <Field id={`${idPrefix}-employee`} label={t('commissions.fields.employee')} hint={assigns ? t('commissions.employeeAskedHint') : t('commissions.employeeOnlyManagers')}>
+            <select id={`${idPrefix}-employee`} value={values.employeeId} onChange={set('employeeId')} disabled={!assigns} className={`${selectClass} disabled:cursor-not-allowed disabled:opacity-60`}>
               <option value="" className={optionClass}>{t('commissions.noEmployeeYet')}</option>
               {employees?.map((employee) => (
                 <option key={employee.id} value={employee.id} className={optionClass}>

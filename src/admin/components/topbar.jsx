@@ -39,7 +39,7 @@ const PATH_LABEL_KEYS = {
 
 export default function Topbar({ onOpenMenu }) {
   const { user, logout } = useAuth();
-  const unreadNotifications = useNotifications().filter((item) => !item.read).length;
+  const unreadNotifications = useNotifications().unread;
   const { t } = useTranslation(ADMIN_NS);
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -72,11 +72,16 @@ export default function Topbar({ onOpenMenu }) {
   // /aanvragen/<id>: the sender's name
   const requestId = pathParts[0] === 'aanvragen' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
   const { data: request } = useSWR(requestId ? `requests/${requestId}` : null, api.getById);
+  // /opdrachten/<id>: your job's title
+  const myJobId = pathParts[0] === 'opdrachten' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
+  const { data: myJob } = useSWR(myJobId ? `my-assignments/${myJobId}` : null, api.getById);
   // /commissies/<id>: its title
   const commissionId = pathParts[0] === 'commissies' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
   const { data: commission } = useSWR(commissionId ? `commissions/${commissionId}` : null, api.getById);
   const label = (part, index) => {
     if (part === commissionId && index === 1) return commission?.title ?? '…';
+    if (part === 'opdrachten' && index === 0) return t('myJobs.title');
+    if (part === myJobId && index === 1) return myJob?.title ?? '…';
     // /commissies/<id>/opdrachten/<id>: that assignment's title
     if (pathParts[index - 1] === 'opdrachten' && /^\d+$/.test(part)) {
       return commission?.assignments.find((a) => String(a.id) === part)?.title ?? '…';
@@ -93,8 +98,8 @@ export default function Topbar({ onOpenMenu }) {
   };
   const breadcrumbItems = pathParts.map((part, index) => ({
     label: label(part, index),
-    // "opdrachten" has no page of its own: they're listed on the commission
-    path: `/${[lang, ...pathParts.slice(0, part === 'opdrachten' ? index : index + 1)].join('/')}`,
+    // A commission's "opdrachten" has no page of its own: they're listed on it
+    path: `/${[lang, ...pathParts.slice(0, part === 'opdrachten' && index > 0 ? index : index + 1)].join('/')}`,
   }));
 
   // The browser tab names the screen: Snap - Dashboard
