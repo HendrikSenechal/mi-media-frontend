@@ -11,6 +11,7 @@ import UserAvatar from './user-avatar.jsx';
 import { useAdminPath } from '../paths.js';
 import { canEditSite, isAdministrator } from '../roles.js';
 import FiscalYearPicker from './fiscal-year-picker.jsx';
+import { barButtonClass } from '../buttons.js';
 import { useNotifications } from '../notifications.js';
 
 // Breadcrumb labels for the admin's URL segments
@@ -120,7 +121,7 @@ export default function Topbar({ onOpenMenu }) {
           onClick={onOpenMenu}
           title={t('nav.openMenu')}
           aria-label={t('nav.openMenu')}
-          className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-neutral-200 admin-dark:border-neutral-700 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 md:hidden"
+          className={`${barButtonClass} w-10.5 md:hidden`}
         >
           <Menu className="size-4" />
         </button>
@@ -129,7 +130,7 @@ export default function Topbar({ onOpenMenu }) {
           type="button"
           onClick={() => navigate(-1)}
           title={t('common.back')}
-          className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-neutral-200 admin-dark:border-neutral-700 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+          className={`${barButtonClass} w-10.5`}
         >
           <ArrowLeft className="size-4" />
         </button>
@@ -155,7 +156,7 @@ export default function Topbar({ onOpenMenu }) {
           to={adminPath('/meldingen')}
           title={t('nav.notifications')}
           aria-label={unreadNotifications ? t('notifications.unreadCount', { count: unreadNotifications }) : t('nav.notifications')}
-          className="relative flex size-9 items-center justify-center rounded-full border border-neutral-200 admin-dark:border-neutral-700 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+          className={`${barButtonClass} relative w-10.5`}
         >
           <Bell className="size-4" />
           {unreadNotifications > 0 && (

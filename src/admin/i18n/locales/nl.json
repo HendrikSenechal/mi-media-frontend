@@ -1190,7 +1190,6 @@
     "pageTitle": "Boekjaren",
     "title": "Boekjaar {{year}}",
     "help": "Een boekjaar loopt van januari tot december, in vier kwartalen. Kosten tellen op hun boekdatum (anders de documentdatum), commissies op de dag dat hun laatste periode eindigt: een opdracht van 31/12 tot 01/01 hoort bij het nieuwe jaar. Kwartalen sluiten in volgorde, zodra ze voorbij zijn; wat erin geboekt is, ligt dan vast. Het 4e kwartaal sluiten sluit het boekjaar.",
-    "year": "Boekjaar",
     "years": "Boekjaren",
     "yearLabel": "Boekjaar {{year}} kiezen",
     "manage": "Kwartalen afsluiten",

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { useFiscalYear, useFiscalYears } from '../fiscal-year.js';
+import { barButtonClass } from '../buttons.js';
 
 /** Four small blocks: the year's quarters, filled when closed. */
 function QuarterBlocks({ quarters }) {
@@ -68,10 +69,9 @@ export default function FiscalYearPicker() {
         aria-haspopup="true"
         aria-label={t('fiscal.yearLabel', { year })}
         title={t('fiscal.yearLabel', { year })}
-        className="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-neutral-200 px-3 text-sm font-semibold transition hover:bg-neutral-100 admin-dark:border-neutral-700 admin-dark:hover:bg-white/10"
+        className={`${barButtonClass} gap-2 px-3 text-sm font-semibold`}
       >
         {selected?.closed ? <Lock className="size-4 text-neutral-500 admin-dark:text-neutral-400" /> : <CalendarRange className="size-4 text-neutral-500 admin-dark:text-neutral-400" />}
-        <span className="hidden text-neutral-500 sm:inline admin-dark:text-neutral-400">{t('fiscal.year')}</span>
         <span className="tabular-nums">{year}</span>
         <span className="hidden sm:flex">
           <QuarterBlocks quarters={selected?.quarters} />
