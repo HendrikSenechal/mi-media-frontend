@@ -94,7 +94,7 @@ export default function PrintPile() {
         ))}
       </div>
       {/* A slight dark gradient over the prints, so they sit back behind the card */}
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/10 to-black/40" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-transparent to-black/40" aria-hidden="true" />
     </>
   );
 }
