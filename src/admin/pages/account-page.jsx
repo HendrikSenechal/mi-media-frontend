@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/auth.js';
 import ErrorMessage from '../components/error-message.jsx';
 import AccountSettings from '../components/account-settings.jsx';
 import CalendarFeeds from '../components/calendar-feeds.jsx';
+import PushCard from '../components/push-card.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { MODES, THEMES, applyMode, applyTheme, readCachedMode, readCachedTheme } from '../theme.js';
 
@@ -87,6 +88,9 @@ export default function AccountPage() {
 
       {/* Clients have no jobs */}
       {user && user.role !== 'CLIENT' && <CalendarFeeds />}
+
+      {/* Notifications are for the team, on this device */}
+      {user && user.role !== 'CLIENT' && <PushCard />}
 
       {error && <ErrorMessage error={error} />}
 
