@@ -27,6 +27,7 @@ const Nightlife = lazy(() => import('./pages/portfolio/nightlife.jsx'));
 const Wedding = lazy(() => import('./pages/portfolio/wedding.jsx'));
 const About = lazy(() => import('./pages/about.jsx'));
 const Contact = lazy(() => import('./pages/contact.jsx'));
+const RequestForm = lazy(() => import('./pages/request-form.jsx'));
 const PrivacyPolicy = lazy(() => import('./pages/legal/privacy-policy.jsx'));
 const Disclaimer = lazy(() => import('./pages/legal/disclaimer.jsx'));
 const CookiePolicy = lazy(() => import('./pages/legal/cookie-policy.jsx'));
@@ -200,6 +201,10 @@ const router = createBrowserRouter([
     element: <LanguageWrapper />,
     errorElement: <NotFound />,
     children: [
+      // The request form on its own, without the site around it: a link
+      // that's sent to people; with a client's token, filled in for them
+      { path: 'aanvraag', element: <RequestForm /> },
+      { path: 'aanvraag/:token', element: <RequestForm /> },
       {
         element: <Layout />,
         children: [

@@ -7,6 +7,7 @@ import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ClientPhotoEditor } from '../components/client-photo.jsx';
+import ClientFormLink from '../components/form-link.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { displayWebsite, formatAddress, formatEnterpriseNumber, formatTelephone, routeUrl } from '../clients.js';
@@ -259,6 +260,7 @@ export default function ClientPage() {
         </section>
       </div>
 
+      <ClientFormLink clientId={client.id} inactive={!client.isActive} />
       <ClientCommissions clientId={client.id} />
       <ClientRequests clientId={client.id} />
     </div>

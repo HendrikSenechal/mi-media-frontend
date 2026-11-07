@@ -397,6 +397,28 @@
       "toggleHint": "Shoot boeken? Laat ons weten wanneer en waar."
     }
   },
+  "requestForm": {
+    "title": "Je evenement aanvragen",
+    "intro": "In twee stappen: eerst wie je bent, dan je evenement. We nemen zo snel mogelijk contact met je op.",
+    "welcome": "Hallo {{name}}",
+    "introKnown": "Je gegevens staan al klaar. Kijk ze even na en ga naar de volgende stap om je evenement te beschrijven.",
+    "invalidLink": "Deze link werkt niet meer. Vul je gegevens hieronder zelf in.",
+    "loading": "Je gegevens laden…",
+    "steps": {
+      "1": "Jouw gegevens",
+      "2": "Je evenement"
+    },
+    "asCompany": "Ik vraag aan voor een bedrijf",
+    "next": "Volgende",
+    "back": "Vorige",
+    "send": "Aanvraag versturen",
+    "event": "Vertel ons over je evenement: wat voor evenement, hoeveel gasten, wat je graag in beeld hebt…",
+    "errors": {
+      "eventTooShort": "Vertel ons iets meer over je evenement (minstens 10 tekens)."
+    },
+    "sentTitle": "Bedankt, we hebben je aanvraag",
+    "sentText": "We bekijken je evenement en nemen zo snel mogelijk contact met je op."
+  },
   "footer": {
     "contact": "Contact",
     "mail": "Mail",

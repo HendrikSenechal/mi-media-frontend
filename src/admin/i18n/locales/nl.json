@@ -770,7 +770,8 @@
     "linkedBy": {
       "vat": "Gekoppeld via het btw-nummer",
       "email": "Gekoppeld via het e-mailadres",
-      "manual": "Handmatig gekoppeld"
+      "manual": "Handmatig gekoppeld",
+      "link": "Verstuurd met de link van de klant"
     },
     "unlink": "Ontkoppelen",
     "createClient": "Klant aanmaken",
@@ -789,6 +790,17 @@
     },
     "link": "Koppelen",
     "newClient": "Of maak een nieuwe klant"
+  },
+  "formLink": {
+    "title": "Aanvraagformulier",
+    "help": "De eigen link van deze klant: hun gegevens staan al ingevuld, ze beschrijven enkel nog hun evenement. Wat ze versturen, komt hier bij hun aanvragen.",
+    "inactive": "Deze klant is niet actief: hun link werkt niet. Zet de klant weer actief om de link te gebruiken.",
+    "copy": "Link kopiëren",
+    "copied": "Gekopieerd",
+    "open": "Openen",
+    "renew": "Nieuwe link",
+    "renewConfirm": "Een nieuwe link maken? De oude link werkt dan niet meer.",
+    "copyGeneral": "Formulierlink kopiëren"
   },
   "commissions": {
     "title": "Commissies",

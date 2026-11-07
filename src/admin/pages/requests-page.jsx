@@ -11,6 +11,7 @@ import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { formatReceived, requestName } from '../requests.js';
+import { CopyFormLink } from '../components/form-link.jsx';
 
 const STATUSES = ['new', 'handled', 'converted', 'all'];
 
@@ -38,8 +39,10 @@ export default function RequestsPage() {
   return (
     <div className="flex flex-col gap-4 p-6">
       <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">{t('requests.title')}</h1>
+          {/* The form on its own, to send to anyone */}
+          <CopyFormLink />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">

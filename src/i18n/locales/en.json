@@ -397,6 +397,28 @@
       "toggleHint": "Booking a shoot? Tell us when and where."
     }
   },
+  "requestForm": {
+    "title": "Request your event",
+    "intro": "In two steps: first who you are, then your event. We'll get back to you as soon as we can.",
+    "welcome": "Hello {{name}}",
+    "introKnown": "Your details are filled in. Check them and go to the next step to describe your event.",
+    "invalidLink": "This link no longer works. Fill in your details below.",
+    "loading": "Loading your details…",
+    "steps": {
+      "1": "Your details",
+      "2": "Your event"
+    },
+    "asCompany": "I'm asking for a company",
+    "next": "Next",
+    "back": "Back",
+    "send": "Send request",
+    "event": "Tell us about your event: what kind of event, how many guests, what you'd like captured…",
+    "errors": {
+      "eventTooShort": "Tell us a bit more about your event (at least 10 characters)."
+    },
+    "sentTitle": "Thank you, we have your request",
+    "sentText": "We'll look at your event and get back to you as soon as we can."
+  },
   "footer": {
     "contact": "Contact",
     "mail": "Mail",

@@ -770,7 +770,8 @@
     "linkedBy": {
       "vat": "Linked by VAT number",
       "email": "Linked by email",
-      "manual": "Linked manually"
+      "manual": "Linked manually",
+      "link": "Sent with the client's link"
     },
     "unlink": "Unlink",
     "createClient": "Create client",
@@ -789,6 +790,17 @@
     },
     "link": "Link",
     "newClient": "Or create a new client"
+  },
+  "formLink": {
+    "title": "Request form",
+    "help": "This client's own link: their details are filled in, they only describe their event. What they send shows up here with their requests.",
+    "inactive": "This client is inactive: their link doesn't work. Make the client active again to use it.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "open": "Open",
+    "renew": "New link",
+    "renewConfirm": "Make a new link? The old link stops working.",
+    "copyGeneral": "Copy form link"
   },
   "commissions": {
     "title": "Commissions",
