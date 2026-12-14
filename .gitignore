@@ -24,7 +24,7 @@ dist-ssr
 *.sw?
 
 # Local Claude Code settings
-.claude/settings.local.json
+.claude/
 
 # The PWA plugin's service worker in dev
 dev-dist
