@@ -219,9 +219,18 @@ function Upcoming({ items }) {
 export default function DashboardPage() {
   const { user } = useAuth();
   const [year] = useFiscalYear();
-  // The figures of the fiscal year picked in the top bar (only shown to who
-  // can pick one)
-  const { data } = useSWR(canEditSite(user?.role) ? `commissions/dashboard?year=${year}` : 'commissions/dashboard', api.getById, { keepPreviousData: true });
+  // The business's figures only for who runs it (the backend leaves them out
+  // for the others): of the fiscal year picked in the top bar
+  const withFigures = canEditSite(user?.role);
+  const { data } = useSWR(withFigures ? `commissions/dashboard?year=${year}` : 'commissions/dashboard', api.getById, { keepPreviousData: true });
+
+  if (!withFigures) {
+    return (
+      <div className="flex flex-col gap-4 p-6">
+        <Upcoming items={data?.upcoming} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4 p-6">

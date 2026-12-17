@@ -133,6 +133,10 @@ const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import('./admin/pages/assignment-edit-page.jsx')).default }),
                   },
                   {
+                    path: 'opvolging',
+                    lazy: async () => ({ Component: (await import('./admin/pages/follow-up-page.jsx')).default }),
+                  },
+                  {
                     path: 'boekjaren',
                     lazy: async () => ({ Component: (await import('./admin/pages/fiscal-years-page.jsx')).default }),
                   },
@@ -151,6 +155,16 @@ const router = createBrowserRouter([
                   {
                     path: 'klanten/:id/bewerken',
                     lazy: async () => ({ Component: (await import('./admin/pages/client-edit-page.jsx')).default }),
+                  },
+                ],
+              },
+              {
+                // Fees: administrators and managers
+                lazy: async () => ({ element: await roleGuard('canAssign') }),
+                children: [
+                  {
+                    path: 'vergoedingen',
+                    lazy: async () => ({ Component: (await import('./admin/pages/fees-page.jsx')).default }),
                   },
                 ],
               },

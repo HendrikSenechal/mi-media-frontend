@@ -62,6 +62,7 @@ const toValues = (commission) => ({
   category: commission.category,
   status: commission.status,
   location: commission.location ?? null,
+  invoiceNumber: commission.invoiceNumber ?? '',
   invoicedAt: commission.invoicedAt ?? '',
   paidAt: commission.paidAt ?? '',
   jobs: commission.assignments.map((assignment) => toJob(assignment)),
@@ -76,6 +77,7 @@ function startValues(request, client) {
     category: request ? categoryFromPage(request.page) : 'other',
     status: 'offer',
     location: null,
+    invoiceNumber: '',
     invoicedAt: '',
     paidAt: '',
     jobs: [],
@@ -107,6 +109,7 @@ function CommissionForm({ commission, request, client }) {
       category: values.category,
       status: values.status,
       locationId: values.location?.id ?? null,
+      invoiceNumber: values.invoiceNumber.trim() || null,
       invoicedAt: values.invoicedAt || null,
       paidAt: values.paidAt || null,
     };
@@ -186,7 +189,12 @@ function CommissionForm({ commission, request, client }) {
             <textarea id="commission-description" rows={4} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
           </Field>
 
-          {/* Invoiced and paid later: only when editing */}
+          {/* Invoiced and paid later, in the accountant's software: only when editing */}
+          {!creating && (
+            <Field id="commission-invoice-number" label={t('commissions.fields.invoiceNumber')} hint={t('commissions.invoiceNumberHint')}>
+              <input id="commission-invoice-number" value={values.invoiceNumber} onChange={set('invoiceNumber')} maxLength={50} className={inputClass} />
+            </Field>
+          )}
           {!creating && (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="commission-invoiced" label={t('commissions.fields.invoicedAt')}>

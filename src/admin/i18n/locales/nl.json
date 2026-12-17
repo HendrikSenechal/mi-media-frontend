@@ -43,7 +43,9 @@
       "manage": "Beheer"
     },
     "baco": "Baco counter",
-    "darkMode": "Donkere modus"
+    "darkMode": "Donkere modus",
+    "followUp": "Opvolging",
+    "fees": "Vergoedingen"
   },
   "login": {
     "title": "Welkom terug",
@@ -801,7 +803,7 @@
   "commissions": {
     "title": "Commissies",
     "add": "Nieuwe commissie",
-    "search": "Zoek op titel of klant",
+    "search": "Zoek op titel, klant of factuurnummer",
     "allStatuses": "Alle statussen",
     "none": "Nog geen commissies.",
     "noneFound": "Geen commissies gevonden.",
@@ -848,7 +850,12 @@
       "totalAmount": "Totale opbrengst",
       "step": "Productiestap",
       "paidAt": "Betaald op",
-      "payment": "Betaling"
+      "payment": "Betaling",
+      "fee": "Vergoeding",
+      "feePaidAt": "Vergoeding betaald op",
+      "deliveryDue": "Leveren tegen",
+      "deliverables": "Aantal te leveren",
+      "invoiceNumber": "Factuurnummer"
     },
     "amountHint": "Telt mee in de totale opbrengst van de commissie.",
     "assignments": "Opdrachten",
@@ -882,7 +889,10 @@
       "amount": "Vul een bedrag in van 0 of meer, met hoogstens twee cijfers na de komma.",
       "startMissing": "Vul een begin in.",
       "endMissing": "Vul een einde in.",
-      "paidBeforeInvoiced": "De betaling kan niet voor de factuur liggen."
+      "paidBeforeInvoiced": "De betaling kan niet voor de factuur liggen.",
+      "paidInFuture": "Een betaling kan niet in de toekomst liggen.",
+      "deliverables": "Vul een geheel aantal in van 1 tot 32767.",
+      "deliveryBeforeStart": "De levering kan niet voor de eerste dag van de opdracht liggen."
     },
     "assignmentTypes": {
       "photo": "Foto",
@@ -923,7 +933,29 @@
     "allDay": "Hele dag",
     "awaitingAnswer": "wacht op antwoord",
     "employeeAskedHint": "Die krijgt een melding en bevestigt of hij of zij beschikbaar is.",
-    "employeeOnlyManagers": "Alleen beheerders en managers wijzen een medewerker toe."
+    "employeeOnlyManagers": "Alleen beheerders en managers wijzen een medewerker toe.",
+    "feeHint": "Wat wie de opdracht uitvoert ervoor krijgt. Zichtbaar voor hen, de prijs voor de klant niet.",
+    "feeOnlyManagers": "Alleen beheerders en managers stellen de vergoeding in.",
+    "feePaidHint": "Leeg tot ze betaald is. Kan ook via Vergoedingen.",
+    "deliveryHint": "De deadline voor de klant; niet voor de eerste dag.",
+    "deliverablesHint": {
+      "photo": "Aantal foto's",
+      "video": "Aantal video's",
+      "clips": "Aantal clips"
+    },
+    "invoiceNumberHint": "Het nummer van de factuur in het boekhoudprogramma.",
+    "feeOpen": "Vergoeding {{amount}}",
+    "feePaid": "Vergoeding {{amount}} betaald op {{date}}",
+    "doubleBooked": "{{name}} is op hetzelfde moment ook geboekt voor:",
+    "deliverBy": "Leveren tegen {{date}}",
+    "deliverableCount": {
+      "photo_one": "{{count}} foto",
+      "photo_other": "{{count}} foto's",
+      "video_one": "{{count}} video",
+      "video_other": "{{count}} video's",
+      "clips_one": "{{count}} clip",
+      "clips_other": "{{count}} clips"
+    }
   },
   "pwa": {
     "offline": "Je bent offline.",
@@ -1000,7 +1032,10 @@
     "client": "Klant",
     "notYours": "Deze opdracht is niet (meer) aan jou toegewezen.",
     "waitingCount_one": "{{count}} opdracht wacht op je antwoord",
-    "waitingCount_other": "{{count}} opdrachten wachten op je antwoord"
+    "waitingCount_other": "{{count}} opdrachten wachten op je antwoord",
+    "fee": "Jouw vergoeding: {{amount}}",
+    "feePaid": "Betaald op {{date}}",
+    "feeOpen": "Nog niet betaald"
   },
   "pagination": {
     "label": "Paginering",
@@ -1088,5 +1123,48 @@
     "adminOnly": "Alleen een beheerder kan kwartalen afsluiten.",
     "lockedHint": "In een afgesloten kwartaal: kan niet meer veranderen",
     "commissionLocked": "Geboekt in {{quarter}}, dat is afgesloten: de prijzen, dagen, status en factuur liggen vast."
+  },
+  "deliveries": {
+    "title": "Leveringen",
+    "window": "Toon leveringen binnen",
+    "days_one": "{{count}} dag",
+    "days_other": "{{count}} dagen",
+    "empty_one": "Niets te laat en niets te leveren binnen {{count}} dag.",
+    "empty_other": "Niets te laat en niets te leveren binnen {{count}} dagen.",
+    "daysLeft": {
+      "late_one": "{{count}} dag te laat",
+      "late_other": "{{count}} dagen te laat",
+      "today": "Vandaag",
+      "left_one": "Nog {{count}} dag",
+      "left_other": "Nog {{count}} dagen"
+    }
+  },
+  "doubleBookings": {
+    "title": "Dubbele boekingen",
+    "empty": "Niemand is dubbel geboekt.",
+    "person": "{{name}} staat twee keer ingepland"
+  },
+  "followUp": {
+    "title": "Opvolging",
+    "help": "Wat aandacht nodig heeft: mensen die op hetzelfde moment twee opdrachten hebben, en leveringen die te laat zijn of binnenkort vervallen.",
+    "attentionCount_one": "{{count}} punt vraagt aandacht",
+    "attentionCount_other": "{{count}} punten vragen aandacht"
+  },
+  "fees": {
+    "title": "Vergoedingen",
+    "help": "Wat we nog verschuldigd zijn aan wie de opdrachten uitvoert. Een vergoeding is te betalen zodra de opdracht voorbij of geleverd is. Betaal via de bank en markeer ze hier als betaald.",
+    "paidAt": "Betaald op",
+    "due": "Te betalen",
+    "dueHint": "Voor uitgevoerde of geleverde opdrachten",
+    "open": "Nog open in totaal",
+    "openHint": "Ook voor opdrachten die nog moeten komen",
+    "empty": "Er staan geen vergoedingen open.",
+    "personTotals": "{{open}} open, waarvan {{due}} te betalen",
+    "payAllDue": "Alles te betalen als betaald markeren ({{amount}})",
+    "lastDay": "Laatste dag {{date}}",
+    "notYet": "Nog niet uitgevoerd",
+    "markPaid": "Betaald",
+    "payConfirm_one": "De vergoeding van {{amount}} aan {{name}} als betaald markeren op {{date}}?",
+    "payConfirm_other": "{{count}} vergoedingen, samen {{amount}}, aan {{name}} als betaald markeren op {{date}}?"
   }
 }

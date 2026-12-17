@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { Ban, Building2, Check, ChevronsRight, Clock, Inbox, Lock, MapPin, Pencil, Plus, Trash2, User, UserCheck, UserX } from 'lucide-react';
+import { AlertTriangle, Ban, Building2, Check, ChevronsRight, Clock, HandCoins, Inbox, Lock, MapPin, Package, Pencil, Plus, Trash2, User, UserCheck, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
@@ -14,6 +14,9 @@ import {
   assignmentErrors,
   assignmentToInput,
   assignmentToValues,
+  daysUntil,
+  deliveryUrgency,
+  formatDate,
   formatLocation,
   formatMoney,
   formatPeriod,
@@ -23,6 +26,7 @@ import {
   periodsFromRequest,
   statusClass,
   stepsOf,
+  URGENCY_CLASSES,
 } from '../commissions.js';
 import { useFieldErrors } from '../validation.js';
 import { useConfirm } from '../contexts/confirm.js';
@@ -49,6 +53,9 @@ const PILL_PRICE = 'bg-teal-50 text-teal-700 admin-dark:bg-teal-950/40 admin-dar
 // The kind of work: outlined, so it doesn't read as a status
 const PILL_CATEGORY = 'border border-neutral-200 text-neutral-700 admin-dark:border-neutral-600 admin-dark:text-neutral-200';
 const PILL_MISSING = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
+// What the one doing it gets: outlined while open, green once paid
+const PILL_FEE = 'border border-neutral-200 text-neutral-700 admin-dark:border-neutral-600 admin-dark:text-neutral-200';
+const PILL_FEE_PAID = 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400';
 
 function Pill({ className, children }) {
   return <span className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
@@ -135,6 +142,59 @@ function Tracking({ assignment }) {
   );
 }
 
+/**
+ * Its double bookings: the other jobs its employee has at the same time,
+ * each with a link to its commission.
+ */
+function Conflicts({ assignment }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  if (!assignment.conflicts?.length || assignment.status === 'cancelled') return null;
+  const name = `${assignment.employee?.name ?? ''} ${assignment.employee?.lastname ?? ''}`.trim();
+
+  return (
+    <div role="alert" className="mb-4 flex items-start gap-2 rounded-item bg-red-50 p-3 text-sm text-red-800 admin-dark:bg-red-500/10 admin-dark:text-red-300">
+      <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+      <div className="min-w-0">
+        <p className="font-semibold">{t('commissions.doubleBooked', { name })}</p>
+        <ul className="mt-1 flex flex-col gap-0.5">
+          {assignment.conflicts.map((conflict) => (
+            <li key={`${conflict.assignmentId}-${conflict.startAt}`}>
+              <Link to={adminPath(`/commissies/${conflict.commissionId}`)} className="font-medium underline-offset-2 hover:underline">
+                {conflict.assignmentTitle} · {conflict.commissionTitle}
+              </Link>
+              <span className="text-red-700/80 admin-dark:text-red-300/80"> — {formatPeriod(conflict, i18n.language)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** By when it's delivered, and how much; red when late, amber when close. */
+function Delivery({ assignment }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  if (!assignment.deliveryDue && !assignment.deliverables) return null;
+  const daysLeft = assignment.deliveryDue ? daysUntil(assignment.deliveryDue) : null;
+  const urgency = assignment.deliveryDue ? deliveryUrgency(daysLeft, assignment.status) : 'planned';
+
+  return (
+    <p className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+      <Package className="size-4 shrink-0 text-neutral-500 admin-dark:text-neutral-400" />
+      {assignment.deliveryDue && <span className="font-medium">{t('commissions.deliverBy', { date: formatDate(assignment.deliveryDue, i18n.language) })}</span>}
+      {assignment.deliverables && (
+        <span className="text-neutral-500 admin-dark:text-neutral-400">
+          {t(`commissions.deliverableCount.${assignment.type}`, { count: assignment.deliverables })}
+        </span>
+      )}
+      {assignment.deliveryDue && urgency !== 'done' && (
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${URGENCY_CLASSES[urgency]}`}>{t(`deliveries.daysLeft.${daysLeft < 0 ? 'late' : daysLeft === 0 ? 'today' : 'left'}`, { count: Math.abs(daysLeft) })}</span>
+      )}
+    </p>
+  );
+}
+
 // One assignment: what, who, price, its track and trace (its step) and its days
 function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
@@ -170,6 +230,14 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
             ) : (
               <Pill className={PILL_MISSING}>{t('commissions.noPrice')}</Pill>
             )}
+            {assignment.fee !== null && (
+              <Pill className={assignment.feePaidAt ? PILL_FEE_PAID : PILL_FEE}>
+                {assignment.feePaidAt ? <Check className="size-3" /> : <HandCoins className="size-3" />}
+                {assignment.feePaidAt
+                  ? t('commissions.feePaid', { amount: formatMoney(assignment.fee, i18n.language), date: formatDate(assignment.feePaidAt, i18n.language) })
+                  : t('commissions.feeOpen', { amount: formatMoney(assignment.fee, i18n.language) })}
+              </Pill>
+            )}
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -192,6 +260,9 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
       </div>
 
       {assignment.description && <p className="mb-4 whitespace-pre-line text-sm">{assignment.description}</p>}
+
+      <Conflicts assignment={assignment} />
+      <Delivery assignment={assignment} />
 
       <div className="mb-5 rounded-item bg-neutral-50 px-4 py-4 admin-dark:bg-neutral-900/50">
         <Tracking assignment={assignment} />
@@ -362,6 +433,7 @@ export default function CommissionPage() {
                 )}
               </Row>
               <Row label={t('commissions.fields.totalAmount')}>{formatMoney(commission.totalAmount, i18n.language)}</Row>
+              <Row label={t('commissions.fields.invoiceNumber')}>{commission.invoiceNumber}</Row>
               <Row label={t('commissions.fields.payment')}>
                 <Badge status={{ open: 'offer', invoiced: 'shot', paid: 'done' }[paymentOf(commission)]}>
                   {t(`commissions.payments.${paymentOf(commission)}`, { date: date(commission.paidAt ?? commission.invoicedAt ?? Date.now()) })}

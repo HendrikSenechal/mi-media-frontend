@@ -7,10 +7,11 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { invalidProps } from '../validation.js';
 import Field from './field.jsx';
 import PeriodsEditor from './periods-editor.jsx';
-import { ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS, stepsOf } from '../commissions.js';
+import { ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS, stepsOf, today } from '../commissions.js';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
+const disabledClass = 'disabled:cursor-not-allowed disabled:opacity-60';
 const selectClass =
   'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300';
 const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
@@ -85,6 +86,25 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id={`${idPrefix}-amount`} label={t('commissions.fields.amount')} hint={t('commissions.amountHint')} error={errors.amount}>
             <input id={`${idPrefix}-amount`} {...invalidProps(`${idPrefix}-amount`, errors.amount)} type="number" min="0" step="0.01" value={values.amount} onChange={set('amount')} className={inputClass} />
+          </Field>
+          {/* What the one doing it gets: set by administrators and managers */}
+          <Field id={`${idPrefix}-fee`} label={t('commissions.fields.fee')} hint={assigns ? t('commissions.feeHint') : t('commissions.feeOnlyManagers')} error={errors.fee}>
+            <input id={`${idPrefix}-fee`} {...invalidProps(`${idPrefix}-fee`, errors.fee)} type="number" min="0" step="0.01" value={values.fee} onChange={set('fee')} disabled={!assigns} className={`${inputClass} ${disabledClass}`} />
+          </Field>
+        </div>
+        {assigns && values.fee !== '' && values.fee !== null && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id={`${idPrefix}-fee-paid`} label={t('commissions.fields.feePaidAt')} hint={t('commissions.feePaidHint')} error={errors.feePaidAt}>
+              <input id={`${idPrefix}-fee-paid`} {...invalidProps(`${idPrefix}-fee-paid`, errors.feePaidAt)} type="date" max={today()} value={values.feePaidAt} onChange={set('feePaidAt')} className={inputClass} />
+            </Field>
+          </div>
+        )}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id={`${idPrefix}-delivery`} label={t('commissions.fields.deliveryDue')} hint={t('commissions.deliveryHint')} error={errors.deliveryDue}>
+            <input id={`${idPrefix}-delivery`} {...invalidProps(`${idPrefix}-delivery`, errors.deliveryDue)} type="date" value={values.deliveryDue} onChange={set('deliveryDue')} className={inputClass} />
+          </Field>
+          <Field id={`${idPrefix}-deliverables`} label={t('commissions.fields.deliverables')} hint={t(`commissions.deliverablesHint.${values.type}`)} error={errors.deliverables}>
+            <input id={`${idPrefix}-deliverables`} {...invalidProps(`${idPrefix}-deliverables`, errors.deliverables)} type="number" min="1" max="32767" step="1" value={values.deliverables} onChange={set('deliverables')} className={inputClass} />
           </Field>
         </div>
       </div>

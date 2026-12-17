@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { CalendarCheck, Check, Clock, MapPin, X } from 'lucide-react';
+import { CalendarCheck, Check, Clock, MapPin, Package, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { ASSIGNMENT_TYPE_ICONS, formatPeriod } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, formatDate, formatPeriod } from '../commissions.js';
 import { isPast, useRespond } from '../my-jobs.js';
 
 const goldClass =
@@ -37,6 +37,12 @@ function JobRow({ job, onRespond, busy }) {
             {first ? formatPeriod(first, i18n.language) : t('myJobs.noDays')}
             {job.periods.length > 1 && ` ${t('myJobs.moreDays', { count: job.periods.length - 1 })}`}
           </span>
+          {job.deliveryDue && job.status !== 'delivered' && job.status !== 'cancelled' && (
+            <span className={`flex items-center gap-1 text-xs ${muted}`}>
+              <Package className="size-3" />
+              {t('commissions.deliverBy', { date: formatDate(job.deliveryDue, i18n.language) })}
+            </span>
+          )}
           {job.location?.city && (
             <span className={`flex items-center gap-1 text-xs ${muted}`}>
               <MapPin className="size-3" />

@@ -43,7 +43,9 @@
       "manage": "Manage"
     },
     "baco": "Baco counter",
-    "darkMode": "Dark mode"
+    "darkMode": "Dark mode",
+    "followUp": "Follow-up",
+    "fees": "Fees"
   },
   "login": {
     "title": "Welcome back",
@@ -801,7 +803,7 @@
   "commissions": {
     "title": "Commissions",
     "add": "New commission",
-    "search": "Search by title or client",
+    "search": "Search by title, client or invoice number",
     "allStatuses": "All statuses",
     "none": "No commissions yet.",
     "noneFound": "No commissions found.",
@@ -848,7 +850,12 @@
       "totalAmount": "Total revenue",
       "step": "Production step",
       "paidAt": "Paid on",
-      "payment": "Payment"
+      "payment": "Payment",
+      "fee": "Fee",
+      "feePaidAt": "Fee paid on",
+      "deliveryDue": "Deliver by",
+      "deliverables": "Number to deliver",
+      "invoiceNumber": "Invoice number"
     },
     "amountHint": "Counts towards the commission's total revenue.",
     "assignments": "Assignments",
@@ -882,7 +889,10 @@
       "amount": "Enter an amount of 0 or more, with at most two decimals.",
       "startMissing": "Fill in a start.",
       "endMissing": "Fill in an end.",
-      "paidBeforeInvoiced": "The payment can't be before the invoice."
+      "paidBeforeInvoiced": "The payment can't be before the invoice.",
+      "paidInFuture": "A payment can't be in the future.",
+      "deliverables": "Enter a whole number from 1 to 32767.",
+      "deliveryBeforeStart": "The delivery can't be before the first day of the job."
     },
     "assignmentTypes": {
       "photo": "Photo",
@@ -923,7 +933,29 @@
     "allDay": "All day",
     "awaitingAnswer": "awaiting answer",
     "employeeAskedHint": "They get a notification and confirm whether they’re available.",
-    "employeeOnlyManagers": "Only administrators and managers assign an employee."
+    "employeeOnlyManagers": "Only administrators and managers assign an employee.",
+    "feeHint": "What the one doing the job gets for it. They see it; they don't see the client's price.",
+    "feeOnlyManagers": "Only administrators and managers set the fee.",
+    "feePaidHint": "Empty until it's paid. Can also be done under Fees.",
+    "deliveryHint": "The deadline for the client; not before the first day.",
+    "deliverablesHint": {
+      "photo": "Number of photos",
+      "video": "Number of videos",
+      "clips": "Number of clips"
+    },
+    "invoiceNumberHint": "The invoice's number in the accounting software.",
+    "feeOpen": "Fee {{amount}}",
+    "feePaid": "Fee {{amount}} paid on {{date}}",
+    "doubleBooked": "{{name}} is also booked at the same time for:",
+    "deliverBy": "Deliver by {{date}}",
+    "deliverableCount": {
+      "photo_one": "{{count}} photo",
+      "photo_other": "{{count}} photos",
+      "video_one": "{{count}} video",
+      "video_other": "{{count}} videos",
+      "clips_one": "{{count}} clip",
+      "clips_other": "{{count}} clips"
+    }
   },
   "pwa": {
     "offline": "You're offline.",
@@ -1000,7 +1032,10 @@
     "client": "Client",
     "notYours": "This job isn’t (or no longer) assigned to you.",
     "waitingCount_one": "{{count}} job waiting for your answer",
-    "waitingCount_other": "{{count}} jobs waiting for your answer"
+    "waitingCount_other": "{{count}} jobs waiting for your answer",
+    "fee": "Your fee: {{amount}}",
+    "feePaid": "Paid on {{date}}",
+    "feeOpen": "Not paid yet"
   },
   "pagination": {
     "label": "Pagination",
@@ -1088,5 +1123,48 @@
     "adminOnly": "Only an administrator can close quarters.",
     "lockedHint": "In a closed quarter: can't change any more",
     "commissionLocked": "Booked in {{quarter}}, which is closed: its prices, days, status and invoice are fixed."
+  },
+  "deliveries": {
+    "title": "Deliveries",
+    "window": "Show deliveries within",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "empty_one": "Nothing late and nothing to deliver within {{count}} day.",
+    "empty_other": "Nothing late and nothing to deliver within {{count}} days.",
+    "daysLeft": {
+      "late_one": "{{count}} day late",
+      "late_other": "{{count}} days late",
+      "today": "Today",
+      "left_one": "{{count}} day left",
+      "left_other": "{{count}} days left"
+    }
+  },
+  "doubleBookings": {
+    "title": "Double bookings",
+    "empty": "Nobody is double-booked.",
+    "person": "{{name}} is booked twice"
+  },
+  "followUp": {
+    "title": "Follow-up",
+    "help": "What needs attention: people with two jobs at the same time, and deliveries that are late or due soon.",
+    "attentionCount_one": "{{count}} item needs attention",
+    "attentionCount_other": "{{count}} items need attention"
+  },
+  "fees": {
+    "title": "Fees",
+    "help": "What we still owe the ones doing the jobs. A fee is due once the job is over or delivered. Pay through the bank and mark them as paid here.",
+    "paidAt": "Paid on",
+    "due": "Due",
+    "dueHint": "For jobs done or delivered",
+    "open": "Open in total",
+    "openHint": "Including jobs still to come",
+    "empty": "No fees are open.",
+    "personTotals": "{{open}} open, {{due}} of it due",
+    "payAllDue": "Mark everything due as paid ({{amount}})",
+    "lastDay": "Last day {{date}}",
+    "notYet": "Not done yet",
+    "markPaid": "Paid",
+    "payConfirm_one": "Mark the fee of {{amount}} to {{name}} as paid on {{date}}?",
+    "payConfirm_other": "Mark {{count}} fees, {{amount}} together, to {{name}} as paid on {{date}}?"
   }
 }

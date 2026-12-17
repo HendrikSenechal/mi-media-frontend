@@ -1,13 +1,13 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { ArrowLeft, Building2, Check, Clock, MapPin, Phone, User, X } from 'lucide-react';
+import { ArrowLeft, Building2, Check, Clock, HandCoins, MapPin, Package, Phone, User, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { ASSIGNMENT_TYPE_ICONS, formatLocation, formatPeriod } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, URGENCY_CLASSES, daysUntil, deliveryUrgency, formatDate, formatLocation, formatMoney, formatPeriod } from '../commissions.js';
 import { isPast, useRespond } from '../my-jobs.js';
 
 const goldClass =
@@ -16,6 +16,38 @@ const secondaryClass =
   'flex cursor-pointer items-center justify-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-5 py-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:cursor-wait disabled:opacity-60';
 const muted = 'text-neutral-500 admin-dark:text-neutral-400';
 const card = 'rounded-card bg-white p-6 shadow-sm admin-dark:bg-neutral-800';
+
+/** By when you deliver and how much, and what you get for it. */
+function Terms({ job }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  if (!job.deliveryDue && !job.deliverables && job.fee === null) return null;
+  const daysLeft = job.deliveryDue ? daysUntil(job.deliveryDue) : null;
+  const urgency = job.deliveryDue ? deliveryUrgency(daysLeft, job.status) : 'done';
+
+  return (
+    <div className="mt-4 flex flex-col gap-2 border-t border-neutral-100 pt-4 text-sm admin-dark:border-neutral-700">
+      {(job.deliveryDue || job.deliverables) && (
+        <p className="flex flex-wrap items-center gap-2">
+          <Package className="size-4 shrink-0" />
+          {job.deliveryDue && <span className="font-medium">{t('commissions.deliverBy', { date: formatDate(job.deliveryDue, i18n.language) })}</span>}
+          {job.deliverables && <span className={muted}>{t(`commissions.deliverableCount.${job.type}`, { count: job.deliverables })}</span>}
+          {urgency !== 'done' && (
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${URGENCY_CLASSES[urgency]}`}>
+              {t(`deliveries.daysLeft.${daysLeft < 0 ? 'late' : daysLeft === 0 ? 'today' : 'left'}`, { count: Math.abs(daysLeft) })}
+            </span>
+          )}
+        </p>
+      )}
+      {job.fee !== null && (
+        <p className="flex flex-wrap items-center gap-2">
+          <HandCoins className="size-4 shrink-0" />
+          <span className="font-medium">{t('myJobs.fee', { amount: formatMoney(job.fee, i18n.language) })}</span>
+          <span className={muted}>{job.feePaidAt ? t('myJobs.feePaid', { date: formatDate(job.feePaidAt, i18n.language) }) : t('myJobs.feeOpen')}</span>
+        </p>
+      )}
+    </div>
+  );
+}
 
 /**
  * /opdrachten/:id: one of your jobs, all you need to know to do it, and
@@ -105,6 +137,7 @@ export default function MyJobPage() {
               </li>
             ))}
           </ul>
+          <Terms job={job} />
           {job.description && <p className="mt-4 whitespace-pre-line text-sm">{job.description}</p>}
           {job.commission.description && <p className={`mt-3 whitespace-pre-line text-sm ${muted}`}>{job.commission.description}</p>}
         </section>

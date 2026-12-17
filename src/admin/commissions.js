@@ -144,8 +144,15 @@ export const assignmentToValues = (assignment) => ({
   description: assignment?.description ?? '',
   status: assignment?.status ?? 'planned',
   amount: assignment?.amount ?? '',
+  fee: assignment?.fee ?? '',
+  feePaidAt: assignment?.feePaidAt ?? '',
+  deliveryDue: assignment?.deliveryDue ?? '',
+  deliverables: assignment?.deliverables ?? '',
   periods: assignment?.periods ?? [],
 });
+
+const isEmpty = (value) => value === '' || value === null || value === undefined;
+const numberOrNull = (value) => (isEmpty(value) ? null : Number(value));
 
 /** The form values as the API takes them. */
 export const assignmentToInput = (values) => ({
@@ -154,9 +161,37 @@ export const assignmentToInput = (values) => ({
   title: values.title.trim(),
   description: values.description.trim() || null,
   status: values.status,
-  amount: values.amount === '' || values.amount === null ? null : Number(values.amount),
+  amount: numberOrNull(values.amount),
+  fee: numberOrNull(values.fee),
+  // Paid only while there is a fee
+  feePaidAt: isEmpty(values.fee) ? null : values.feePaidAt || null,
+  deliveryDue: values.deliveryDue || null,
+  deliverables: numberOrNull(values.deliverables),
   periods: values.periods.map(periodToInput),
 });
+
+/** Today in Belgium, "2027-06-12". */
+export const today = () => new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Brussels' }).slice(0, 10);
+
+/** "12 jun. 2027" for a day ("2027-06-12"). */
+export const formatDate = (day, lang) =>
+  new Date(`${day}T00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
+
+/**
+ * How urgent a delivery is: 'late' past its deadline, 'soon' within three
+ * days, otherwise 'planned'; 'done' once delivered or cancelled.
+ */
+export function deliveryUrgency(daysLeft, status) {
+  if (status === 'delivered' || status === 'cancelled') return 'done';
+  if (daysLeft < 0) return 'late';
+  return daysLeft <= 3 ? 'soon' : 'planned';
+}
+
+/** Days from today to a day: negative when it's past. */
+export const daysUntil = (day) => Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 86_400_000);
+
+// Badge colours per urgency of a delivery
+export const URGENCY_CLASSES = { late: RED, soon: AMBER, planned: GREY, done: GREEN };
 
 /**
  * What's wrong with an assignment's values, by field (translation keys).
@@ -165,7 +200,15 @@ export const assignmentToInput = (values) => ({
 export function assignmentErrors(values) {
   const errors = {};
   if (!values.title.trim()) errors.title = 'commissions.errors.assignmentTitle';
-  if (values.amount !== '' && values.amount !== null && !isAmount(values.amount)) errors.amount = 'commissions.errors.amount';
+  if (!isEmpty(values.amount) && !isAmount(values.amount)) errors.amount = 'commissions.errors.amount';
+  if (!isEmpty(values.fee) && !isAmount(values.fee)) errors.fee = 'commissions.errors.amount';
+  if (!isEmpty(values.fee) && values.feePaidAt && values.feePaidAt > today()) errors.feePaidAt = 'commissions.errors.paidInFuture';
+  // A whole number, 1 to 32767
+  const deliverables = String(values.deliverables ?? '').trim();
+  if (deliverables && !(/^\d{1,5}$/.test(deliverables) && Number(deliverables) >= 1 && Number(deliverables) <= 32767)) errors.deliverables = 'commissions.errors.deliverables';
+  // Not to be delivered before its first day
+  const firstDay = values.periods.map((p) => p.startAt?.slice(0, 10)).filter(Boolean).sort()[0];
+  if (values.deliveryDue && firstDay && values.deliveryDue < firstDay) errors.deliveryDue = 'commissions.errors.deliveryBeforeStart';
   if (!values.periods.length) errors.periods = 'commissions.errors.noPeriods';
   values.periods.forEach((period, i) => {
     if (!period.startAt) errors[`start${i}`] = 'commissions.errors.startMissing';
