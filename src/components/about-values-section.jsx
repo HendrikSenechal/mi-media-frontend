@@ -30,7 +30,7 @@ export default function AboutValuesSection() {
             <h2 className="text-3xl md:text-4xl lg:text-[2.75rem] font-black uppercase leading-[1.05] tracking-tight">
               {t('aboutPage.valuesTitle')}
             </h2>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-neutral-600">{t('aboutPage.btsBody')}</p>
+            <p className="mt-6 max-w-md text-justify text-lg leading-relaxed text-neutral-600 hyphens-auto lg:text-left lg:hyphens-none">{t('aboutPage.btsBody')}</p>
 
             <ContactLink light className="mt-8">
               {t('aboutPage.cta.values', 'Plan your shoot')}

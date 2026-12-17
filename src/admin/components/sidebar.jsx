@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, Receipt, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
+import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -35,7 +35,6 @@ const groups = [
       { to: '/aanvragen', labelKey: 'nav.requests', Icon: Inbox, allow: canEditSite, badge: 'requests' },
       { to: '/klanten', labelKey: 'nav.clients', Icon: Building2, allow: canEditSite },
       { to: '/commissies', labelKey: 'nav.commissions', Icon: Briefcase, menu: 'commissions', allow: canEditSite },
-      { to: '/kosten', labelKey: 'nav.costs', Icon: Receipt, menu: 'costs', allow: canEditSite },
     ],
   },
   {
@@ -213,21 +212,7 @@ function CommissionsNavItem(props) {
   return <MenuNavItem {...props} items={items} />;
 }
 
-/** "Costs": the overview and the suppliers. */
-function CostsNavItem(props) {
-  const { t } = useTranslation(ADMIN_NS);
-  const adminPath = useAdminPath();
-  const { pathname } = useLocation();
-  const suppliers = `${props.to}/leveranciers`;
-  const onSuppliers = pathname.startsWith(adminPath(suppliers));
-  const items = [
-    { to: props.to, label: t('costs.overview'), active: pathname.startsWith(adminPath(props.to)) && !onSuppliers },
-    { to: suppliers, label: t('suppliers.title'), active: onSuppliers },
-  ];
-  return <MenuNavItem {...props} items={items} />;
-}
-
-const MENUS = { pages: PagesNavItem, commissions: CommissionsNavItem, costs: CostsNavItem };
+const MENUS = { pages: PagesNavItem, commissions: CommissionsNavItem };
 
 /** The menu links; shared by the desktop sidebar and the mobile menu. */
 export function NavItems({ collapsed = false, onNavigate }) {

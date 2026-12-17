@@ -22,7 +22,7 @@ function QuarterBlocks({ quarters }) {
 }
 
 /**
- * The top bar's fiscal year: which one the dashboard, the costs and the
+ * The top bar's fiscal year: which one the dashboard and the
  * commissions show, with its quarters (closed ones filled).
  */
 export default function FiscalYearPicker() {

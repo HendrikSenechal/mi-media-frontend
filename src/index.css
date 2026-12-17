@@ -202,6 +202,30 @@ body {
     width: 100%;
   }
 
+  /* Same hover underline, but on an inline span so it sits under the last
+     line only, as wide as that line - .nav-link spans the whole box, which
+     runs past the words once a label wraps onto two lines. (From the HS
+     Studio site.) */
+  .link-underline {
+    position: relative;
+    padding-bottom: 4px;
+  }
+
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0;
+    background-image: var(--background-image-gold-gradient-text);
+    transition: width 0.3s ease;
+  }
+
+  a:hover > .link-underline::after {
+    width: 100%;
+  }
+
   /* Hides a native scrollbar on an element that still scrolls (e.g. a
      nested snap-scroll reel) without touching the app-wide SimpleBar
      scrollbar used everywhere else (see main.jsx). */
@@ -328,4 +352,13 @@ body {
 .PhoneInputCountryIcon {
   border-radius: 2px;
   box-shadow: none;
+}
+
+/* Keyboard focus on the public site: a ring in the accent colour on anything
+   reached with Tab that has no focus style of its own (fields set their own
+   ring and win over this). Only under body.public-site (set by layout.jsx),
+   so the webapp keeps its own focus styles. (From the HS Studio site.) */
+body.public-site :focus-visible {
+  outline: 2px solid var(--color-gold-300);
+  outline-offset: 3px;
 }

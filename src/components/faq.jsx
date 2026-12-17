@@ -49,12 +49,25 @@ export default function FAQAccordion() {
                   {faq.question}
                 </span>
 
-                <span
-                  className={`ml-4 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border pb-0.5 transition-colors duration-300 ${
-                    isOpen ? 'border-gold-200 bg-gold-200 text-neutral-900' : 'border-gold-200 text-gold-200'
-                  }`}
-                >
-                  {isOpen ? '−' : '+'}
+                {/* The toggle: a gradient ring with a plus drawn from two
+                    bars (not a text glyph, so it sits dead centre). Open, the
+                    ring fills with the gradient and the upright bar folds away,
+                    leaving a dark minus. (From the HS Studio site.) */}
+                <span aria-hidden="true" className="relative ml-4 h-7 w-7 shrink-0 rounded-full">
+                  <span
+                    className={`absolute inset-0 rounded-full gold-bg transition-[padding] duration-300 ${isOpen ? 'p-3.5' : 'p-px'}`}
+                    style={{ mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)' }}
+                  />
+                  <span
+                    className={`absolute top-1/2 left-1/2 h-0.5 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-300 ${
+                      isOpen ? 'bg-neutral-900' : 'gold-bg'
+                    }`}
+                  />
+                  <span
+                    className={`absolute top-1/2 left-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full gold-bg transition-transform duration-300 ${
+                      isOpen ? 'scale-y-0' : 'scale-y-100'
+                    }`}
+                  />
                 </span>
               </button>
 

@@ -75,9 +75,9 @@ export default function Footer() {
                 key={link.label}
                 href={link.href}
                 rel={link.rel}
-                className="nav-link w-fit uppercase text-white/60 transition-colors duration-200 hover:text-white"
+                className="w-fit pb-1 uppercase text-white/60 transition-colors duration-200 hover:text-white"
               >
-                {link.label}
+                <span className="link-underline">{link.label}</span>
               </a>
             ))}
           </div>
@@ -91,9 +91,9 @@ export default function Footer() {
               <a
                 key={link.label}
                 href={link.href}
-                className="nav-link w-fit uppercase text-white/60 transition-colors duration-200 hover:text-white"
+                className="w-fit pb-1 uppercase text-white/60 transition-colors duration-200 hover:text-white"
               >
-                {link.label}
+                <span className="link-underline">{link.label}</span>
               </a>
             ))}
           </div>
@@ -125,6 +125,8 @@ export default function Footer() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-label={t('footer.newsletterPlaceholder')}
+                autoComplete="email"
                 placeholder={t('footer.newsletterPlaceholder')}
                 className="flex-1 bg-[#141416] border border-gray-500 rounded-full px-4 py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-gold-300 transition"
               />

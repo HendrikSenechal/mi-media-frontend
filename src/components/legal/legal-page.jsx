@@ -29,7 +29,7 @@ export default function LegalPage({ translationKey }) {
       <SectionHeader as="h1" label={t('legal.eyebrow', 'Legal')} title={title} />
 
       {intro ? (
-        <p className="mb-10 leading-relaxed text-neutral-600">{intro}</p>
+        <p className="mb-10 text-justify hyphens-auto leading-relaxed text-neutral-600">{intro}</p>
       ) : null}
 
       {hasContact ? (
@@ -54,7 +54,7 @@ export default function LegalPage({ translationKey }) {
               </h3>
 
               {section.body ? (
-                <p className="whitespace-pre-line leading-relaxed text-neutral-600">
+                <p className="whitespace-pre-line text-justify hyphens-auto leading-relaxed text-neutral-600">
                   {section.body}
                 </p>
               ) : null}
@@ -64,10 +64,17 @@ export default function LegalPage({ translationKey }) {
                   {section.list.map((item) => (
                     <li key={item} className="flex gap-3 leading-relaxed text-neutral-600 mb-0">
                       <span className="mt-2 h-1 w-1 shrink-0 rounded-full gold-bg" />
-                      <span>{item}</span>
+                      <span className="min-w-0 flex-1 text-justify hyphens-auto">{item}</span>
                     </li>
                   ))}
                 </ul>
+              ) : null}
+
+              {/* A paragraph after the list, when a section has one */}
+              {section.after ? (
+                <p className="mt-3 whitespace-pre-line text-justify hyphens-auto leading-relaxed text-neutral-600">
+                  {section.after}
+                </p>
               ) : null}
             </div>
           ))}

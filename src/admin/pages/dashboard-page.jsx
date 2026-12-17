@@ -1,6 +1,6 @@
 import useSWR from 'swr';
 import { Link } from 'react-router-dom';
-import { Building2, CalendarDays, ChartColumn, ChevronRight, HandCoins, MapPin, Receipt, TrendingUp } from 'lucide-react';
+import { Building2, CalendarDays, ChartColumn, ChevronRight, HandCoins, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
@@ -16,20 +16,16 @@ import { ASSIGNMENT_TYPE_ICONS, formatMoney, formatPeriod, statusClass } from '.
 const EXAMPLE_TO_RECEIVE = 0.3;
 const UPCOMING_SHOWN = 5;
 
-/** This year's revenue, with what's still to receive, the costs and the profit. */
+/** This year's revenue, with what's still to receive. */
 function Figures({ figures }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const money = (amount) => (figures ? formatMoney(amount, i18n.language) : '—');
   const revenue = figures?.revenue ?? 0;
-  // The costs entered under Werk > Kosten
-  const costs = figures?.costs ?? 0;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Figure label={t('dashboard.figures.profit')} value={money(revenue - costs)} Icon={TrendingUp} />
+    <div className="grid gap-4 sm:grid-cols-2">
       <Figure label={t('dashboard.figures.revenue')} value={money(revenue)} Icon={ChartColumn} />
       <Figure label={t('dashboard.figures.toReceive')} value={money(Math.round(revenue * EXAMPLE_TO_RECEIVE))} Icon={HandCoins} example />
-      <Figure label={t('dashboard.figures.costs')} value={money(costs)} Icon={Receipt} />
     </div>
   );
 }
@@ -41,17 +37,14 @@ function niceCeiling(value) {
   return [1, 2, 5, 10].map((step) => step * power).find((step) => step >= value);
 }
 
-// The two bars per month: the costs in grey, the income in the theme's colour
-const SERIES = [
-  { key: 'costs', bar: 'bg-neutral-400 admin-dark:bg-neutral-500' },
-  { key: 'income', bar: 'bg-gold-300' },
-];
+// The bar per month: the income in the theme's colour
+const SERIES = [{ key: 'income', bar: 'bg-gold-300' }];
 
-/** This year's income and costs per month, side by side from January to December. */
+/** This year's income per month, from January to December. */
 function MonthlyIncome({ figures }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
-  const months = (figures?.monthly ?? Array(12).fill(0)).map((income, i) => ({ income, costs: figures?.monthlyCosts?.[i] ?? 0 }));
-  const top = niceCeiling(Math.max(...months.map((month) => Math.max(month.income, month.costs))));
+  const months = (figures?.monthly ?? Array(12).fill(0)).map((income) => ({ income }));
+  const top = niceCeiling(Math.max(...months.map((month) => month.income)));
   const monthName = (i, month) => new Date(2000, i, 1).toLocaleDateString(i18n.language, { month });
   const money = (amount) => formatMoney(amount, i18n.language);
   const label = (key) => t(`dashboard.income.${key}`);

@@ -1,5 +1,6 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 import Navbar from './navbar.jsx';
 import { ADMIN_URL, onAdminHost } from '../lib/admin-url.js';
@@ -14,6 +15,7 @@ import ScrollToTop from './scroll-to-top.jsx';
 // toggles the same "aos-animate" class AOS's CSS reacts to.
 export default function Layout() {
   const { pathname, search, hash } = useLocation();
+  const { t } = useTranslation();
 
   // On the webapp's address the public pages are only there for the page
   // editor's preview (an iframe, same address); opened on their own, they
@@ -23,6 +25,13 @@ export default function Layout() {
       window.location.replace(`${SITE_URL}${pathname}${search}${hash}`);
     }
   }, [pathname, search, hash]);
+
+  // Marks the public site, so its keyboard focus ring (index.css) never
+  // reaches the webapp, which is a separate route tree without this layout.
+  useEffect(() => {
+    document.body.classList.add('public-site');
+    return () => document.body.classList.remove('public-site');
+  }, []);
 
   useEffect(() => {
     document.body.setAttribute('data-aos-easing', 'ease-out-cubic');
@@ -69,11 +78,25 @@ export default function Layout() {
 
   return (
     <>
+      {/* First thing a keyboard reaches: straight past the menu to the page */}
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-gold-300 focus:px-5 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
+      >
+        {t('navbar.skipToContent', 'Skip to content')}
+      </a>
       <Navbar />
       <ScrollToTop />
-      <Suspense fallback={<div className="min-h-screen" />}>
-        <Outlet />
-      </Suspense>
+      {/* Clips sideways: whatever still waits to slide in from the side
+          (data-aos="fade-left" and the like) sits past the screen's edge
+          until it's scrolled to, which would otherwise make the page
+          scroll sideways on a phone. `clip`, not `hidden`, so it doesn't
+          become a scroll container (sticky columns keep working). */}
+      <div id="content" tabIndex={-1} className="overflow-x-clip outline-none">
+        <Suspense fallback={<div className="min-h-screen" />}>
+          <Outlet />
+        </Suspense>
+      </div>
       <div className={isHomeRoute ? 'hidden md:block' : ''}>
         <Footer />
       </div>

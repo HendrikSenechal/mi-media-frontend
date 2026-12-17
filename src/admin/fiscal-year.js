@@ -3,9 +3,8 @@ import useSWR from 'swr';
 import * as api from './api/index.js';
 
 // The fiscal year the webapp shows (the calendar year), picked in the top bar
-// and remembered in this browser: the dashboard's figures, the costs and the
-// commissions follow it. A cost counts on its booking day (else its
-// document's), a commission on the day its last period ends.
+// and remembered in this browser: the dashboard's figures and the
+// commissions follow it. A commission counts on the day its last period ends.
 
 const KEY = 'admin-fiscal-year';
 const listeners = new Set();
@@ -52,6 +51,3 @@ export function useFiscalYears(enabled = true) {
 
 /** "2026-11-06" -> 4 */
 export const quarterOf = (day) => Math.ceil(Number(day.slice(5, 7)) / 3);
-
-/** The day a cost counts on. */
-export const costDay = (cost) => cost.bookingDate || cost.date;

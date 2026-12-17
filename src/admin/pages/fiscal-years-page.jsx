@@ -46,12 +46,6 @@ function QuarterCard({ year, quarter, admin, busy, onClose, onReopen }) {
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <dt className={muted}>{t('fiscal.revenue')}</dt>
         <dd className="text-right font-semibold tabular-nums">{money(quarter.revenue)}</dd>
-        <dt className={muted}>{t('fiscal.costs')}</dt>
-        <dd className="text-right font-semibold tabular-nums">{money(quarter.costs)}</dd>
-        <dt className={muted}>{t('fiscal.deductibleVat')}</dt>
-        <dd className="text-right tabular-nums">{money(quarter.deductibleVat)}</dd>
-        <dt className="border-t border-neutral-200 pt-2 font-medium admin-dark:border-neutral-700">{t('fiscal.result')}</dt>
-        <dd className="border-t border-neutral-200 pt-2 text-right font-bold tabular-nums admin-dark:border-neutral-700">{money(quarter.revenue - quarter.costs)}</dd>
       </dl>
 
       <footer className="mt-auto flex flex-col gap-2">
@@ -90,7 +84,7 @@ export default function FiscalYearsPage() {
   const money = (amount) => formatMoney(amount, i18n.language);
 
   const item = years?.find((y) => y.year === year);
-  const quarters = item?.quarters ?? [1, 2, 3, 4].map((quarter) => ({ quarter, revenue: 0, costs: 0, deductibleVat: 0, closed: false }));
+  const quarters = item?.quarters ?? [1, 2, 3, 4].map((quarter) => ({ quarter, revenue: 0, closed: false }));
   const total = (key) => quarters.reduce((sum, q) => sum + q[key], 0);
   // The one to close next, when it's in another year
   const next = years?.flatMap((y) => y.quarters.filter((q) => q.canClose).map((q) => ({ year: y.year, quarter: q.quarter })))[0];
@@ -127,10 +121,6 @@ export default function FiscalYearsPage() {
         <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-sm">
           <dt className={muted}>{t('fiscal.revenue')}</dt>
           <dd className="text-right font-semibold tabular-nums">{money(total('revenue'))}</dd>
-          <dt className={muted}>{t('fiscal.costs')}</dt>
-          <dd className="text-right font-semibold tabular-nums">{money(total('costs'))}</dd>
-          <dt className="font-medium">{t('fiscal.result')}</dt>
-          <dd className="text-right font-bold tabular-nums">{money(total('revenue') - total('costs'))}</dd>
         </dl>
       </section>
 
