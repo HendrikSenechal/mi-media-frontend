@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSWRConfig } from 'swr';
 import { Check, Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import ErrorMessage from '../components/error-message.jsx';
 import AccountSettings from '../components/account-settings.jsx';
 import CalendarFeeds from '../components/calendar-feeds.jsx';
 import PushCard from '../components/push-card.jsx';
+import InstallCard from '../components/install-card.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { MODES, THEMES, applyMode, applyTheme, readCachedMode, readCachedTheme } from '../theme.js';
 
@@ -48,6 +49,25 @@ const optionClass = (active) => `cursor-pointer rounded-item border-2 text-left 
 }`;
 
 /** /account: your own details, password and how the webapp looks for you. */
+/** The app on this device and its push notifications; #app scrolls here (from Mijn opdrachten). */
+function AppSection() {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (window.location.hash !== '#app') return undefined;
+    const go = () => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    go();
+    // Again once what's above it (the calendar links, the map) has loaded
+    const later = setTimeout(go, 800);
+    return () => clearTimeout(later);
+  }, []);
+  return (
+    <div id="app" ref={ref} className="flex scroll-mt-6 flex-col gap-6">
+      <InstallCard />
+      <PushCard />
+    </div>
+  );
+}
+
 export default function AccountPage() {
   const { t } = useTranslation(ADMIN_NS);
   const { user } = useAuth();
@@ -89,8 +109,8 @@ export default function AccountPage() {
       {/* Clients have no jobs */}
       {user && user.role !== 'CLIENT' && <CalendarFeeds />}
 
-      {/* Notifications are for the team, on this device */}
-      {user && user.role !== 'CLIENT' && <PushCard />}
+      {/* The app and its notifications are for the team, on this device */}
+      {user && user.role !== 'CLIENT' && <AppSection />}
 
       {error && <ErrorMessage error={error} />}
 

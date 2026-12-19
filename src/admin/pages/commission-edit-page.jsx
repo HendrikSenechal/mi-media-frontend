@@ -40,6 +40,8 @@ let nextJob = 0;
 const toJob = (assignment, values = assignmentToValues(assignment)) => ({ key: nextJob++, id: assignment?.id ?? null, values });
 // A new job; from a request, with the days it asked for
 const newJob = (request) => toJob(null, { ...assignmentToValues(null), periods: request ? periodsFromRequest(request) : [newPeriod()] });
+// A job on a day picked in the calendar, from 10:00 to 18:00
+const dayJob = (day) => toJob(null, { ...assignmentToValues(null), periods: [{ startAt: `${day}T10:00`, endAt: `${day}T18:00` }] });
 
 // The commission's and its jobs' errors together: a job's as job3.title
 function formErrors(values) {
@@ -68,8 +70,9 @@ const toValues = (commission) => ({
   jobs: commission.assignments.map((assignment) => toJob(assignment)),
 });
 
-// A new commission's starting values, from a request or a client
-function startValues(request, client) {
+// A new commission's starting values, from a request, a client or a day
+// picked in the calendar
+function startValues(request, client, day) {
   return {
     client: request?.client ?? client ?? null,
     title: request ? (request.companyName ? `${request.companyName}` : requestName(request)) : '',
@@ -80,17 +83,17 @@ function startValues(request, client) {
     invoiceNumber: '',
     invoicedAt: '',
     paidAt: '',
-    jobs: [],
+    jobs: day ? [dayJob(day)] : [],
   };
 }
 
-function CommissionForm({ commission, request, client }) {
+function CommissionForm({ commission, request, client, day }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const navigate = useNavigate();
   const { mutate } = useSWRConfig();
   const creating = !commission;
-  const [values, setValues] = useState(commission ? toValues(commission) : startValues(request, client));
+  const [values, setValues] = useState(commission ? toValues(commission) : startValues(request, client, day));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check } = useFieldErrors(formErrors, values);
@@ -138,7 +141,9 @@ function CommissionForm({ commission, request, client }) {
     }
   };
 
-  const backTo = adminPath(request ? `/aanvragen/${request.id}` : commission ? `/commissies/${commission.id}` : '/commissies');
+  const backTo = adminPath(
+    request ? `/aanvragen/${request.id}` : commission ? `/commissies/${commission.id}` : day ? `/commissies/kalender?maand=${day.slice(0, 7)}` : '/commissies',
+  );
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
@@ -215,6 +220,7 @@ function CommissionForm({ commission, request, client }) {
 
       <Jobs
         jobs={values.jobs}
+        location={values.location}
         request={request}
         errors={errors}
         onChange={(jobs) => setValues((v) => ({ ...v, jobs: typeof jobs === 'function' ? jobs(v.jobs) : jobs }))}
@@ -227,7 +233,7 @@ function CommissionForm({ commission, request, client }) {
  * The commission's jobs below it, a card each with all its fields; saved with
  * the commission. The first one from a request gets the days it asked for.
  */
-function Jobs({ jobs, request, errors, onChange }) {
+function Jobs({ jobs, location, request, errors, onChange }) {
   const { t } = useTranslation(ADMIN_NS);
   const update = (key) => (values) => onChange((list) => list.map((job) => (job.key === key ? { ...job, values } : job)));
 
@@ -249,7 +255,7 @@ function Jobs({ jobs, request, errors, onChange }) {
               <Trash2 className="size-4" />
             </button>
           </div>
-          <AssignmentFields values={job.values} onChange={update(job.key)} errors={jobErrors(errors, job)} idPrefix={`job${job.key}`} />
+          <AssignmentFields values={job.values} onChange={update(job.key)} errors={jobErrors(errors, job)} idPrefix={`job${job.key}`} destination={location} />
         </article>
       ))}
 
@@ -273,13 +279,15 @@ function Jobs({ jobs, request, errors, onChange }) {
   );
 }
 
-/** /commissies/nieuw (?aanvraag=12 or ?klant=3) or /commissies/:id/bewerken. */
+/** /commissies/nieuw (?aanvraag=12, ?klant=3 or ?dag=2027-06-12) or /commissies/:id/bewerken. */
 export default function CommissionEditPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const adminPath = useAdminPath();
   const requestId = !id && /^\d+$/.test(searchParams.get('aanvraag') ?? '') ? searchParams.get('aanvraag') : null;
   const clientId = !id && /^\d+$/.test(searchParams.get('klant') ?? '') ? searchParams.get('klant') : null;
+  // A day clicked in the calendar
+  const day = !id && /^\d{4}-\d{2}-\d{2}$/.test(searchParams.get('dag') ?? '') ? searchParams.get('dag') : null;
   const { data: commission, error } = useSWR(id ? `commissions/${id}` : null, api.getById);
   const { data: request, error: requestError } = useSWR(requestId ? `requests/${requestId}` : null, api.getById);
   const { data: client, error: clientError } = useSWR(clientId ? `clients/${clientId}` : null, api.getById);
@@ -292,10 +300,11 @@ export default function CommissionEditPage() {
   if (request?.commission) return <Navigate replace to={adminPath(`/commissies/${request.commission.id}`)} />;
   return (
     <CommissionForm
-      key={commission?.id ?? `new-${requestId ?? clientId ?? ''}`}
+      key={commission?.id ?? `new-${requestId ?? clientId ?? day ?? ''}`}
       commission={commission}
       request={request}
       client={client && { id: client.id, name: client.name }}
+      day={day}
     />
   );
 }

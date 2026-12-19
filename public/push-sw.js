@@ -11,10 +11,10 @@ self.addEventListener('push', (event) => {
     message = { body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
-    self.registration.showNotification(message.title || 'Mi Media', {
+    self.registration.showNotification(message.title || 'Snap', {
       body: message.body || '',
       icon: '/pwa/icon-192.png',
-      badge: '/pwa/icon-192.png',
+      badge: '/pwa/badge-96.png',
       tag: message.tag || undefined,
       data: { url: message.url || '/nl/meldingen' },
     }),

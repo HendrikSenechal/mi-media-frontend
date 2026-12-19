@@ -1,5 +1,6 @@
 import useSWR from 'swr';
 import { useTranslation } from 'react-i18next';
+import { Calculator, LoaderCircle } from 'lucide-react';
 import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { canAssign } from '../roles.js';
@@ -7,7 +8,8 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { invalidProps } from '../validation.js';
 import Field from './field.jsx';
 import PeriodsEditor from './periods-editor.jsx';
-import { ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS, stepsOf, today } from '../commissions.js';
+import { ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS, feeSuggestion, formatKm, formatMoney, stepsOf, today } from '../commissions.js';
+import { hasPoint, useRoute } from '../google-maps.js';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
@@ -16,12 +18,84 @@ const selectClass =
   'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300';
 const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 
+const nf = (lang, digits = 2) => new Intl.NumberFormat(lang === 'en' ? 'en-BE' : 'nl-BE', { maximumFractionDigits: digits });
+
+/**
+ * The fee the job suggests, from the person's rates: their hours, and the
+ * route from their address to the job and back. Filled in with a click,
+ * never by itself.
+ */
+function FeeSuggestion({ values, employee, destination, onUse }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const lang = i18n.language;
+  const travel = employee?.travel;
+  const fromHome = hasPoint(travel) ? travel : null;
+  const { route, failed } = useRoute(fromHome, destination);
+  if (!travel) return null;
+
+  const name = employee.name;
+  const routing = Boolean(fromHome && hasPoint(destination) && !route && !failed);
+  const suggestion = feeSuggestion({ periods: values.periods, meters: route?.meters ?? null, hourlyRate: travel.hourlyRate, kmRate: travel.kmRate });
+  const noRates = (travel.hourlyRate ?? null) === null && (travel.kmRate ?? null) === null;
+  // Why there are no travel costs in it, if there aren't
+  const travelNote =
+    (travel.kmRate ?? null) === null
+      ? null
+      : !fromHome
+        ? t('commissions.feeSuggestion.noAddress', { name })
+        : !hasPoint(destination)
+          ? t('commissions.feeSuggestion.noLocation')
+          : failed
+            ? t('commissions.feeSuggestion.noRoute')
+            : null;
+  const same = suggestion && Number(values.fee) === suggestion.fee && values.fee !== '';
+
+  return (
+    <div className="flex flex-wrap items-start gap-x-3 gap-y-2 rounded-item bg-neutral-50 p-3 text-sm admin-dark:bg-white/5">
+      <Calculator className="mt-0.5 size-4 shrink-0 text-gold-300" />
+      <div className="min-w-0 flex-1">
+        {noRates ? (
+          <p className="text-neutral-500 admin-dark:text-neutral-400">{t('commissions.feeSuggestion.noRates', { name })}</p>
+        ) : (
+          <>
+            <p className="font-semibold">
+              {suggestion ? t('commissions.feeSuggestion.title', { amount: formatMoney(suggestion.fee, lang) }) : t('commissions.feeSuggestion.empty')}
+              {routing && <LoaderCircle className="ml-2 inline size-3.5 animate-spin text-neutral-400" />}
+            </p>
+            {suggestion && (
+              <p className="text-xs text-neutral-500 admin-dark:text-neutral-400">
+                {[
+                  suggestion.hasWork && t('commissions.feeSuggestion.work', { hours: nf(lang).format(suggestion.hours), rate: formatMoney(travel.hourlyRate, lang), amount: formatMoney(suggestion.work, lang) }),
+                  suggestion.hasTravel && t('commissions.feeSuggestion.travel', { km: formatKm(suggestion.km, lang), rate: formatMoney(travel.kmRate, lang), amount: formatMoney(suggestion.travel, lang) }),
+                ]
+                  .filter(Boolean)
+                  .join(' + ')}
+              </p>
+            )}
+            {travelNote && <p className="text-xs text-amber-700 admin-dark:text-amber-300">{travelNote}</p>}
+          </>
+        )}
+      </div>
+      {suggestion && (
+        <button
+          type="button"
+          disabled={same || routing}
+          onClick={() => onUse(String(suggestion.fee))}
+          className="shrink-0 cursor-pointer rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold transition hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 admin-dark:border-neutral-600 admin-dark:hover:bg-white/10"
+        >
+          {same ? t('commissions.feeSuggestion.used') : t('commissions.feeSuggestion.use')}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /**
  * One assignment: what kind, who does it, status, price, and its days. On a
  * desktop the days get a column of their own, as high as the other one,
  * scrolling when there are more.
  */
-export default function AssignmentFields({ values, onChange, errors = {}, idPrefix = 'assignment' }) {
+export default function AssignmentFields({ values, onChange, errors = {}, idPrefix = 'assignment', destination = null }) {
   const { t } = useTranslation(ADMIN_NS);
   const { data: employees } = useSWR('commissions/employees', api.getAll);
   // Only administrators and managers put someone on a job
@@ -92,6 +166,14 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
             <input id={`${idPrefix}-fee`} {...invalidProps(`${idPrefix}-fee`, errors.fee)} type="number" min="0" step="0.01" value={values.fee} onChange={set('fee')} disabled={!assigns} className={`${inputClass} ${disabledClass}`} />
           </Field>
         </div>
+        {assigns && values.employeeId && (
+          <FeeSuggestion
+            values={values}
+            employee={employees?.find((employee) => String(employee.id) === String(values.employeeId))}
+            destination={destination}
+            onUse={(fee) => onChange({ ...values, fee })}
+          />
+        )}
         {assigns && values.fee !== '' && values.fee !== null && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id={`${idPrefix}-fee-paid`} label={t('commissions.fields.feePaidAt')} hint={t('commissions.feePaidHint')} error={errors.feePaidAt}>

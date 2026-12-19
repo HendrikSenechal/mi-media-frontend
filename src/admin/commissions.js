@@ -15,6 +15,14 @@ export const ASSIGNMENT_STEPS = {
 };
 export const stepsOf = (type) => ASSIGNMENT_STEPS[type] ?? ASSIGNMENT_STEPS.photo;
 export const CATEGORIES = ['corporate', 'event', 'wedding', 'nightlife', 'other'];
+// Each kind of shoot its colour (the calendar of your jobs)
+export const CATEGORY_COLOURS = {
+  corporate: '#0ea5e9',
+  event: '#10b981',
+  wedding: '#f43f5e',
+  nightlife: '#8b5cf6',
+  other: '#8a8a8a',
+};
 export const ASSIGNMENT_TYPES = ['photo', 'video', 'clips'];
 export const ASSIGNMENT_TYPE_ICONS = { photo: Camera, video: Video, clips: Clapperboard };
 
@@ -38,17 +46,6 @@ const STATUS_CLASSES = {
   cancelled: RED,
 };
 export const statusClass = (status) => STATUS_CLASSES[status] ?? GREY;
-
-// Each kind of commission its colour in the calendar: the item, and its dot
-// in the legend
-export const CATEGORY_CLASSES = {
-  corporate: { item: 'bg-sky-100 text-sky-900 hover:bg-sky-200 admin-dark:bg-sky-500/20 admin-dark:text-sky-100 admin-dark:hover:bg-sky-500/30', dot: 'bg-sky-500' },
-  event: { item: 'bg-amber-100 text-amber-900 hover:bg-amber-200 admin-dark:bg-amber-500/20 admin-dark:text-amber-100 admin-dark:hover:bg-amber-500/30', dot: 'bg-amber-500' },
-  wedding: { item: 'bg-pink-100 text-pink-900 hover:bg-pink-200 admin-dark:bg-pink-500/20 admin-dark:text-pink-100 admin-dark:hover:bg-pink-500/30', dot: 'bg-pink-500' },
-  nightlife: { item: 'bg-violet-100 text-violet-900 hover:bg-violet-200 admin-dark:bg-violet-500/25 admin-dark:text-violet-100 admin-dark:hover:bg-violet-500/35', dot: 'bg-violet-500' },
-  other: { item: 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200 admin-dark:bg-emerald-500/20 admin-dark:text-emerald-100 admin-dark:hover:bg-emerald-500/30', dot: 'bg-emerald-500' },
-};
-export const categoryClasses = (category) => CATEGORY_CLASSES[category] ?? CATEGORY_CLASSES.other;
 
 /** Where the payment is: open, invoiced or paid. */
 export const paymentOf = (commission) => (commission.paidAt ? 'paid' : commission.invoicedAt ? 'invoiced' : 'open');
@@ -225,4 +222,51 @@ export function commissionErrors(values) {
   if (!values.title.trim()) errors.title = 'commissions.errors.title';
   if (values.paidAt && values.invoicedAt && values.paidAt < values.invoicedAt) errors.paidAt = 'commissions.errors.paidBeforeInvoiced';
   return errors;
+}
+
+// ---- Travel and the suggested fee ----
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+/** The hours of a job: its days together (those with both times). */
+export function hoursOf(periods = []) {
+  const ms = periods.reduce((sum, { startAt, endAt }) => {
+    const length = startAt && endAt ? asDate(endAt) - asDate(startAt) : 0;
+    return sum + (length > 0 ? length : 0);
+  }, 0);
+  return round2(ms / 3600000);
+}
+
+/**
+ * The fee a job suggests: its hours at the person's hourly rate, plus the
+ * route there and back at their rate per kilometre. `meters`: the route one
+ * way, null without one (no address). Null when there's nothing to go on.
+ */
+export function feeSuggestion({ periods, meters, hourlyRate, kmRate }) {
+  const hours = hoursOf(periods);
+  const km = meters === null || meters === undefined ? null : Math.round(meters / 100) / 10;
+  const hasWork = hourlyRate !== null && hourlyRate !== undefined && hours > 0;
+  const hasTravel = kmRate !== null && kmRate !== undefined && km !== null;
+  if (!hasWork && !hasTravel) return null;
+  const work = hasWork ? round2(hours * hourlyRate) : 0;
+  const travel = hasTravel ? round2(2 * km * kmRate) : 0;
+  return { hours, km, work, travel, fee: round2(work + travel), hasWork, hasTravel };
+}
+
+/** "23,4 km" */
+export const formatKm = (km, lang) => `${new Intl.NumberFormat(lang === 'en' ? 'en-BE' : 'nl-BE', { maximumFractionDigits: 1 }).format(km)} km`;
+
+/** "1 u 05" / "35 min" */
+export function formatDrive(seconds) {
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} u ${String(minutes % 60).padStart(2, '0')}`;
+}
+
+// The calendar's colours per photographer (its -500 shades), for their
+// route on a map: their place in the list of who can do jobs
+const PHOTOGRAPHER_HEX = ['#0ea5e9', '#f59e0b', '#8b5cf6', '#10b981', '#f43f5e', '#6366f1', '#84cc16', '#ec4899', '#14b8a6', '#f97316'];
+export function photographerHex(employees, employeeId) {
+  const place = employees?.findIndex((member) => member.id === employeeId) ?? -1;
+  return PHOTOGRAPHER_HEX[(place >= 0 ? place : employeeId) % PHOTOGRAPHER_HEX.length];
 }

@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
+import { ListPager } from '../components/pagination.jsx';
+import { usePagedItems } from '../pagination.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, URGENCY_CLASSES, deliveryUrgency, formatDate, formatPeriod } from '../commissions.js';
@@ -31,6 +33,7 @@ function Deliveries() {
   const adminPath = useAdminPath();
   const [within, setWithin] = useState(7);
   const { data: items, error, isLoading } = useSWR(`commissions/deliveries?within=${within}`, api.getAll, { keepPreviousData: true });
+  const { items: pageItems, ...pager } = usePagedItems(items, within);
 
   return (
     <section className={card}>
@@ -65,7 +68,7 @@ function Deliveries() {
         <p className={`px-5 py-6 text-center text-sm ${muted}`}>{t('deliveries.empty', { count: within })}</p>
       ) : (
         <ul className="divide-y divide-neutral-100 admin-dark:divide-white/5">
-          {items.map((item) => {
+          {pageItems.map((item) => {
             const Icon = ASSIGNMENT_TYPE_ICONS[item.type];
             const urgency = deliveryUrgency(item.daysLeft, item.status);
             return (
@@ -99,6 +102,7 @@ function Deliveries() {
           })}
         </ul>
       )}
+      <ListPager {...pager} />
     </section>
   );
 }
@@ -108,6 +112,7 @@ function DoubleBookings() {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { data: items, error, isLoading } = useSWR('commissions/double-bookings', api.getAll);
+  const { items: pageItems, ...pager } = usePagedItems(items);
 
   const side = (job) => (
     <Link to={adminPath(`/commissies/${job.commissionId}`)} className="block rounded-item px-3 py-2 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
@@ -126,7 +131,7 @@ function DoubleBookings() {
         <p className={`px-5 py-6 text-center text-sm ${muted}`}>{t('doubleBookings.empty')}</p>
       ) : (
         <ul className="divide-y divide-neutral-100 admin-dark:divide-white/5">
-          {items.map((item) => (
+          {pageItems.map((item) => (
             <li key={`${item.first.assignmentId}-${item.first.startAt}-${item.second.assignmentId}-${item.second.startAt}`} className="px-2 py-3">
               <p className="flex items-center gap-2 px-3 pb-1 text-sm font-semibold text-red-700 admin-dark:text-red-300">
                 <AlertTriangle className="size-4" />
@@ -140,6 +145,7 @@ function DoubleBookings() {
           ))}
         </ul>
       )}
+      <ListPager {...pager} />
     </section>
   );
 }

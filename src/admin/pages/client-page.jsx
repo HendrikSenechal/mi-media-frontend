@@ -15,6 +15,8 @@ import { formatReceived, requestName } from '../requests.js';
 import { formatMoney, formatSpan, statusClass } from '../commissions.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
+import Pagination from '../components/pagination.jsx';
+import { usePage } from '../pagination.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -27,14 +29,19 @@ const linkClass = 'text-gold-200 underline-offset-2 hover:underline';
 function ClientCommissions({ clientId }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
-  const { data: commissions, error } = useSWR(`commissions?clientId=${clientId}`, api.getAll);
+  const { page, setPage, pageSize, onTotal } = usePage(clientId);
+  const { data, error } = useSWR(`commissions?clientId=${clientId}&page=${page}&limit=${pageSize}`, api.getPage, {
+    keepPreviousData: true,
+    onSuccess: (result) => onTotal(result.total),
+  });
+  const commissions = data?.items;
 
   return (
     <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">
           {t('commissions.title')}
-          {commissions?.length > 0 && <span className="ml-2 text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">{commissions.length}</span>}
+          {data?.total > 0 && <span className="ml-2 text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">{data.total}</span>}
         </h2>
         <Link to={`${adminPath('/commissies/nieuw')}?klant=${clientId}`} className="flex items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
           <Plus className="size-4" />
@@ -66,6 +73,11 @@ function ClientCommissions({ clientId }) {
           })}
         </ul>
       )}
+      {data?.total > pageSize && (
+        <div className="mt-3">
+          <Pagination page={page} total={data.total} setPage={setPage} pageSize={pageSize} />
+        </div>
+      )}
     </section>
   );
 }
@@ -74,13 +86,18 @@ function ClientCommissions({ clientId }) {
 function ClientRequests({ clientId }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
-  const { data: requests, error } = useSWR(`requests?clientId=${clientId}&status=all`, api.getAll);
+  const { page, setPage, pageSize, onTotal } = usePage(clientId);
+  const { data, error } = useSWR(`requests?clientId=${clientId}&status=all&page=${page}&limit=${pageSize}`, api.getPage, {
+    keepPreviousData: true,
+    onSuccess: (result) => onTotal(result.total),
+  });
+  const requests = data?.items;
 
   return (
     <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <h2 className="mb-3 text-lg font-bold">
         {t('requests.title')}
-        {requests?.length > 0 && <span className="ml-2 text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">{requests.length}</span>}
+        {data?.total > 0 && <span className="ml-2 text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">{data.total}</span>}
       </h2>
       <ErrorMessage error={error} />
       {!requests && !error && <Loader />}
@@ -109,6 +126,11 @@ function ClientRequests({ clientId }) {
             );
           })}
         </ul>
+      )}
+      {data?.total > pageSize && (
+        <div className="mt-3">
+          <Pagination page={page} total={data.total} setPage={setPage} pageSize={pageSize} />
+        </div>
       )}
     </section>
   );
@@ -261,8 +283,11 @@ export default function ClientPage() {
       </div>
 
       <ClientFormLink clientId={client.id} inactive={!client.isActive} />
-      <ClientCommissions clientId={client.id} />
-      <ClientRequests clientId={client.id} />
+      {/* Side by side on large screens, like the details and location above */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <ClientCommissions clientId={client.id} />
+        <ClientRequests clientId={client.id} />
+      </div>
     </div>
   );
 }

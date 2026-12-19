@@ -400,14 +400,15 @@
   },
   "requestForm": {
     "title": "Request your event",
-    "intro": "In two steps: first who you are, then your event. We'll get back to you as soon as we can.",
+    "intro": "In three steps: who you are, your company if you're asking for one, and your event. We'll get back to you as soon as we can.",
     "welcome": "Hello {{name}}",
-    "introKnown": "Your details are filled in. Check them and go to the next step to describe your event.",
+    "introKnown": "Your details are filled in. Check them and carry on to describe your event.",
     "invalidLink": "This link no longer works. Fill in your details below.",
     "loading": "Loading your details…",
     "steps": {
       "1": "Your details",
-      "2": "Your event"
+      "2": "Company",
+      "3": "Your event"
     },
     "asCompany": "I'm asking for a company",
     "next": "Next",

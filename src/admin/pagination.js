@@ -47,3 +47,19 @@ export function usePage(resetKey) {
 
   return { page, setPage: (next) => setState({ key, page: next }), pageSize, setPageSize, onTotal: setTotal };
 }
+
+/**
+ * A page of a list that's already loaded whole (short lists the API sends
+ * in one go): the rows to show, plus what <Pagination> needs.
+ */
+export function usePagedItems(items, resetKey = '') {
+  const { page, setPage, pageSize, setPageSize, onTotal } = usePage(resetKey);
+  const total = items?.length ?? 0;
+
+  useEffect(() => {
+    if (items) onTotal(total);
+  }, [items, total, onTotal]);
+
+  const start = (page - 1) * pageSize;
+  return { items: (items ?? []).slice(start, start + pageSize), page, setPage, pageSize, setPageSize, total };
+}

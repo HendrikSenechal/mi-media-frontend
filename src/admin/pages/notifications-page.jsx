@@ -4,6 +4,8 @@ import { BellRing, CalendarPlus, CalendarX, CheckCheck, CircleCheck, CircleX } f
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
+import { ListPager } from '../components/pagination.jsx';
+import { usePagedItems } from '../pagination.js';
 import { createdAt, formatAgo, notificationPath, notificationValues, useMarkRead, useNotifications } from '../notifications.js';
 
 const FILTERS = ['all', 'unread'];
@@ -17,6 +19,7 @@ export default function NotificationsPage() {
   const markRead = useMarkRead();
   const [filter, setFilter] = useState('all');
   const shown = filter === 'unread' ? items.filter((item) => !item.read) : items;
+  const { items: pageItems, ...pager } = usePagedItems(shown, filter);
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -57,33 +60,36 @@ export default function NotificationsPage() {
       </section>
 
       {shown.length ? (
-        <ul className="flex flex-col gap-1 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
-          {shown.map((item) => {
-            const Icon = TYPE_ICONS[item.type] ?? BellRing;
-            const values = notificationValues(item, i18n.resolvedLanguage);
-            return (
-              <li key={item.id}>
-                <Link
-                  to={adminPath(notificationPath(item))}
-                  onClick={() => !item.read && markRead(item.id)}
-                  className={`flex items-start gap-3 rounded-item px-3 py-3 transition hover:bg-neutral-100 admin-dark:hover:bg-white/5 ${item.read ? 'opacity-70' : ''}`}
-                >
-                  <span className="relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
-                    <Icon className="size-4 text-neutral-600 admin-dark:text-neutral-300" />
-                    {!item.read && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-(--admin-complement) ring-2 ring-white admin-dark:ring-neutral-800" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <span className={item.read ? 'font-medium' : 'font-bold'}>{t(`notifications.kinds.${item.type}.title`, values)}</span>
-                      <span className="text-xs text-neutral-500 admin-dark:text-neutral-400">{formatAgo(createdAt(item), i18n.resolvedLanguage)}</span>
+        <div className="flex flex-col gap-1 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+          <ul className="flex flex-col gap-1">
+            {pageItems.map((item) => {
+              const Icon = TYPE_ICONS[item.type] ?? BellRing;
+              const values = notificationValues(item, i18n.resolvedLanguage);
+              return (
+                <li key={item.id}>
+                  <Link
+                    to={adminPath(notificationPath(item))}
+                    onClick={() => !item.read && markRead(item.id)}
+                    className={`flex items-start gap-3 rounded-item px-3 py-3 transition hover:bg-neutral-100 admin-dark:hover:bg-white/5 ${item.read ? 'opacity-70' : ''}`}
+                  >
+                    <span className="relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
+                      <Icon className="size-4 text-neutral-600 admin-dark:text-neutral-300" />
+                      {!item.read && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-(--admin-complement) ring-2 ring-white admin-dark:ring-neutral-800" />}
                     </span>
-                    <span className="block text-sm text-neutral-600 admin-dark:text-neutral-300">{t(`notifications.kinds.${item.type}.body`, values)}</span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <span className={item.read ? 'font-medium' : 'font-bold'}>{t(`notifications.kinds.${item.type}.title`, values)}</span>
+                        <span className="text-xs text-neutral-500 admin-dark:text-neutral-400">{formatAgo(createdAt(item), i18n.resolvedLanguage)}</span>
+                      </span>
+                      <span className="block text-sm text-neutral-600 admin-dark:text-neutral-300">{t(`notifications.kinds.${item.type}.body`, values)}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <ListPager {...pager} className="px-1 pt-3 pb-1" />
+        </div>
       ) : (
         <p className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
           {filter === 'unread' ? t('notifications.empty') : t('notifications.none')}

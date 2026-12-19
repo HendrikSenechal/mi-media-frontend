@@ -5,6 +5,9 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
+import PushNudge from '../components/push-nudge.jsx';
+import { ListPager } from '../components/pagination.jsx';
+import { usePagedItems } from '../pagination.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, formatDate, formatPeriod } from '../commissions.js';
@@ -68,6 +71,7 @@ function JobRow({ job, onRespond, busy }) {
 }
 
 function Group({ title, Icon, jobs, ...props }) {
+  const { items, ...pager } = usePagedItems(jobs);
   if (!jobs.length) return null;
   return (
     <section className="overflow-hidden rounded-card bg-white shadow-sm admin-dark:bg-neutral-800">
@@ -77,10 +81,11 @@ function Group({ title, Icon, jobs, ...props }) {
         <span className={`font-normal ${muted}`}>({jobs.length})</span>
       </h2>
       <ul className="divide-y divide-neutral-100 admin-dark:divide-white/5">
-        {jobs.map((job) => (
+        {items.map((job) => (
           <JobRow key={job.id} job={job} {...props} />
         ))}
       </ul>
+      <ListPager {...pager} />
     </section>
   );
 }
@@ -105,6 +110,7 @@ export default function MyJobsPage() {
         <p className={`text-sm ${muted}`}>{t('myJobs.subtitle')}</p>
       </section>
 
+      <PushNudge />
       <ErrorMessage error={error || respondError} />
       {isLoading && !jobs ? (
         <Loader />

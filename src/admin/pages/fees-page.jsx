@@ -8,6 +8,8 @@ import ErrorMessage from '../components/error-message.jsx';
 import Field from '../components/field.jsx';
 import Figure from '../components/figure.jsx';
 import Loader from '../components/loader.jsx';
+import { ListPager } from '../components/pagination.jsx';
+import { usePagedItems } from '../pagination.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
@@ -33,6 +35,7 @@ function PersonCard({ person, busy, onPay }) {
   const money = (amount) => formatMoney(amount, i18n.language);
   const name = `${person.employee.name} ${person.employee.lastname}`.trim();
   const due = person.jobs.filter((job) => job.due);
+  const { items: jobs, ...pager } = usePagedItems(person.jobs, person.employee.id);
 
   return (
     <section className="overflow-hidden rounded-card bg-white shadow-sm admin-dark:bg-neutral-800">
@@ -51,7 +54,7 @@ function PersonCard({ person, busy, onPay }) {
         )}
       </header>
       <ul className="divide-y divide-neutral-100 admin-dark:divide-white/5">
-        {person.jobs.map((job) => (
+        {jobs.map((job) => (
           <li key={job.assignmentId} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
             <div className="min-w-0 flex-1">
               <Link to={adminPath(`/commissies/${job.commissionId}`)} className="block truncate font-medium underline-offset-2 hover:underline">
@@ -67,6 +70,7 @@ function PersonCard({ person, busy, onPay }) {
           </li>
         ))}
       </ul>
+      <ListPager {...pager} />
     </section>
   );
 }

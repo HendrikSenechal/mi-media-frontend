@@ -39,13 +39,17 @@
       "start": "Start",
       "work": "Work",
       "website": "Website",
+      "marketing": "Marketing",
       "extras": "Extras",
       "manage": "Manage"
     },
     "baco": "Baco counter",
     "darkMode": "Dark mode",
     "followUp": "Follow-up",
-    "fees": "Fees"
+    "fees": "Fees",
+    "social": "Social media",
+    "context": "Context",
+    "references": "Reference posts"
   },
   "login": {
     "title": "Welcome back",
@@ -495,7 +499,8 @@
       "zoom": "Zoom",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
-      "cropSave": "Save"
+      "cropSave": "Save",
+      "addressSaved": "Address saved"
     },
     "theme": "Theme",
     "themeHelp": "How the webapp looks. Your choice is saved with your account and only applies to the webapp, not the website.",
@@ -591,12 +596,22 @@
       "lastname": "Fill in a last name.",
       "email": "Fill in an email address.",
       "emailInvalid": "This is not a valid email address.",
-      "emailTaken": "This email address is already in use."
+      "emailTaken": "This email address is already in use.",
+      "rate": "Enter an amount of 0 or more."
     },
     "adminOnly": "Only administrators and managers can manage users.",
     "managerAdmin": "Managers can't change administrators",
     "managerDelete": "Managers can't delete managers or administrators",
-    "managerActive": "Managers can't deactivate other managers."
+    "managerActive": "Managers can't deactivate other managers.",
+    "address": "Address",
+    "addressHint": "Where they leave from for a job: for the route and travel costs.",
+    "clearAddress": "Clear address",
+    "hourlyRate": "Hourly rate",
+    "hourlyRateHint": "Per hour on a job, in euro",
+    "kmRate": "Per kilometre",
+    "kmRateHint": "Travel costs per km, there and back",
+    "perHour": "{{amount}}/h",
+    "perKm": "{{amount}}/km"
   },
   "status": {
     "title": "Service status",
@@ -609,11 +624,13 @@
     "lastUse": "Last real request: {{state}} at {{time}}",
     "kinds": {
       "database": "Database",
-      "storage": "Photo storage"
+      "storage": "Photo storage",
+      "maps": "Google Maps"
     },
     "jobs": {
       "write": "writes alt texts",
-      "translate": "translates (and stands in)"
+      "translate": "translates (and stands in)",
+      "maps": "maps, routes and kilometres"
     },
     "states": {
       "ok": "Working",
@@ -623,7 +640,9 @@
       "model": "Unknown model",
       "slow": "Too slow",
       "error": "Error",
-      "off": "Not set up"
+      "off": "Not set up",
+      "billing": "Billing off",
+      "checking": "Checking…"
     },
     "hints": {
       "overloaded": "The service is too busy right now; the AI helper then uses the next model.",
@@ -633,6 +652,14 @@
       "slow": "No answer within 10 seconds; the AI helper then uses the next model.",
       "error": "Something went wrong. Hover over this text for the error.",
       "off": "No API key is set on the server."
+    },
+    "mapsHints": {
+      "billing": "No active billing account is linked to the Google Cloud project. Check Billing in Google Cloud.",
+      "limit": "The daily limit (quota) in Google Cloud has been reached. It works again tomorrow, or raise the limit.",
+      "key": "Google refuses the key: is VITE_GOOGLE_MAPS_API_KEY right, is this website among the allowed websites and is the Routes API on?",
+      "slow": "No answer from Google within 10 seconds.",
+      "error": "Something went wrong. Hover over this text for the error.",
+      "off": "No VITE_GOOGLE_MAPS_API_KEY is set for the webapp."
     }
   },
   "aiStyle": {
@@ -791,7 +818,6 @@
   },
   "formLink": {
     "title": "Request form",
-    "help": "This client's own link: their details are filled in, they only describe their event. What they send shows up here with their requests.",
     "inactive": "This client is inactive: their link doesn't work. Make the client active again to use it.",
     "copy": "Copy link",
     "copied": "Copied",
@@ -923,7 +949,7 @@
     "doneHint": "A confirmed commission finishes by itself once every assignment is delivered.",
     "list": "Overview",
     "calendar": "Calendar",
-    "calendarSubtitle": "Every assignment on its days, in the colour of the commission's kind.",
+    "calendarSubtitle": "Every assignment on its days, in the colour of who does it. Click a day for a new commission.",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "thisMonth": "Today",
@@ -955,6 +981,22 @@
       "video_other": "{{count}} videos",
       "clips_one": "{{count}} clip",
       "clips_other": "{{count}} clips"
+    },
+    "calendarRequest": "Request",
+    "calendarRequests": "Requests (no commission yet)",
+    "calendarLegend": "Who has which colour",
+    "newOnDay": "New commission on {{date}}",
+    "feeSuggestion": {
+      "title": "Suggested: {{amount}}",
+      "empty": "No suggestion yet",
+      "work": "{{hours}} h × {{rate}} = {{amount}}",
+      "travel": "2 × {{km}} × {{rate}} = {{amount}}",
+      "use": "Fill in",
+      "used": "Filled in",
+      "noRates": "{{name}} has no hourly rate or km rate yet. Set them in Users.",
+      "noAddress": "{{name}} has no address yet: without travel costs.",
+      "noLocation": "No location yet: without travel costs.",
+      "noRoute": "No route found: without travel costs."
     }
   },
   "pwa": {
@@ -1020,8 +1062,6 @@
     "accept": "Available",
     "decline": "Not available",
     "declineConfirm": "Not available for “{{title}}”? Whoever asked you is notified and finds someone else.",
-    "withdrawConfirm": "Withdraw from “{{title}}” after all? Whoever asked you is notified and finds someone else.",
-    "withdraw": "Not available after all? Withdraw",
     "waitingBadge": "Waiting for your answer",
     "acceptedBadge": "Confirmed",
     "askedBy": "{{name}} asks whether you can do this job.",
@@ -1035,7 +1075,19 @@
     "waitingCount_other": "{{count}} jobs waiting for your answer",
     "fee": "Your fee: {{amount}}",
     "feePaid": "Paid on {{date}}",
-    "feeOpen": "Not paid yet"
+    "feeOpen": "Not paid yet",
+    "list": "Overview",
+    "calendar": "Calendar",
+    "calendarTitle": "My calendar",
+    "calendarSubtitle": "Your jobs on their days, in the colour of the kind of shoot: filled once you confirmed, striped while you are still asked.",
+    "deliver": "Deliver",
+    "nothingThisMonth": "No jobs this month.",
+    "looks": {
+      "waiting": "Requested",
+      "planned": "Confirmed",
+      "cancelled": "Cancelled",
+      "delivery": "Delivery date"
+    }
   },
   "pagination": {
     "label": "Pagination",
@@ -1166,5 +1218,250 @@
     "markPaid": "Paid",
     "payConfirm_one": "Mark the fee of {{amount}} to {{name}} as paid on {{date}}?",
     "payConfirm_other": "Mark {{count}} fees, {{amount}} together, to {{name}} as paid on {{date}}?"
+  },
+  "maps": {
+    "unavailable": "The map can't load right now.",
+    "routesTitle": "Route from their address",
+    "travelCost": "{{amount}} travel costs",
+    "noRoute": "No route found",
+    "noAddress": "No address yet"
+  },
+  "social": {
+    "pageTitle": "Social media",
+    "list": "Overview",
+    "calendar": "Calendar",
+    "subtitle": "The posts planned for our channels. The colour says what a post is, the fill how far along it is.",
+    "calendarSubtitle": "Every post on its day. Click a day to plan a post on it.",
+    "add": "Add post",
+    "save": "Save",
+    "createTitle": "New post",
+    "editTitle": "Edit post",
+    "createdBy": "Added by {{name}} on {{date}}",
+    "title": "Title",
+    "titlePlaceholder": "e.g. Club Volta aftermovie",
+    "plannedAt": "Date and time",
+    "status": "Status",
+    "type": "Kind of post",
+    "platformsLabel": "Channels",
+    "caption": "Text",
+    "captionPlaceholder": "The text that goes with the post, with hashtags",
+    "captionCount": "{{count}} / {{limit}} characters ({{platform}} limit)",
+    "captionTooLong": "Too long for {{platform}}: shorten the text or leave that channel out.",
+    "notes": "Notes",
+    "notesHint": "For the team, not posted: which photo, who prepares it…",
+    "noCaption": "No text yet",
+    "search": "Search title and text",
+    "when": "When",
+    "whens": {
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "all": "All"
+    },
+    "allStatuses": "All statuses",
+    "allPlatforms": "All channels",
+    "allTypes": "All kinds",
+    "noneFiltered": "No posts match.",
+    "empty": {
+      "upcoming": "Nothing planned yet. Add a post or click a day in the calendar.",
+      "past": "No past posts yet.",
+      "all": "No posts yet."
+    },
+    "nothingThisMonth": "Nothing planned this month.",
+    "newOnDay": "New post on {{date}}",
+    "deleteConfirm": "Delete the post \"{{title}}\"?",
+    "legendTypes": "Colour per kind of post",
+    "legendStatuses": "Fill per status",
+    "statuses": {
+      "suggested": "Suggestion",
+      "draft": "Draft",
+      "confirmed": "Confirmed"
+    },
+    "types": {
+      "photo": "Photo",
+      "carousel": "Carousel",
+      "video": "Video / reel",
+      "story": "Story",
+      "text": "Text"
+    },
+    "platforms": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "linkedin": "LinkedIn",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "pinterest": "Pinterest",
+      "google": "Google Business"
+    },
+    "errors": {
+      "title": "Give the post a title.",
+      "platforms": "Choose at least one channel.",
+      "plannedAt": "Choose a date and time."
+    },
+    "planner": {
+      "title": "Suggested by the content planner",
+      "mark": "Suggested by the content planner",
+      "photos": "Photos",
+      "score": "score {{score}}",
+      "album": "Album",
+      "context": "Based on",
+      "model": "Models"
+    }
+  },
+  "context": {
+    "pageTitle": "Context",
+    "subtitle": "What the planner knows: AI agents regularly look for news, events and what the platforms' algorithms reward, and score how much it matters to us. With the fixed calendar and your own items, this is the basis for a suggested planning.",
+    "add": "Own item",
+    "createTitle": "Add your own context",
+    "editTitle": "Change your own context",
+    "manualHint": "Something the agents can't know: a client's anniversary, a campaign, a quiet month…",
+    "deleteConfirm": "Delete \"{{title}}\"?",
+    "tabs": {
+      "news": "News",
+      "events": "Events",
+      "platforms": "Algorithms",
+      "calendar": "Calendar",
+      "manual": "Own items"
+    },
+    "agents": {
+      "news": "News agent",
+      "events": "Events agent",
+      "platforms": "Algorithm agent"
+    },
+    "run": {
+      "running": "Searching the web and scoring what it finds… (usually under a minute)",
+      "never": "Hasn't searched yet.",
+      "last_one": "Last searched {{when}}: {{found}} found, {{count}} new",
+      "last_other": "Last searched {{when}}: {{found}} found, {{count}} new",
+      "failed": "Search failed on {{when}}, tries again soon",
+      "next": "next time {{when}}",
+      "manualOnly": "only searches when you ask",
+      "now": "Search now",
+      "busy": "Searching…",
+      "model": "Searched and scored by {{model}}"
+    },
+    "search": "Search title or summary",
+    "show": "Show",
+    "shows": {
+      "current": "Current",
+      "dismissed": "Hidden",
+      "all": "All"
+    },
+    "minRelevance": "Relevance",
+    "minRelevances": {
+      "0": "Any relevance",
+      "40": "Useful (40+)",
+      "70": "Important (70+)"
+    },
+    "bands": {
+      "high": "Certainly do something with it",
+      "useful": "Useful",
+      "background": "Background",
+      "low": "Hardly relevant"
+    },
+    "niches": {
+      "event": "Event",
+      "corporate": "Corporate",
+      "nightlife": "Nightlife",
+      "wedding": "Wedding",
+      "general": "General"
+    },
+    "kinds": {
+      "holiday": "Holiday",
+      "day": "Theme day",
+      "season": "Season",
+      "own": "Own"
+    },
+    "until": "usable until {{date}}",
+    "pinned": "Pinned",
+    "pin": "Pin: always in the planning",
+    "unpin": "Unpin",
+    "dismiss": "Hide: not in the planning",
+    "restore": "Restore",
+    "edit": "Edit",
+    "noneFiltered": "Nothing found with these filters.",
+    "empty": {
+      "news": "No news yet. Click \"Search now\" or wait for the agent to search on its own.",
+      "events": "No events yet. Click \"Search now\" or wait for the agent to search on its own.",
+      "platforms": "No algorithm tips yet. Click \"Search now\" or wait for the agent to search on its own.",
+      "manual": "No own items yet. Add what the agents can't know."
+    },
+    "calendarHint": "Belgian and Flemish holidays, theme days and seasons for the coming year, worked out again every year, with your own items that have a date.",
+    "undated": "Without a date",
+    "fields": {
+      "title": "Title",
+      "titlePlaceholder": "e.g. Club Vaag turns 10",
+      "summary": "What and why",
+      "summaryHint": "What the planner should know, and what we can do with it.",
+      "eventDate": "Date (optional)",
+      "yearly": "Comes back every year",
+      "relevantUntil": "Usable until (optional)",
+      "relevantUntilHint": "After that it's left out of the planning.",
+      "relevance": "Relevance",
+      "niches": "About",
+      "nichesHint": "Nothing chosen: general.",
+      "platforms": "Best channels (optional)"
+    },
+    "errors": {
+      "title": "Give the item a title.",
+      "yearlyDate": "A yearly item needs a date.",
+      "until": "Usable until must be after the date."
+    }
+  },
+  "references": {
+    "pageTitle": "Reference posts",
+    "subtitle": "Posts per platform whose text we like, ours or others'. The AI that writes the texts of suggested posts gets the active ones as examples of our tone.",
+    "add": "Add reference",
+    "createTitle": "Add a reference post",
+    "editTitle": "Change a reference post",
+    "dialogHint": "Paste the text as it was posted, with emoji and hashtags.",
+    "deleteConfirm": "Delete this reference post?",
+    "untitled": "Untitled",
+    "forAi": "For the AI",
+    "activeHint": "On: the AI gets this post as an example",
+    "ownPost": "Our post",
+    "otherPost": "From another account",
+    "characters_one": "{{count}} character",
+    "characters_other": "{{count}} characters",
+    "view": "View",
+    "search": "Search title, text or notes",
+    "noneFiltered": "Nothing found.",
+    "empty": "No reference posts for {{platform}} yet. Add posts whose tone you like.",
+    "aiCount_one": "The AI gets {{count}} post as an example for {{platform}} (the newest 15 active).",
+    "aiCount_other": "The AI gets {{count}} posts as examples for {{platform}} (the newest 15 active).",
+    "fields": {
+      "platform": "Platform",
+      "caption": "Text",
+      "captionPlaceholder": "The post's text, as posted",
+      "title": "Title (optional)",
+      "titlePlaceholder": "e.g. Aftermovie Club Volta",
+      "url": "Link (optional)",
+      "contentType": "Kind of post (optional)",
+      "notes": "What is good about it?",
+      "notesHint": "e.g. short first line, one question to the follower, three hashtags",
+      "own": "Our own post (otherwise: from another account, for inspiration)",
+      "active": "Give to the AI as an example"
+    },
+    "errors": {
+      "caption": "Paste the post's text.",
+      "url": "This is not a valid link."
+    }
+  },
+  "install": {
+    "title": "The app on this device",
+    "button": "Install",
+    "dismiss": "Hide",
+    "states": {
+      "installed": "Snap is on this device. Open it from your home screen.",
+      "offered": "Put Snap on your phone or computer as an app, with its own icon and push notifications.",
+      "ios": "Put Snap on your home screen: on an iPhone, push notifications only work in the app.",
+      "manual": "Open your browser menu and choose \"Install app\" or \"Add to Home screen\"."
+    },
+    "ios": {
+      "share": "In Safari, tap Share at the bottom",
+      "add": "Choose \"Add to Home Screen\"",
+      "open": "Open Snap from your home screen and turn on push notifications below"
+    },
+    "nudge": "Get a notification on your phone as soon as you are asked for a shoot.",
+    "nudgeLink": "Turn on push notifications"
   }
 }

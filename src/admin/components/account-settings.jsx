@@ -7,6 +7,7 @@ import * as api from '../api/index.js';
 import ErrorMessage from './error-message.jsx';
 import UserAvatar from './user-avatar.jsx';
 import AvatarCropDialog from './avatar-crop-dialog.jsx';
+import HomeAddressField from './home-address-field.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { dangerClass } from '../buttons.js';
 
@@ -279,6 +280,42 @@ function AvatarForm({ user }) {
 }
 
 /** Account card on the settings screen: picture, name and email, and a new password. */
+/**
+ * Where you leave from for a job, for its route and travel costs. Saved as
+ * soon as it's picked or cleared.
+ */
+function HomeAddressForm({ user }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const { mutate } = useSWRConfig();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [saved, setSaved] = useState(false);
+  const value = { address: user.address ?? null, latitude: user.latitude ?? null, longitude: user.longitude ?? null };
+
+  const save = async (home) => {
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    try {
+      const updated = await api.patch('users', { arg: { id: 'me/profile', ...home } });
+      await mutate('users/me', updated, { revalidate: false });
+      setSaved(true);
+    } catch (err) {
+      setError(apiError(err, {}));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-neutral-200 pt-6 admin-dark:border-neutral-700">
+      {error && <ErrorMessage error={error} />}
+      <HomeAddressField id="account-address" value={value} onChange={save} disabled={busy} />
+      {saved && !busy && <Saved>{t('settings.account.addressSaved')}</Saved>}
+    </div>
+  );
+}
+
 export default function AccountSettings({ user }) {
   const { t } = useTranslation(ADMIN_NS);
 
@@ -292,7 +329,10 @@ export default function AccountSettings({ user }) {
       <AvatarForm user={user} />
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
-        <ProfileForm user={user} />
+        <div className="flex flex-col gap-6">
+          <ProfileForm user={user} />
+          <HomeAddressForm user={user} />
+        </div>
         <div className="border-t border-neutral-200 admin-dark:border-neutral-700 pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
           <PasswordForm />
         </div>

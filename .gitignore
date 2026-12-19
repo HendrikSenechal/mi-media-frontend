@@ -28,3 +28,7 @@ dist-ssr
 
 # The PWA plugin's service worker in dev
 dev-dist
+
+# Env files: never in git, not even examples or the production build's settings
+.env*
+**/.env*

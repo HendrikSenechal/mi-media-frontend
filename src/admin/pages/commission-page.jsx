@@ -24,6 +24,7 @@ import {
   newPeriod,
   paymentOf,
   periodsFromRequest,
+  photographerHex,
   statusClass,
   stepsOf,
   URGENCY_CLASSES,
@@ -33,7 +34,7 @@ import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
 
 // Leaflet only loads with this screen
-const ClientMap = lazy(() => import('../components/client-map.jsx'));
+const RouteMap = lazy(() => import('../components/route-map.jsx'));
 
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
@@ -333,12 +334,36 @@ function NewAssignmentForm({ commission, request, onDone }) {
         </div>
       </div>
       {error && <ErrorMessage error={error} />}
-      <AssignmentFields values={values} onChange={setValues} errors={errors} idPrefix="new-assignment" />
+      <AssignmentFields values={values} onChange={setValues} errors={errors} idPrefix="new-assignment" destination={commission.location} />
     </form>
   );
 }
 
 /** One commission: its details and assignments. */
+/**
+ * Who goes to the commission, for its map: each person on a job that isn't
+ * cancelled, once. Without their travel data (editors) nobody: home
+ * addresses are for those who set fees.
+ */
+function travellersOf(commission, employees) {
+  const travellers = [];
+  const missing = [];
+  const seen = new Set();
+  for (const { employee, status } of commission.assignments) {
+    if (!employee || status === 'cancelled' || seen.has(employee.id)) continue;
+    seen.add(employee.id);
+    const option = employees?.find((e) => e.id === employee.id);
+    if (!option?.travel) continue;
+    const name = `${employee.name} ${employee.lastname}`;
+    if (hasPoint(option.travel)) {
+      travellers.push({ id: employee.id, name, colour: photographerHex(employees, employee.id), from: option.travel, kmRate: option.travel.kmRate });
+    } else {
+      missing.push(name);
+    }
+  }
+  return { travellers, missing };
+}
+
 export default function CommissionPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const confirm = useConfirm();
@@ -347,6 +372,8 @@ export default function CommissionPage() {
   const navigate = useNavigate();
   const { mutate } = useSWRConfig();
   const { data: commission, error } = useSWR(`commissions/${id}`, api.getById);
+  // With their addresses and rates for administrators and managers: the routes
+  const { data: employees } = useSWR('commissions/employees', api.getAll);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState(null);
   // A new assignment being filled in, below the others
@@ -456,7 +483,7 @@ export default function CommissionPage() {
           </div>
           {hasPoint(commission.location) && (
             <Suspense fallback={<div className="h-64 animate-pulse rounded-item bg-neutral-100 admin-dark:bg-neutral-900 lg:h-full" />}>
-              <ClientMap latitude={commission.location.latitude} longitude={commission.location.longitude} className="h-64 w-full overflow-hidden rounded-item lg:h-full lg:min-h-72" />
+              <RouteMap destination={commission.location} {...travellersOf(commission, employees)} className="h-full min-h-72 w-full" />
             </Suspense>
           )}
         </div>

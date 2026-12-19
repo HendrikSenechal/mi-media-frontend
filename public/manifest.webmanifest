@@ -1,17 +1,32 @@
 {
   "id": "/nl/dashboard",
-  "name": "Mirco Photo Beheer",
-  "short_name": "Mirco Beheer",
-  "description": "Aanvragen, klanten, commissies en de website van Mirco Photo.",
+  "name": "Snap",
+  "short_name": "Snap",
+  "description": "Aanvragen, opdrachten, klanten en commissies van Mi Media.",
   "lang": "nl",
   "start_url": "/nl/dashboard",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f5f5f5",
-  "theme_color": "#000000",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "icons": [
-    { "src": "/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

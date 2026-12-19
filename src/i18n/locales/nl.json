@@ -400,14 +400,15 @@
   },
   "requestForm": {
     "title": "Je evenement aanvragen",
-    "intro": "In twee stappen: eerst wie je bent, dan je evenement. We nemen zo snel mogelijk contact met je op.",
+    "intro": "In drie stappen: wie je bent, je bedrijf als je voor een bedrijf aanvraagt, en je evenement. We nemen zo snel mogelijk contact met je op.",
     "welcome": "Hallo {{name}}",
-    "introKnown": "Je gegevens staan al klaar. Kijk ze even na en ga naar de volgende stap om je evenement te beschrijven.",
+    "introKnown": "Je gegevens staan al klaar. Kijk ze even na en ga verder om je evenement te beschrijven.",
     "invalidLink": "Deze link werkt niet meer. Vul je gegevens hieronder zelf in.",
     "loading": "Je gegevens laden…",
     "steps": {
       "1": "Jouw gegevens",
-      "2": "Je evenement"
+      "2": "Bedrijf",
+      "3": "Je evenement"
     },
     "asCompany": "Ik vraag aan voor een bedrijf",
     "next": "Volgende",

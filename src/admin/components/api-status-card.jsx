@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import useSWR from 'swr';
-import { Bot, Database, HardDrive, LoaderCircle, RefreshCw } from 'lucide-react';
+import { Bot, Database, HardDrive, LoaderCircle, Map as MapIcon, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { ADMIN_NS } from '../i18n/index.js';
+import { checkMaps } from '../google-maps.js';
 import ErrorMessage from './error-message.jsx';
 
 // The dot per state: green works, amber busy, red needs attention, grey off
@@ -14,23 +15,29 @@ const DOTS = {
   slow: 'bg-amber-500',
   limit: 'bg-orange-500',
   key: 'bg-red-500',
+  billing: 'bg-red-500',
   model: 'bg-red-500',
   error: 'bg-red-500',
   off: 'bg-neutral-400',
+  checking: 'bg-neutral-300',
 };
-const ICONS = { database: Database, storage: HardDrive, ai: Bot };
+const ICONS = { database: Database, storage: HardDrive, ai: Bot, maps: MapIcon };
 
 /**
  * Whether the services the website depends on work: the database, the
  * photo storage and each AI model (overloaded, out of its free limit, wrong
- * key...). Administrators only, like the route behind it; on the dashboard
- * and in settings. The backend checks at most once a minute.
+ * key...), plus Google Maps, which this browser tests itself (its key only
+ * works on our own websites). Administrators only, like the route behind
+ * it; on the dashboard and in settings. Both check at most once a minute.
  */
 export default function ApiStatusCard() {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const { user } = useAuth();
   const admin = user?.role === 'ADMINISTRATOR';
   const { data, error, isLoading, mutate } = useSWR(admin ? 'status' : null, api.getById, {
+    revalidateOnFocus: false,
+  });
+  const { data: maps, mutate: mutateMaps } = useSWR(admin ? 'maps-status' : null, () => checkMaps(), {
     revalidateOnFocus: false,
   });
   const [refreshing, setRefreshing] = useState(false);
@@ -42,13 +49,14 @@ export default function ApiStatusCard() {
   const refresh = async () => {
     setRefreshing(true);
     try {
-      await mutate(api.getById('status?refresh=true'), { revalidate: false });
+      await Promise.all([mutate(api.getById('status?refresh=true'), { revalidate: false }), mutateMaps(checkMaps(true), { revalidate: false })]);
     } finally {
       setRefreshing(false);
     }
   };
 
   const busy = isLoading || refreshing;
+  const services = data ? [...data.services, { key: 'maps', kind: 'maps', job: 'maps', ...(maps ?? { status: 'checking' }) }] : [];
 
   return (
     <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
@@ -76,7 +84,7 @@ export default function ApiStatusCard() {
 
       {data && (
         <ul className="flex flex-col divide-y divide-neutral-100 admin-dark:divide-neutral-700">
-          {data.services.map((service) => {
+          {services.map((service) => {
             const Icon = ICONS[service.kind] ?? Bot;
             const title = service.kind === 'ai' ? `${service.name} · ${service.model}` : t(`status.kinds.${service.kind}`);
             return (
@@ -89,9 +97,9 @@ export default function ApiStatusCard() {
                       <span className="ml-2 text-xs font-normal text-neutral-500 admin-dark:text-neutral-400">{t(`status.jobs.${service.job}`)}</span>
                     )}
                   </p>
-                  {service.status !== 'ok' && (
+                  {service.status !== 'ok' && service.status !== 'checking' && (
                     <p className="text-xs text-neutral-500 admin-dark:text-neutral-400" title={service.message}>
-                      {t(`status.hints.${service.status}`)}
+                      {t(`status.${service.kind === 'maps' ? 'mapsHints' : 'hints'}.${service.status}`)}
                     </p>
                   )}
                   {service.lastUse && (

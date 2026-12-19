@@ -32,9 +32,9 @@ export function startWebappPwa(forPush = false) {
 
   addToHead('link', { rel: 'manifest', href: '/manifest.webmanifest' });
   addToHead('link', { rel: 'apple-touch-icon', href: '/pwa/apple-touch-icon.png' });
-  addToHead('meta', { name: 'theme-color', content: '#000000' });
+  addToHead('meta', { name: 'theme-color', content: '#0a0a0a' });
   addToHead('meta', { name: 'mobile-web-app-capable', content: 'yes' });
-  addToHead('meta', { name: 'apple-mobile-web-app-title', content: 'Mirco Beheer' });
+  addToHead('meta', { name: 'apple-mobile-web-app-title', content: 'Snap' });
 
   if (!('serviceWorker' in navigator)) return;
   import('virtual:pwa-register').then(({ registerSW }) => {
@@ -63,3 +63,45 @@ export const isUpdateReady = () => updateReady;
 
 /** Switches to the new version and reloads. */
 export const applyUpdate = () => updateServiceWorker?.(true);
+
+// Installing the app. Chrome and Edge (Android, computer) offer it with a
+// prompt the page may show on a click; Safari on an iPhone has no prompt:
+// there it's Share > Add to Home Screen, which push notifications need.
+let installPrompt = null;
+const installListeners = new Set();
+const installChanged = () => installListeners.forEach((listener) => listener());
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    installChanged();
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    installChanged();
+  });
+}
+
+/** Whether this is the installed app (opened from the home screen). */
+export const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+/** An iPhone or iPad (an iPad says it's a Mac, but has touch). */
+export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/** For useSyncExternalStore: whether the browser offers to install. */
+export const subscribeToInstall = (listener) => {
+  installListeners.add(listener);
+  return () => installListeners.delete(listener);
+};
+export const canInstall = () => installPrompt !== null;
+
+/** Shows the browser's install prompt; whether it was installed. */
+export async function install() {
+  if (!installPrompt) return false;
+  const prompt = installPrompt;
+  installPrompt = null;
+  await prompt.prompt();
+  const { outcome } = await prompt.userChoice;
+  installChanged();
+  return outcome === 'accepted';
+}

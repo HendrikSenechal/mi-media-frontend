@@ -32,6 +32,16 @@ function pageNumbers(page, pageCount) {
 const buttonClass =
   'flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-full px-2 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent';
 
+/** Pagination under a list in a card, above a thin line; nothing for a single page. */
+export function ListPager({ className = 'px-3 py-3', ...pager }) {
+  if (pager.total <= pager.pageSize) return null;
+  return (
+    <div className={`border-t border-neutral-100 admin-dark:border-white/5 ${className}`}>
+      <Pagination {...pager} />
+    </div>
+  );
+}
+
 /** "21–40 van 57" with previous, page numbers and next; nothing for a single page. */
 export default function Pagination({ page, total, setPage, pageSize = PAGE_SIZE }) {
   const { t } = useTranslation(ADMIN_NS);

@@ -74,6 +74,10 @@ const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import('./admin/pages/my-jobs-page.jsx')).default }),
                   },
                   {
+                    path: 'opdrachten/kalender',
+                    lazy: async () => ({ Component: (await import('./admin/pages/my-jobs-calendar-page.jsx')).default }),
+                  },
+                  {
                     path: 'opdrachten/:id',
                     lazy: async () => ({ Component: (await import('./admin/pages/my-job-page.jsx')).default }),
                   },
@@ -107,6 +111,22 @@ const router = createBrowserRouter([
                   {
                     path: 'commissies',
                     lazy: async () => ({ Component: (await import('./admin/pages/commissions-page.jsx')).default }),
+                  },
+                  {
+                    path: 'sociale-media',
+                    lazy: async () => ({ Component: (await import('./admin/pages/social-page.jsx')).default }),
+                  },
+                  {
+                    path: 'referenties',
+                    lazy: async () => ({ Component: (await import('./admin/pages/references-page.jsx')).default }),
+                  },
+                  {
+                    path: 'context',
+                    lazy: async () => ({ Component: (await import('./admin/pages/context-page.jsx')).default }),
+                  },
+                  {
+                    path: 'sociale-media/kalender',
+                    lazy: async () => ({ Component: (await import('./admin/pages/social-calendar-page.jsx')).default }),
                   },
                   {
                     path: 'commissies/kalender',

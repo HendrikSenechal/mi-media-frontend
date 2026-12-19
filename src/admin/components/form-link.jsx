@@ -70,7 +70,7 @@ export default function ClientFormLink({ clientId, inactive }) {
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{t('formLink.title')}</h2>
-          <p className={`max-w-2xl text-sm ${muted}`}>{t(inactive ? 'formLink.inactive' : 'formLink.help')}</p>
+          {inactive && <p className={`max-w-2xl text-sm ${muted}`}>{t('formLink.inactive')}</p>}
         </div>
         {data && (
           <button type="button" onClick={renew} disabled={renewing} className={secondaryClass}>

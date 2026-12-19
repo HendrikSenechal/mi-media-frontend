@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import HomeAddressField from '../components/home-address-field.jsx';
+import { formatMoney } from '../commissions.js';
 import useSWR, { useSWRConfig } from 'swr';
 import { KeyRound, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +15,8 @@ import { ROLES, canManageUsers } from '../roles.js';
 import { invalidProps, isEmail, useFieldErrors } from '../validation.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
+import { ListPager, PageSizeSelect } from '../components/pagination.jsx';
+import { usePagedItems } from '../pagination.js';
 
 const MIN_PASSWORD = 8;
 
@@ -41,6 +45,10 @@ function userErrors(values, creating) {
   if (!values.email.trim()) errors.email = 'users.errors.email';
   else if (!isEmail(values.email)) errors.email = 'users.errors.emailInvalid';
   if (creating && values.password.length < MIN_PASSWORD) errors.password = ['users.errors.passwordLength', { count: MIN_PASSWORD }];
+  for (const key of ['hourlyRate', 'kmRate']) {
+    const value = values[key];
+    if (value !== '' && !(Number(value) >= 0)) errors[key] = 'users.errors.rate';
+  }
   return errors;
 }
 
@@ -105,6 +113,9 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
     role: user?.role ?? 'EDITOR',
     active: user?.active ?? true,
     password: '',
+    home: { address: user?.address ?? null, latitude: user?.latitude ?? null, longitude: user?.longitude ?? null },
+    hourlyRate: user?.hourlyRate ?? '',
+    kmRate: user?.kmRate ?? '',
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -119,7 +130,16 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
     setSaving(true);
     setError(null);
     try {
-      const { password, ...details } = values;
+      const { password, home, hourlyRate, kmRate, ...rest } = values;
+      // Where they leave from and what they get: for the route and the fee
+      const details = {
+        ...rest,
+        address: home.address,
+        latitude: home.latitude,
+        longitude: home.longitude,
+        hourlyRate: hourlyRate === '' ? null : Number(hourlyRate),
+        kmRate: kmRate === '' ? null : Number(kmRate),
+      };
       if (creating) await api.post('users', { arg: { ...details, active: undefined, password } });
       else await api.patch('users', { arg: { id: user.id, ...details } });
       await onSaved();
@@ -151,6 +171,16 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
           ))}
         </select>
       </Field>
+      <HomeAddressField id="user-address" value={values.home} onChange={(home) => setValues((v) => ({ ...v, home }))} disabled={saving} />
+      {/* What they get, for the suggested fee of their jobs */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="user-hourly" label={t('users.hourlyRate')} hint={t('users.hourlyRateHint')} error={errors.hourlyRate}>
+          <input id="user-hourly" {...invalidProps('user-hourly', errors.hourlyRate)} type="number" min="0" step="0.01" value={values.hourlyRate} onChange={set('hourlyRate')} className={inputClass} />
+        </Field>
+        <Field id="user-km" label={t('users.kmRate')} hint={t('users.kmRateHint')} error={errors.kmRate}>
+          <input id="user-km" {...invalidProps('user-km', errors.kmRate)} type="number" min="0" step="0.01" value={values.kmRate} onChange={set('kmRate')} className={inputClass} />
+        </Field>
+      </div>
       {creating ? (
         <Field id="user-password" label={t('users.password')} hint={t('users.passwordHint', { count: MIN_PASSWORD })} error={errors.password}>
           <input id="user-password" {...invalidProps('user-password', errors.password)} type="password" value={values.password} onChange={set('password')} autoComplete="new-password" className={inputClass} />
@@ -226,7 +256,7 @@ function PasswordDialog({ user, onClose }) {
  * checks the same).
  */
 export default function UsersPage() {
-  const { t } = useTranslation(ADMIN_NS);
+  const { t, i18n } = useTranslation(ADMIN_NS);
   const confirm = useConfirm();
   const { user: me } = useAuth();
   const manager = me?.role === 'MANAGER';
@@ -238,6 +268,7 @@ export default function UsersPage() {
   const [dialog, setDialog] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const { items: pageUsers, setPageSize, ...pager } = usePagedItems(users);
 
   const remove = async (user) => {
     if (!(await confirm({ message: t('users.deleteConfirm', { name: `${user.name} ${user.lastname}` }), confirmLabel: t('common.delete') }))) return;
@@ -275,10 +306,13 @@ export default function UsersPage() {
       {/* Like the clients' first card: the title, and the button beside it */}
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <h1 className="text-2xl font-bold">{t('users.title')}</h1>
-        <button type="button" onClick={() => setDialog({ type: 'create' })} className={addClass}>
-          <Plus className="size-4" />
-          {t('users.add')}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <PageSizeSelect pageSize={pager.pageSize} setPageSize={setPageSize} />
+          <button type="button" onClick={() => setDialog({ type: 'create' })} className={addClass}>
+            <Plus className="size-4" />
+            {t('users.add')}
+          </button>
+        </div>
       </section>
 
       <ErrorMessage error={error || actionError} />
@@ -286,68 +320,82 @@ export default function UsersPage() {
       {!users && !error ? (
         <Loader />
       ) : (
-        <ul className="flex flex-col gap-2 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
-          {(users ?? []).map((user) => {
-            const self = user.id === me?.id;
-            // What a manager can't do to this account
-            const lockedAdmin = manager && user.role === 'ADMINISTRATOR';
-            const noDelete = manager && (user.role === 'ADMINISTRATOR' || user.role === 'MANAGER');
-            return (
-              <li key={user.id} className="flex flex-wrap items-center gap-4 rounded-item p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
-                <UserAvatar user={user} className={`size-11 text-sm ${user.active ? '' : 'opacity-50 grayscale'}`} />
-                <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 font-semibold">
-                    <span className="truncate">{user.name} {user.lastname}</span>
-                    {self && <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('users.you')}</span>}
-                  </p>
-                  <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{user.email}</p>
-                </div>
-                <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2.5 py-1 text-xs font-semibold">{t(`roles.${user.role}`, { defaultValue: user.role })}</span>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    user.active
-                      ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400'
-                      : 'bg-neutral-100 text-neutral-500 admin-dark:bg-white/10 admin-dark:text-neutral-400'
-                  }`}
-                >
-                  {t(user.active ? 'users.active' : 'users.inactive')}
-                </span>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setDialog({ type: 'edit', user })}
-                    disabled={lockedAdmin}
-                    title={lockedAdmin ? t('users.managerAdmin') : undefined}
-                    className={actionClass}
+        <div className="flex flex-col gap-2 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+          <ul className="flex flex-col gap-2">
+            {pageUsers.map((user) => {
+              const self = user.id === me?.id;
+              // What a manager can't do to this account
+              const lockedAdmin = manager && user.role === 'ADMINISTRATOR';
+              const noDelete = manager && (user.role === 'ADMINISTRATOR' || user.role === 'MANAGER');
+              return (
+                <li key={user.id} className="flex flex-wrap items-center gap-4 rounded-item p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
+                  <UserAvatar user={user} className={`size-11 text-sm ${user.active ? '' : 'opacity-50 grayscale'}`} />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2 font-semibold">
+                      <span className="truncate">{user.name} {user.lastname}</span>
+                      {self && <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('users.you')}</span>}
+                    </p>
+                    <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{user.email}</p>
+                    {(user.address || user.hourlyRate !== null || user.kmRate !== null) && (
+                      <p className="truncate text-xs text-neutral-500 admin-dark:text-neutral-400">
+                        {[
+                          user.address,
+                          user.hourlyRate !== null && t('users.perHour', { amount: formatMoney(user.hourlyRate, i18n.language) }),
+                          user.kmRate !== null && t('users.perKm', { amount: formatMoney(user.kmRate, i18n.language) }),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    )}
+                  </div>
+                  <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2.5 py-1 text-xs font-semibold">{t(`roles.${user.role}`, { defaultValue: user.role })}</span>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      user.active
+                        ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400'
+                        : 'bg-neutral-100 text-neutral-500 admin-dark:bg-white/10 admin-dark:text-neutral-400'
+                    }`}
                   >
-                    <Pencil className="size-3.5" />
-                    {t('users.edit')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDialog({ type: 'password', user })}
-                    disabled={lockedAdmin}
-                    title={lockedAdmin ? t('users.managerAdmin') : undefined}
-                    className={actionClass}
-                  >
-                    <KeyRound className="size-3.5" />
-                    {t('users.passwordAction')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => remove(user)}
-                    disabled={self || noDelete || deleting === user.id}
-                    title={self ? t('users.selfDelete') : noDelete ? t('users.managerDelete') : undefined}
-                    className={`${actionClass} ${dangerClass} disabled:text-neutral-400!`}
-                  >
-                    <Trash2 className="size-3.5" />
-                    {t('users.delete')}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                    {t(user.active ? 'users.active' : 'users.inactive')}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setDialog({ type: 'edit', user })}
+                      disabled={lockedAdmin}
+                      title={lockedAdmin ? t('users.managerAdmin') : undefined}
+                      className={actionClass}
+                    >
+                      <Pencil className="size-3.5" />
+                      {t('users.edit')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDialog({ type: 'password', user })}
+                      disabled={lockedAdmin}
+                      title={lockedAdmin ? t('users.managerAdmin') : undefined}
+                      className={actionClass}
+                    >
+                      <KeyRound className="size-3.5" />
+                      {t('users.passwordAction')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => remove(user)}
+                      disabled={self || noDelete || deleting === user.id}
+                      title={self ? t('users.selfDelete') : noDelete ? t('users.managerDelete') : undefined}
+                      className={`${actionClass} ${dangerClass} disabled:text-neutral-400!`}
+                    >
+                      <Trash2 className="size-3.5" />
+                      {t('users.delete')}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <ListPager {...pager} className="px-1 pt-3 pb-1" />
+        </div>
       )}
 
       {(dialog?.type === 'create' || dialog?.type === 'edit') && (

@@ -6,8 +6,9 @@ import { useConfirm } from './contexts/confirm.js';
 import { ADMIN_NS } from './i18n/index.js';
 
 // Your own jobs (Mijn opdrachten): the ones you're asked to do wait for your
-// answer. Available: you do it, and who assigned you hears so. Not
-// available: you're taken off it, and they hear that too.
+// answer, given once. Available: you do it, and who assigned you hears so;
+// after that only they can take you off it. Not available: you're taken
+// off it, and they hear that too.
 
 /** Whether a job's last period is over. */
 export const isPast = (job) => {
@@ -29,7 +30,7 @@ export function useRespond() {
 
   const respond = useCallback(
     async (job, accept) => {
-      if (!accept && !(await confirm({ message: t(job.response === 'accepted' ? 'myJobs.withdrawConfirm' : 'myJobs.declineConfirm', { title: job.title }), confirmLabel: t('myJobs.decline') }))) return false;
+      if (!accept && !(await confirm({ message: t('myJobs.declineConfirm', { title: job.title }), confirmLabel: t('myJobs.decline') }))) return false;
       setBusy(job.id);
       setError(null);
       try {

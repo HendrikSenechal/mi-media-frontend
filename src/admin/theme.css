@@ -214,3 +214,23 @@ html[data-admin-theme='purple'] {
 .rounded-item {
   border-radius: 0.75rem 0.25rem; /* xl and sm */
 }
+
+/* A draft social media post: a striped border in the colour of its kind
+ * (--post-colour). Drawn as a ring over the edge, so the corners stay
+ * rounded and the inside stays see-through (admin/social.js). */
+.striped-border {
+  position: relative;
+}
+
+.striped-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background: repeating-linear-gradient(-45deg, var(--post-colour) 0 3px, transparent 3px 6px);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+}

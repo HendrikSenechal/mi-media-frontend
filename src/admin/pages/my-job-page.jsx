@@ -8,7 +8,7 @@ import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, URGENCY_CLASSES, daysUntil, deliveryUrgency, formatDate, formatLocation, formatMoney, formatPeriod } from '../commissions.js';
-import { isPast, useRespond } from '../my-jobs.js';
+import { useRespond } from '../my-jobs.js';
 
 const goldClass =
   'flex cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70';
@@ -173,12 +173,6 @@ export default function MyJobPage() {
         </section>
       </div>
 
-      {/* Planned, not yet over: still possible to drop out */}
-      {job.response === 'accepted' && !isPast(job) && (
-        <button type="button" onClick={() => answer(false)} disabled={busy !== null} className={`self-start text-sm ${muted} cursor-pointer underline-offset-2 hover:underline`}>
-          {t('myJobs.withdraw')}
-        </button>
-      )}
     </div>
   );
 }

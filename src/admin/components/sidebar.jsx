@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, ClipboardCheck, HandCoins, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, PanelLeftClose, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
+import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, ClipboardCheck, HandCoins, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, Megaphone, PanelLeftClose, Quote, Radar, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -15,7 +15,7 @@ import SnapLogo from './snap-logo.jsx';
 // in their group (a heading, or a line when the menu is collapsed; a group
 // without visible links doesn't show).
 // `menu`: a menu instead of a link of its own: 'pages' the website pages,
-// 'commissions' the list and the calendar.
+// 'commissions' and 'social' their list and calendar.
 // `allow`: only shown to the roles it lets in (admin/roles.js).
 // `badge`: shows a count: 'requests' the new website requests, 'jobs' your
 // jobs waiting for your answer, 'followUp' the late deliveries and double
@@ -25,7 +25,7 @@ const groups = [
     key: 'start',
     links: [
       { to: '/dashboard', labelKey: 'nav.dashboard', Icon: LayoutDashboard },
-      { to: '/opdrachten', labelKey: 'nav.myJobs', Icon: CalendarCheck, allow: isTeam, badge: 'jobs' },
+      { to: '/opdrachten', labelKey: 'nav.myJobs', Icon: CalendarCheck, menu: 'myJobs', allow: isTeam, badge: 'jobs' },
       { to: '/meldingen', labelKey: 'nav.notifications', Icon: Bell, badge: 'notifications' },
     ],
   },
@@ -43,6 +43,14 @@ const groups = [
     key: 'website',
     links: [
       { to: '/paginas', labelKey: 'nav.pages', Icon: Images, menu: 'pages', allow: canEditSite },
+    ],
+  },
+  {
+    key: 'marketing',
+    links: [
+      { to: '/sociale-media', labelKey: 'nav.social', Icon: Megaphone, menu: 'social', allow: canEditSite },
+      { to: '/context', labelKey: 'nav.context', Icon: Radar, allow: canEditSite },
+      { to: '/referenties', labelKey: 'nav.references', Icon: Quote, allow: canEditSite },
     ],
   },
   {
@@ -88,7 +96,8 @@ const itemClass = (active, collapsed, current = false) => `flex w-full cursor-po
  * { to, label, active }. Open by itself while one of them is shown. With
  * the sidebar collapsed, the menu opens as a panel next to the icon.
  */
-function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate }) {
+function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate, badge }) {
+  const count = badge?.count ?? 0;
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { pathname } = useLocation();
@@ -165,11 +174,19 @@ function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate }) {
         aria-label={collapsed ? t(labelKey) : undefined}
         className={itemClass(false, collapsed, onPages)}
       >
-        <Icon className="size-4 shrink-0" />
+        <span className="relative shrink-0">
+          <Icon className="size-4" />
+          {count > 0 && collapsed && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-(--admin-complement)" />}
+        </span>
         {!collapsed && (
           <>
             <span className="truncate">{t(labelKey)}</span>
-            <ChevronDown className={`ml-auto size-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+            {count > 0 && (
+              <span className="ml-auto rounded-full bg-(--admin-complement) px-1.5 text-[11px] font-bold leading-5 text-(color:--admin-on-complement) text-shadow-xs text-shadow-black/30" aria-label={badge.label}>
+                {count}
+              </span>
+            )}
+            <ChevronDown className={`${count > 0 ? '' : 'ml-auto'} size-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
           </>
         )}
       </button>
@@ -200,21 +217,30 @@ function PagesNavItem(props) {
   return <MenuNavItem {...props} items={items} />;
 }
 
-/** "Commissions": the list (with each commission) and the calendar. */
-function CommissionsNavItem(props) {
+/** A list (with its items) and its calendar, under `labels` (list, calendar keys). */
+function ListCalendarNavItem({ labels, ...props }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { pathname } = useLocation();
   const calendar = `${props.to}/kalender`;
   const onCalendar = pathname.startsWith(adminPath(calendar));
   const items = [
-    { to: props.to, label: t('commissions.list'), active: pathname.startsWith(adminPath(props.to)) && !onCalendar },
-    { to: calendar, label: t('commissions.calendar'), active: onCalendar },
+    { to: props.to, label: t(labels[0]), active: pathname.startsWith(adminPath(props.to)) && !onCalendar },
+    { to: calendar, label: t(labels[1]), active: onCalendar },
   ];
   return <MenuNavItem {...props} items={items} />;
 }
 
-const MENUS = { pages: PagesNavItem, commissions: CommissionsNavItem };
+/** "Commissions": the list (with each commission) and the calendar. */
+const CommissionsNavItem = (props) => <ListCalendarNavItem {...props} labels={['commissions.list', 'commissions.calendar']} />;
+
+/** "Social media": the planned posts as a list and as a calendar. */
+const SocialNavItem = (props) => <ListCalendarNavItem {...props} labels={['social.list', 'social.calendar']} />;
+
+/** "My jobs": yours as a list and as a calendar. */
+const MyJobsNavItem = (props) => <ListCalendarNavItem {...props} labels={['myJobs.list', 'myJobs.calendar']} />;
+
+const MENUS = { pages: PagesNavItem, commissions: CommissionsNavItem, social: SocialNavItem, myJobs: MyJobsNavItem };
 
 /** The menu links; shared by the desktop sidebar and the mobile menu. */
 export function NavItems({ collapsed = false, onNavigate }) {
@@ -259,7 +285,7 @@ export function NavItems({ collapsed = false, onNavigate }) {
               const count = badge ? badges[badge].count : 0;
               const Menu = MENUS[menu];
               return Menu ? (
-                <Menu key={to} to={to} labelKey={labelKey} Icon={Icon} collapsed={collapsed} onNavigate={onNavigate} />
+                <Menu key={to} to={to} labelKey={labelKey} Icon={Icon} collapsed={collapsed} onNavigate={onNavigate} badge={badge ? badges[badge] : undefined} />
               ) : (
                 <li key={to}>
                   <NavLink

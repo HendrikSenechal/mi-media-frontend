@@ -39,13 +39,17 @@
       "start": "Start",
       "work": "Werk",
       "website": "Website",
+      "marketing": "Marketing",
       "extras": "Extra's",
       "manage": "Beheer"
     },
     "baco": "Baco counter",
     "darkMode": "Donkere modus",
     "followUp": "Opvolging",
-    "fees": "Vergoedingen"
+    "fees": "Vergoedingen",
+    "social": "Sociale media",
+    "context": "Context",
+    "references": "Referentieposts"
   },
   "login": {
     "title": "Welkom terug",
@@ -495,7 +499,8 @@
       "zoom": "Zoom",
       "zoomIn": "Inzoomen",
       "zoomOut": "Uitzoomen",
-      "cropSave": "Opslaan"
+      "cropSave": "Opslaan",
+      "addressSaved": "Adres bewaard"
     },
     "theme": "Thema",
     "themeHelp": "Hoe de webapp eruitziet. Je keuze wordt bij je account bewaard en geldt alleen voor de webapp, niet voor de website.",
@@ -591,12 +596,22 @@
       "lastname": "Vul een achternaam in.",
       "email": "Vul een e-mailadres in.",
       "emailInvalid": "Dit is geen geldig e-mailadres.",
-      "emailTaken": "Dit e-mailadres is al in gebruik."
+      "emailTaken": "Dit e-mailadres is al in gebruik.",
+      "rate": "Vul een bedrag van 0 of meer in."
     },
     "adminOnly": "Alleen beheerders en managers kunnen gebruikers beheren.",
     "managerAdmin": "Managers kunnen beheerders niet wijzigen",
     "managerDelete": "Managers kunnen geen managers of beheerders verwijderen",
-    "managerActive": "Managers kunnen andere managers niet deactiveren."
+    "managerActive": "Managers kunnen andere managers niet deactiveren.",
+    "address": "Adres",
+    "addressHint": "Waar die vertrekt naar een opdracht: voor de route en de reiskosten.",
+    "clearAddress": "Adres wissen",
+    "hourlyRate": "Uurloon",
+    "hourlyRateHint": "Per uur op een opdracht, in euro",
+    "kmRate": "Per kilometer",
+    "kmRateHint": "Reiskosten per km, heen en terug",
+    "perHour": "{{amount}}/u",
+    "perKm": "{{amount}}/km"
   },
   "status": {
     "title": "Status van de diensten",
@@ -609,11 +624,13 @@
     "lastUse": "Laatste echte aanvraag: {{state}} om {{time}}",
     "kinds": {
       "database": "Database",
-      "storage": "Foto-opslag"
+      "storage": "Foto-opslag",
+      "maps": "Google Maps"
     },
     "jobs": {
       "write": "schrijft alt-teksten",
-      "translate": "vertaalt (en vangt op)"
+      "translate": "vertaalt (en vangt op)",
+      "maps": "kaarten, routes en kilometers"
     },
     "states": {
       "ok": "Werkt",
@@ -623,7 +640,9 @@
       "model": "Model onbekend",
       "slow": "Te traag",
       "error": "Fout",
-      "off": "Niet ingesteld"
+      "off": "Niet ingesteld",
+      "billing": "Facturering uit",
+      "checking": "Controleren…"
     },
     "hints": {
       "overloaded": "De dienst is nu te druk; de AI-hulp gebruikt dan het volgende model.",
@@ -633,6 +652,14 @@
       "slow": "Geen antwoord binnen 10 seconden; de AI-hulp gebruikt dan het volgende model.",
       "error": "Er ging iets mis. Beweeg over deze tekst voor de foutmelding.",
       "off": "Er is geen API-sleutel ingesteld op de server."
+    },
+    "mapsHints": {
+      "billing": "Er is geen actieve facturatieaccount gekoppeld aan het Google Cloud-project. Kijk Facturering na in Google Cloud.",
+      "limit": "Het daglimiet (quota) in Google Cloud is bereikt. Het werkt morgen weer, of verhoog het limiet.",
+      "key": "Google weigert de sleutel: klopt VITE_GOOGLE_MAPS_API_KEY, staat deze website bij de toegelaten websites en is de Routes API aan?",
+      "slow": "Geen antwoord van Google binnen 10 seconden.",
+      "error": "Er ging iets mis. Beweeg over deze tekst voor de foutmelding.",
+      "off": "Er is geen VITE_GOOGLE_MAPS_API_KEY ingesteld voor de webapp."
     }
   },
   "aiStyle": {
@@ -791,7 +818,6 @@
   },
   "formLink": {
     "title": "Aanvraagformulier",
-    "help": "De eigen link van deze klant: hun gegevens staan al ingevuld, ze beschrijven enkel nog hun evenement. Wat ze versturen, komt hier bij hun aanvragen.",
     "inactive": "Deze klant is niet actief: hun link werkt niet. Zet de klant weer actief om de link te gebruiken.",
     "copy": "Link kopiëren",
     "copied": "Gekopieerd",
@@ -923,7 +949,7 @@
     "doneHint": "Een bevestigde commissie wordt vanzelf afgerond zodra alle opdrachten afgeleverd zijn.",
     "list": "Overzicht",
     "calendar": "Kalender",
-    "calendarSubtitle": "Elke opdracht op zijn dagen, in de kleur van de soort commissie.",
+    "calendarSubtitle": "Elke opdracht op zijn dagen, in de kleur van wie ze doet. Klik op een dag voor een nieuwe commissie.",
     "previousMonth": "Vorige maand",
     "nextMonth": "Volgende maand",
     "thisMonth": "Vandaag",
@@ -955,6 +981,22 @@
       "video_other": "{{count}} video's",
       "clips_one": "{{count}} clip",
       "clips_other": "{{count}} clips"
+    },
+    "calendarRequest": "Aanvraag",
+    "calendarRequests": "Aanvragen (nog geen commissie)",
+    "calendarLegend": "Wie welke kleur heeft",
+    "newOnDay": "Nieuwe commissie op {{date}}",
+    "feeSuggestion": {
+      "title": "Voorstel: {{amount}}",
+      "empty": "Nog geen voorstel",
+      "work": "{{hours}} u × {{rate}} = {{amount}}",
+      "travel": "2 × {{km}} × {{rate}} = {{amount}}",
+      "use": "Invullen",
+      "used": "Ingevuld",
+      "noRates": "{{name}} heeft nog geen uurloon of km-vergoeding. Stel ze in bij Gebruikers.",
+      "noAddress": "{{name}} heeft nog geen adres: zonder reiskosten.",
+      "noLocation": "Nog geen locatie: zonder reiskosten.",
+      "noRoute": "Geen route gevonden: zonder reiskosten."
     }
   },
   "pwa": {
@@ -1020,8 +1062,6 @@
     "accept": "Beschikbaar",
     "decline": "Niet beschikbaar",
     "declineConfirm": "Je bent niet beschikbaar voor “{{title}}”? Wie je vroeg krijgt een melding en zoekt iemand anders.",
-    "withdrawConfirm": "Je toch afmelden voor “{{title}}”? Wie je vroeg krijgt een melding en zoekt iemand anders.",
-    "withdraw": "Toch niet beschikbaar? Afmelden",
     "waitingBadge": "Wacht op je antwoord",
     "acceptedBadge": "Bevestigd",
     "askedBy": "{{name}} vraagt of je deze opdracht kan doen.",
@@ -1035,7 +1075,19 @@
     "waitingCount_other": "{{count}} opdrachten wachten op je antwoord",
     "fee": "Jouw vergoeding: {{amount}}",
     "feePaid": "Betaald op {{date}}",
-    "feeOpen": "Nog niet betaald"
+    "feeOpen": "Nog niet betaald",
+    "list": "Overzicht",
+    "calendar": "Kalender",
+    "calendarTitle": "Mijn kalender",
+    "calendarSubtitle": "Je opdrachten op hun dagen, in de kleur van de soort shoot: vol als je bevestigd hebt, gestreept als je nog gevraagd bent.",
+    "deliver": "Leveren",
+    "nothingThisMonth": "Geen opdrachten deze maand.",
+    "looks": {
+      "waiting": "Aangevraagd",
+      "planned": "Bevestigd",
+      "cancelled": "Geannuleerd",
+      "delivery": "Leverdatum"
+    }
   },
   "pagination": {
     "label": "Paginering",
@@ -1166,5 +1218,250 @@
     "markPaid": "Betaald",
     "payConfirm_one": "De vergoeding van {{amount}} aan {{name}} als betaald markeren op {{date}}?",
     "payConfirm_other": "{{count}} vergoedingen, samen {{amount}}, aan {{name}} als betaald markeren op {{date}}?"
+  },
+  "maps": {
+    "unavailable": "De kaart kan nu niet laden.",
+    "routesTitle": "Route vanaf hun adres",
+    "travelCost": "{{amount}} reiskosten",
+    "noRoute": "Geen route gevonden",
+    "noAddress": "Nog geen adres"
+  },
+  "social": {
+    "pageTitle": "Sociale media",
+    "list": "Overzicht",
+    "calendar": "Kalender",
+    "subtitle": "De posts die gepland staan voor onze kanalen. De kleur zegt wat een post is, de vulling hoe ver hij staat.",
+    "calendarSubtitle": "Elke post op zijn dag. Klik op een dag om er een post op te plannen.",
+    "add": "Post toevoegen",
+    "save": "Opslaan",
+    "createTitle": "Nieuwe post",
+    "editTitle": "Post bewerken",
+    "createdBy": "Toegevoegd door {{name}} op {{date}}",
+    "title": "Titel",
+    "titlePlaceholder": "bv. Aftermovie Club Volta",
+    "plannedAt": "Datum en uur",
+    "status": "Status",
+    "type": "Soort post",
+    "platformsLabel": "Kanalen",
+    "caption": "Tekst",
+    "captionPlaceholder": "De tekst die bij de post komt, met hashtags",
+    "captionCount": "{{count}} / {{limit}} tekens (limiet van {{platform}})",
+    "captionTooLong": "Te lang voor {{platform}}: kort de tekst in of kies dat kanaal niet.",
+    "notes": "Notities",
+    "notesHint": "Voor het team, wordt niet gepost: welke foto, wie maakt hem klaar…",
+    "noCaption": "Nog geen tekst",
+    "search": "Zoek in titel en tekst",
+    "when": "Wanneer",
+    "whens": {
+      "upcoming": "Komend",
+      "past": "Voorbij",
+      "all": "Alles"
+    },
+    "allStatuses": "Alle statussen",
+    "allPlatforms": "Alle kanalen",
+    "allTypes": "Alle soorten",
+    "noneFiltered": "Geen posts die hierbij passen.",
+    "empty": {
+      "upcoming": "Nog niets gepland. Voeg een post toe of klik op een dag in de kalender.",
+      "past": "Nog geen voorbije posts.",
+      "all": "Nog geen posts."
+    },
+    "nothingThisMonth": "Niets gepland deze maand.",
+    "newOnDay": "Nieuwe post op {{date}}",
+    "deleteConfirm": "De post \"{{title}}\" verwijderen?",
+    "legendTypes": "Kleur per soort post",
+    "legendStatuses": "Vulling per status",
+    "statuses": {
+      "suggested": "Voorstel",
+      "draft": "Concept",
+      "confirmed": "Bevestigd"
+    },
+    "types": {
+      "photo": "Foto",
+      "carousel": "Carrousel",
+      "video": "Video / reel",
+      "story": "Story",
+      "text": "Tekst"
+    },
+    "platforms": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "linkedin": "LinkedIn",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "pinterest": "Pinterest",
+      "google": "Google Business"
+    },
+    "errors": {
+      "title": "Geef de post een titel.",
+      "platforms": "Kies minstens één kanaal.",
+      "plannedAt": "Kies een datum en uur."
+    },
+    "planner": {
+      "title": "Voorstel van de contentplanner",
+      "mark": "Voorgesteld door de contentplanner",
+      "photos": "Foto's",
+      "score": "score {{score}}",
+      "album": "Album",
+      "context": "Op basis van",
+      "model": "Modellen"
+    }
+  },
+  "context": {
+    "pageTitle": "Context",
+    "subtitle": "Wat de planner weet: AI-agents zoeken geregeld naar actua, evenementen en wat de algoritmes van de platformen belonen, en scoren hoe belangrijk het voor ons is. Met de vaste kalender en je eigen items is dit de basis voor een voorgestelde planning.",
+    "add": "Eigen item",
+    "createTitle": "Eigen context toevoegen",
+    "editTitle": "Eigen context wijzigen",
+    "manualHint": "Iets wat de agents niet kunnen weten: een jubileum van een klant, een campagne, een rustige maand…",
+    "deleteConfirm": "\"{{title}}\" verwijderen?",
+    "tabs": {
+      "news": "Actua",
+      "events": "Evenementen",
+      "platforms": "Algoritmes",
+      "calendar": "Kalender",
+      "manual": "Eigen items"
+    },
+    "agents": {
+      "news": "Actua-agent",
+      "events": "Evenementen-agent",
+      "platforms": "Algoritme-agent"
+    },
+    "run": {
+      "running": "Zoekt nu op het web en beoordeelt wat het vindt… (meestal minder dan een minuut)",
+      "never": "Heeft nog niet gezocht.",
+      "last_one": "Laatst gezocht {{when}}: {{found}} gevonden, {{count}} nieuw",
+      "last_other": "Laatst gezocht {{when}}: {{found}} gevonden, {{count}} nieuw",
+      "failed": "Zoeken mislukt op {{when}}, probeert binnenkort opnieuw",
+      "next": "volgende keer {{when}}",
+      "manualOnly": "zoekt alleen als je erom vraagt",
+      "now": "Nu zoeken",
+      "busy": "Zoekt…",
+      "model": "Gezocht en beoordeeld door {{model}}"
+    },
+    "search": "Zoek in titel of samenvatting",
+    "show": "Tonen",
+    "shows": {
+      "current": "Actueel",
+      "dismissed": "Verborgen",
+      "all": "Alles"
+    },
+    "minRelevance": "Belang",
+    "minRelevances": {
+      "0": "Elk belang",
+      "40": "Nuttig (40+)",
+      "70": "Belangrijk (70+)"
+    },
+    "bands": {
+      "high": "Zeker iets mee doen",
+      "useful": "Nuttig",
+      "background": "Achtergrond",
+      "low": "Nauwelijks relevant"
+    },
+    "niches": {
+      "event": "Event",
+      "corporate": "Corporate",
+      "nightlife": "Nachtleven",
+      "wedding": "Huwelijk",
+      "general": "Algemeen"
+    },
+    "kinds": {
+      "holiday": "Feestdag",
+      "day": "Themadag",
+      "season": "Seizoen",
+      "own": "Eigen"
+    },
+    "until": "bruikbaar tot {{date}}",
+    "pinned": "Vastgezet",
+    "pin": "Vastzetten: altijd in de planning",
+    "unpin": "Losmaken",
+    "dismiss": "Verbergen: niet in de planning",
+    "restore": "Terugzetten",
+    "edit": "Wijzigen",
+    "noneFiltered": "Niets gevonden met deze filters.",
+    "empty": {
+      "news": "Nog geen actua. Klik op \"Nu zoeken\" of wacht tot de agent zelf zoekt.",
+      "events": "Nog geen evenementen. Klik op \"Nu zoeken\" of wacht tot de agent zelf zoekt.",
+      "platforms": "Nog geen tips over de algoritmes. Klik op \"Nu zoeken\" of wacht tot de agent zelf zoekt.",
+      "manual": "Nog geen eigen items. Voeg toe wat de agents niet kunnen weten."
+    },
+    "calendarHint": "Belgische en Vlaamse feestdagen, themadagen en seizoenen voor het komende jaar, elk jaar opnieuw berekend, met je eigen items die een datum hebben.",
+    "undated": "Zonder datum",
+    "fields": {
+      "title": "Titel",
+      "titlePlaceholder": "bv. 10 jaar Club Vaag",
+      "summary": "Wat en waarom",
+      "summaryHint": "Wat de planner moet weten, en wat we ermee kunnen doen.",
+      "eventDate": "Datum (optioneel)",
+      "yearly": "Komt elk jaar terug",
+      "relevantUntil": "Bruikbaar tot (optioneel)",
+      "relevantUntilHint": "Daarna gaat het niet meer mee in de planning.",
+      "relevance": "Belang",
+      "niches": "Waarover",
+      "nichesHint": "Niets gekozen: algemeen.",
+      "platforms": "Beste kanalen (optioneel)"
+    },
+    "errors": {
+      "title": "Geef het item een titel.",
+      "yearlyDate": "Een jaarlijks item heeft een datum nodig.",
+      "until": "Bruikbaar tot moet na de datum liggen."
+    }
+  },
+  "references": {
+    "pageTitle": "Referentieposts",
+    "subtitle": "Posts per platform waarvan we de tekst goed vinden, van onszelf of van anderen. De AI die de teksten van voorgestelde posts schrijft, krijgt de actieve als voorbeeld van onze toon.",
+    "add": "Referentie toevoegen",
+    "createTitle": "Referentiepost toevoegen",
+    "editTitle": "Referentiepost wijzigen",
+    "dialogHint": "Plak de tekst zoals hij gepost is, met emoji's en hashtags.",
+    "deleteConfirm": "Deze referentiepost verwijderen?",
+    "untitled": "Zonder titel",
+    "forAi": "Voor de AI",
+    "activeHint": "Aan: de AI krijgt deze post als voorbeeld",
+    "ownPost": "Eigen post",
+    "otherPost": "Van een ander account",
+    "characters_one": "{{count}} teken",
+    "characters_other": "{{count}} tekens",
+    "view": "Bekijken",
+    "search": "Zoek in titel, tekst of notities",
+    "noneFiltered": "Niets gevonden.",
+    "empty": "Nog geen referentieposts voor {{platform}}. Voeg posts toe waarvan je de toon goed vindt.",
+    "aiCount_one": "De AI krijgt {{count}} post als voorbeeld voor {{platform}} (de nieuwste 15 actieve).",
+    "aiCount_other": "De AI krijgt {{count}} posts als voorbeeld voor {{platform}} (de nieuwste 15 actieve).",
+    "fields": {
+      "platform": "Platform",
+      "caption": "Tekst",
+      "captionPlaceholder": "De tekst van de post, zoals gepost",
+      "title": "Titel (optioneel)",
+      "titlePlaceholder": "bv. Aftermovie Club Volta",
+      "url": "Link (optioneel)",
+      "contentType": "Soort post (optioneel)",
+      "notes": "Wat is er goed aan?",
+      "notesHint": "bv. korte eerste zin, één vraag aan de volger, drie hashtags",
+      "own": "Eigen post (anders: van een ander account, ter inspiratie)",
+      "active": "Geef aan de AI als voorbeeld"
+    },
+    "errors": {
+      "caption": "Plak de tekst van de post.",
+      "url": "Dit is geen geldige link."
+    }
+  },
+  "install": {
+    "title": "De app op dit toestel",
+    "button": "Installeren",
+    "dismiss": "Verbergen",
+    "states": {
+      "installed": "Snap staat op dit toestel. Open het vanaf je beginscherm.",
+      "offered": "Zet Snap als app op je gsm of computer, met een eigen icoon en pushmeldingen.",
+      "ios": "Zet Snap op je beginscherm: pushmeldingen werken op een iPhone alleen in de app.",
+      "manual": "Open het menu van je browser en kies \"App installeren\" of \"Toevoegen aan startscherm\"."
+    },
+    "ios": {
+      "share": "Tik in Safari onderaan op Deel",
+      "add": "Kies \"Zet op beginscherm\"",
+      "open": "Open Snap vanaf je beginscherm en zet hieronder de pushmeldingen aan"
+    },
+    "nudge": "Krijg een melding op je gsm zodra je gevraagd wordt voor een shoot.",
+    "nudgeLink": "Pushmeldingen aanzetten"
   }
 }

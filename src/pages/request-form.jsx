@@ -12,19 +12,34 @@ import LocationPickerField from '../components/general/location-picker.jsx';
 import logo from '../assets/logo-dark.png';
 
 // A form of its own, apart from the website: a link that's sent to people.
-// Step 1 who they are, step 2 their event. /aanvraag/<token> is a client's
+// Step 1 who they are, step 2 their company (if any), step 3 their event. /aanvraag/<token> is a client's
 // own link: step 1 comes filled in with what we know of them, and the
 // request lands on that client in the webapp.
 
 const API_URL = import.meta.env.VITE_API_URL;
 const EMPTY_DAY = { start: '', end: '' };
-const STEP_1 = ['firstName', 'surname', 'email', 'phone', 'companyName', 'vatNumber', 'billingAddress'];
+// What each step checks before the next one
+const STEP_FIELDS = {
+  1: ['firstName', 'surname', 'email', 'phone'],
+  2: ['companyName', 'vatNumber', 'billingAddress'],
+};
 
 const isValidVat = (value) => /^[A-Z]{2}[0-9A-Z]{8,12}$/i.test(value.replace(/[.\s-]/g, ''));
 
 const fieldClass =
   'w-full rounded-xl border border-neutral-300 bg-neutral-100 px-4 py-3 text-neutral-900 placeholder-neutral-400 transition focus:border-gold-200/60 focus:outline-none focus:ring-1 focus:ring-gold-200/60';
 const errorFieldClass = '!border-red-500 !bg-red-500/5 focus:!border-red-500 focus:!ring-red-500';
+const GRADIENT = 'linear-gradient(to right, var(--color-gold-100), var(--color-gold-200), var(--color-gold-300))';
+const STEPS = [1, 2, 3];
+// One gradient over all the stripes: each shows its own part of it. The
+// gradient is as wide as the stripes and their gaps (gap-2) together, and a
+// position of i/(count-1) lines part i up under stripe i
+const stripeStyle = (n) => ({
+  backgroundImage: GRADIENT,
+  backgroundSize: `calc(${STEPS.length * 100}% + ${(STEPS.length - 1) * 0.5}rem) 100%`,
+  backgroundPosition: `${((n - 1) / (STEPS.length - 1)) * 100}% 0`,
+});
+const backClass = 'flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 font-semibold text-neutral-600 transition hover:bg-neutral-100';
 const primaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-6 py-2.5 font-bold text-white shadow-lg shadow-gold-300/20 transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70';
 
@@ -58,7 +73,7 @@ function DayRow({ index, control, errors, trigger, t, onRemove, canRemove }) {
   }, [start]);
 
   return (
-    <div className="relative rounded-2xl border border-neutral-300 p-4">
+    <div className="relative rounded-2xl border border-neutral-300 p-2">
       {canRemove && (
         <button
           type="button"
@@ -69,7 +84,7 @@ function DayRow({ index, control, errors, trigger, t, onRemove, canRemove }) {
           <X className="h-3.5 w-3.5" />
         </button>
       )}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {['start', 'end'].map((part) => (
           <div key={part}>
             <Controller
@@ -77,6 +92,7 @@ function DayRow({ index, control, errors, trigger, t, onRemove, canRemove }) {
               control={control}
               render={({ field }) => (
                 <DateTimePickerField
+                  dark={false}
                   value={field.value}
                   onChange={field.onChange}
                   error={dayErrors[part]}
@@ -190,11 +206,12 @@ export default function RequestFormPage() {
     };
   }, [token, reset]);
 
+  const goTo = (n) => {
+    setStep(n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const next = async () => {
-    if (await trigger(STEP_1)) {
-      setStep(2);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    if (await trigger(STEP_FIELDS[step])) goTo(step + 1);
   };
 
   const onSubmit = async (data) => {
@@ -262,10 +279,11 @@ export default function RequestFormPage() {
               {client === 'invalid' && <p className="mt-3 rounded-xl bg-amber-100 px-4 py-2 text-sm text-amber-800">{t('requestForm.invalidLink')}</p>}
 
               {/* Steps */}
-              <ol className="mt-6 mb-6 grid grid-cols-2 gap-2 text-sm font-semibold">
-                {[1, 2].map((n) => (
-                  <li key={n} className={`flex items-center gap-2 border-t-4 pt-2 ${step >= n ? 'border-gold-200 text-neutral-900' : 'border-neutral-200 text-neutral-400'}`}>
-                    <span className={`flex size-6 items-center justify-center rounded-full text-xs ${step > n ? 'bg-gold-200 text-white' : step === n ? 'bg-neutral-900 text-white' : 'bg-neutral-200'}`}>
+              <ol className="mt-6 mb-6 grid grid-cols-3 gap-2 text-sm font-semibold">
+                {STEPS.map((n) => (
+                  <li key={n} className={`relative flex items-center gap-2 pt-3 ${step >= n ? 'text-neutral-900' : 'text-neutral-400'}`}>
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-neutral-200" style={step >= n ? stripeStyle(n) : undefined} />
+                    <span className={`flex size-6 items-center justify-center rounded-full text-xs ${step > n ? 'bg-linear-to-br from-gold-100 via-gold-200 to-gold-300 text-white' : step === n ? 'bg-neutral-900 text-white' : 'bg-neutral-200'}`}>
                       {step > n ? <Check className="size-3.5" /> : n}
                     </span>
                     {t(`requestForm.steps.${n}`)}
@@ -276,7 +294,7 @@ export default function RequestFormPage() {
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
                 <input ref={trapRef} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-                {/* Step 1: who they are. Stays mounted, so step 2 can go back */}
+                {/* Step 1: who they are. Stays mounted, so the later steps can go back */}
                 <div className={step === 1 ? 'space-y-4' : 'hidden'}>
                   {client === 'loading' ? (
                     <p className="py-8 text-center text-sm text-neutral-500">{t('requestForm.loading')}</p>
@@ -298,28 +316,6 @@ export default function RequestFormPage() {
                         <ErrorText error={errors.phone} />
                       </div>
 
-                      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-300 bg-neutral-100 px-4 py-3">
-                        <input type="checkbox" checked={hasCompany} onChange={(e) => setValue('hasCompany', e.target.checked)} className="size-4 accent-gold-200" />
-                        <Building2 className="size-5 shrink-0 text-gold-200" />
-                        <span>
-                          <span className="block font-semibold">{t('requestForm.asCompany')}</span>
-                          <span className="block text-xs text-neutral-500">{t('contactform.company.toggleHint')}</span>
-                        </span>
-                      </label>
-                      {hasCompany && (
-                        <div className="space-y-4">
-                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <IconInput Icon={Building2} {...register('companyName')} autoComplete="organization" placeholder={t('contactform.company.name')} error={errors.companyName} />
-                            <IconInput Icon={Receipt} {...register('vatNumber')} placeholder={t('contactform.company.vat')} error={errors.vatNumber} />
-                          </div>
-                          <Controller
-                            name="billingAddress"
-                            control={control}
-                            render={({ field }) => <LocationPickerField value={field.value} onChange={field.onChange} placeholder={t('contactform.company.address')} />}
-                          />
-                        </div>
-                      )}
-
                       <div className="flex justify-end pt-2">
                         <button type="button" onClick={next} className={primaryClass}>
                           {t('requestForm.next')}
@@ -330,17 +326,53 @@ export default function RequestFormPage() {
                   )}
                 </div>
 
-                {/* Step 2: their event */}
-                {step === 2 && (
-                  <div className="space-y-4">
-                    <div>
-                      <textarea {...register('message')} rows={4} placeholder={t('requestForm.event')} className={`${fieldClass} ${errors.message ? errorFieldClass : ''}`} />
-                      <ErrorText error={errors.message} />
+                {/* Step 2: their company, if they ask for one. Stays mounted too */}
+                <div className={step === 2 ? 'space-y-4' : 'hidden'}>
+                  <label className="relative flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-300 bg-neutral-100 px-4 py-3">
+                    <input type="checkbox" checked={hasCompany} onChange={(e) => setValue('hasCompany', e.target.checked)} className="peer sr-only" />
+                    {/* Its own box: a white tick on the blue, whatever the browser draws */}
+                    <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center rounded-[3px] border border-neutral-500 bg-white text-white transition peer-checked:border-transparent peer-checked:bg-linear-to-br peer-checked:from-gold-100 peer-checked:via-gold-200 peer-checked:to-gold-300 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-200/60">
+                      {hasCompany && <Check className="size-3" strokeWidth={3.5} />}
+                    </span>
+                    <Building2 className="size-5 shrink-0 text-gold-200" />
+                    <span>
+                      <span className="block font-semibold">{t('requestForm.asCompany')}</span>
+                      <span className="block text-xs text-neutral-500">{t('contactform.company.toggleHint')}</span>
+                    </span>
+                  </label>
+                  {hasCompany && (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <IconInput Icon={Building2} {...register('companyName')} autoComplete="organization" placeholder={t('contactform.company.name')} error={errors.companyName} />
+                        <IconInput Icon={Receipt} {...register('vatNumber')} placeholder={t('contactform.company.vat')} error={errors.vatNumber} />
+                      </div>
+                      <Controller
+                        name="billingAddress"
+                        control={control}
+                        render={({ field }) => <LocationPickerField dark={false} value={field.value} onChange={field.onChange} placeholder={t('contactform.company.address')} />}
+                      />
                     </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-3 pt-2">
+                    <button type="button" onClick={() => goTo(1)} className={backClass}>
+                      <ArrowLeft className="size-4" />
+                      {t('requestForm.back')}
+                    </button>
+                    <button type="button" onClick={next} className={primaryClass}>
+                      {t('requestForm.next')}
+                      <ArrowRight className="size-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Step 3: their event */}
+                {step === 3 && (
+                  <div className="space-y-4">
                     <Controller
                       name="location"
                       control={control}
-                      render={({ field }) => <LocationPickerField value={field.value} onChange={field.onChange} error={errors.location} placeholder={t('contactform.location')} />}
+                      render={({ field }) => <LocationPickerField dark={false} value={field.value} onChange={field.onChange} error={errors.location} placeholder={t('contactform.location')} />}
                     />
                     {dayFields.map((field, index) => (
                       <DayRow key={field.id} index={index} control={control} errors={errors} trigger={trigger} t={t} onRemove={() => removeDay(index)} canRemove={dayFields.length > 1} />
@@ -349,16 +381,20 @@ export default function RequestFormPage() {
                     <button
                       type="button"
                       onClick={() => appendDay({ ...EMPTY_DAY })}
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gold-200/60 bg-neutral-100 px-4 py-3 text-sm font-medium text-gold-200 transition hover:border-gold-200/80"
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-3 text-sm font-medium text-white transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400"
                     >
                       <Plus className="size-4" />
                       {t('contactform.addDay')}
                     </button>
+                    <div>
+                      <textarea {...register('message')} rows={4} placeholder={t('requestForm.event')} className={`${fieldClass} ${errors.message ? errorFieldClass : ''}`} />
+                      <ErrorText error={errors.message} />
+                    </div>
 
                     {status === 'error' && <p className="text-center text-sm text-red-500">{t('contactform.submitError')}</p>}
 
                     <div className="flex items-center justify-between gap-3 pt-2">
-                      <button type="button" onClick={() => setStep(1)} className="flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 font-semibold text-neutral-600 transition hover:bg-neutral-100">
+                      <button type="button" onClick={() => goTo(2)} className={backClass}>
                         <ArrowLeft className="size-4" />
                         {t('requestForm.back')}
                       </button>
