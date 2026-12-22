@@ -23,7 +23,7 @@ export default function ClientSelect({ id, invalid, value, onChange, disabled })
 
   if (value) {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-neutral-200 admin-dark:border-neutral-700 px-3 py-2">
+      <div className="flex items-center gap-2 rounded-lg border border-neutral-300 admin-dark:border-neutral-600 px-3 py-2">
         <Building2 className="size-4 shrink-0 text-neutral-400" />
         <span className="flex-1 truncate font-medium">{value.name}</span>
         {!disabled && (

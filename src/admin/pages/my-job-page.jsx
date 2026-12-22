@@ -9,6 +9,7 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, URGENCY_CLASSES, daysUntil, deliveryUrgency, formatDate, formatLocation, formatMoney, formatPeriod } from '../commissions.js';
 import { useRespond } from '../my-jobs.js';
+import { GREEN } from '../tones.js';
 
 const goldClass =
   'flex cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70';
@@ -102,7 +103,7 @@ export default function MyJobPage() {
               {t('myJobs.waitingBadge')}
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 rounded-full bg-green-500/10 px-3 py-1 text-sm font-semibold text-green-700 admin-dark:text-green-400">
+            <span className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${GREEN}`}>
               <Check className="size-4" />
               {t('myJobs.acceptedBadge')}
             </span>

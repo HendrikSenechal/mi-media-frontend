@@ -11,6 +11,7 @@ import { useAdminPath } from '../paths.js';
 import { formatEventMoment, formatReceived, requestName } from '../requests.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
+import { GREEN } from '../tones.js';
 
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
@@ -161,7 +162,7 @@ export default function RequestPage() {
           <div className="min-w-0">
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
               <span className="break-words">{requestName(request)}</span>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${converted ? 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200' : handled ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400' : 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300'}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${converted ? 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200' : handled ? GREEN : 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300'}`}>
                 {t(`requests.statuses.${request.status}`)}
               </span>
             </h1>

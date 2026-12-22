@@ -8,6 +8,7 @@ import ErrorMessage from '../components/error-message.jsx';
 import Figure from '../components/figure.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
+import { GREEN, GREEN_TEXT } from '../tones.js';
 
 // What flies out of the glass on a click, picked at random
 const POPS = ['🥃', '🍋', '✨', '🎉', '🥂', '🧊'];
@@ -87,7 +88,7 @@ const MOVING = 4;
 
 // Rising green, falling red, as on the chart
 const RISES = {
-  up: { Arrow: ArrowUpRight, Icon: TrendingUp, text: 'text-green-600 admin-dark:text-green-400', tone: 'bg-green-500/10 text-green-600 admin-dark:text-green-400' },
+  up: { Arrow: ArrowUpRight, Icon: TrendingUp, text: GREEN_TEXT, tone: GREEN },
   down: { Arrow: ArrowDownRight, Icon: TrendingDown, text: 'text-[#d4475e]', tone: 'bg-[#d4475e]/10 text-[#d4475e]' },
   flat: { Arrow: ArrowRight, Icon: Minus, text: 'text-neutral-500 admin-dark:text-neutral-400', tone: undefined },
 };
@@ -153,7 +154,7 @@ function BusiestDay({ from, daily }) {
 
 // Each stretch of the line: green going up, red going down, grey when flat
 const TRENDS = [
-  { key: 'up', className: 'stroke-green-500', test: (a, b) => b > a },
+  { key: 'up', className: 'stroke-emerald-500', test: (a, b) => b > a },
   { key: 'down', className: 'stroke-[#d4475e]', test: (a, b) => b < a },
   { key: 'flat', className: 'stroke-neutral-300 admin-dark:stroke-neutral-600', test: (a, b) => b === a },
 ];
@@ -218,7 +219,7 @@ function DailyBacos({ from, daily, price }) {
         </span>
         <span className="flex items-center gap-1.5">
           <span className="flex h-0.5 w-4 overflow-hidden rounded-full">
-            <span className="flex-1 bg-green-500" />
+            <span className="flex-1 bg-emerald-500" />
             <span className="flex-1 bg-[#d4475e]" />
           </span>
           {t('baco.movingAverage', { count: MOVING })}

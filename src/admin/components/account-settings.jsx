@@ -10,6 +10,7 @@ import AvatarCropDialog from './avatar-crop-dialog.jsx';
 import HomeAddressField from './home-address-field.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { dangerClass } from '../buttons.js';
+import { GREEN_TEXT } from '../tones.js';
 
 const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 const MIN_PASSWORD = 8;
@@ -34,7 +35,7 @@ function Field({ id, label, error, inputProps }) {
 
 function Saved({ children }) {
   return (
-    <span className="flex items-center gap-1.5 text-sm text-green-700 admin-dark:text-green-400" role="status">
+    <span className={`flex items-center gap-1.5 text-sm ${GREEN_TEXT}`} role="status">
       <CircleCheck className="size-4" />
       {children}
     </span>

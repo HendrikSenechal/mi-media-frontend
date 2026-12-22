@@ -10,15 +10,16 @@ import { usePage } from '../pagination.js';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { ASSIGNMENT_TYPE_ICONS, COMMISSION_STATUSES, formatMoney, formatSpan, statusClass } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, COMMISSION_STATUSES, formatMoney, formatSpan, profitOf, revenueOf, statusClass } from '../commissions.js';
 import { useFiscalYear } from '../fiscal-year.js';
 import Select from '../components/select.jsx';
 import PhotographerFilter from '../components/photographer-filter.jsx';
 import { photographerColours } from '../calendar.js';
+import { GREEN_TEXT } from '../tones.js';
 
 // The table's columns on desktop; on a phone each row is two lines
 const rowClass =
-  'items-center gap-x-4 gap-y-1 px-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_8rem_6rem_minmax(0,1.3fr)_6rem]';
+  'items-center gap-x-4 gap-y-1 px-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_8rem_6rem_minmax(0,1.3fr)_6rem] xl:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_8rem_6rem_minmax(0,1.3fr)_6rem_6rem_9rem]';
 
 /**
  * Commissies: the commissions of the fiscal year picked in the top bar (by
@@ -27,6 +28,8 @@ const rowClass =
 export default function CommissionsPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
+  // Nothing for zero
+  const amount = (value) => (value ? formatMoney(value, i18n.language) : <span className="text-neutral-400">—</span>);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
@@ -94,7 +97,9 @@ export default function CommissionsPage() {
               <span>{t('commissions.fields.status')}</span>
               <span>{t('commissions.columns.assignments')}</span>
               <span>{t('commissions.columns.dates')}</span>
-              <span className="text-right">{t('commissions.columns.total')}</span>
+              <span className="text-right">{t('commissions.fields.revenue')}</span>
+              <span className="text-right max-xl:hidden">{t('commissions.fields.fee')}</span>
+              <span className="text-right max-xl:hidden">{t('commissions.fields.profit')}</span>
             </div>
             <ul ref={fitRef} className="divide-y divide-neutral-100 admin-dark:divide-white/5">
               {commissions.map((commission) => (
@@ -116,8 +121,10 @@ export default function CommissionsPage() {
                       {formatSpan(commission.firstStart, commission.lastEnd, i18n.language)}
                     </span>
                     <span className="text-right tabular-nums max-md:hidden">
-                      {commission.totalAmount > 0 ? formatMoney(commission.totalAmount, i18n.language) : <span className="text-neutral-400">—</span>}
+                      {amount(revenueOf(commission))}
                     </span>
+                    <span className="text-right tabular-nums max-xl:hidden">{amount(commission.totalFees)}</span>
+                    <span className={`text-right font-medium tabular-nums max-xl:hidden ${profitOf(commission) < 0 ? 'text-red-700 admin-dark:text-red-300' : GREEN_TEXT}`}>{amount(profitOf(commission))}</span>
                   </Link>
                 </li>
               ))}

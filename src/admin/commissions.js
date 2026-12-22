@@ -1,6 +1,7 @@
 import { Camera, Clapperboard, Video } from 'lucide-react';
 import { photographerColours } from './calendar.js';
 import { isAmount } from './validation.js';
+import { BLUE, GREEN } from './tones.js';
 
 // Shared by the commission screens (Commissies), the client and the request.
 
@@ -31,13 +32,12 @@ export const ASSIGNMENT_TYPE_ICONS = { photo: Camera, video: Video, clips: Clapp
 // amber while in production, green done or delivered, red declined or cancelled
 const GREY = 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200';
 const AMBER = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
-const GREEN = 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400';
 const RED = 'bg-red-50 text-red-700 admin-dark:bg-red-950/40 admin-dark:text-red-300';
 const STATUS_CLASSES = {
   new: 'border border-dashed border-neutral-300 text-neutral-600 admin-dark:border-neutral-600 admin-dark:text-neutral-300',
   offer: GREY,
   planned: GREY,
-  confirmed: 'bg-blue-50 text-blue-700 admin-dark:bg-blue-950/40 admin-dark:text-blue-300',
+  confirmed: BLUE,
   shot: AMBER,
   selected: AMBER,
   edited: AMBER,
@@ -187,7 +187,14 @@ export const assignmentToValues = (assignment) => ({
   status: assignment?.status ?? 'planned',
   amount: assignment?.amount ?? '',
   fee: assignment?.fee ?? '',
+  // A fixed amount, or by the hour at a rate
+  feeBy: (assignment?.feeRate ?? null) === null ? 'fixed' : 'hour',
+  feeRate: assignment?.feeRate ?? '',
+  // Already paid by the hour: stays what was paid while the rate does
+  settled: assignment?.feePaidAt && (assignment.feeRate ?? null) !== null ? { rate: assignment.feeRate, fee: assignment.fee } : null,
   travelFee: assignment?.travelFee ?? '',
+  // Several days: there and back every day, or one trip
+  travelPerDay: assignment?.travelPerDay ?? true,
   feePaidAt: assignment?.feePaidAt ?? '',
   deliveryDue: assignment?.deliveryDue ?? '',
   periods: assignment?.periods ?? [],
@@ -195,6 +202,16 @@ export const assignmentToValues = (assignment) => ({
 
 const isEmpty = (value) => value === '' || value === null || value === undefined;
 const numberOrNull = (value) => (isEmpty(value) ? null : Number(value));
+
+/** The fee of the form values: the amount itself, or the hours at the rate ('' for none). */
+export function feeOf(values) {
+  if (values.feeBy !== 'hour') return values.fee;
+  if (isEmpty(values.feeRate)) return '';
+  const { settled } = values;
+  if (settled && values.feePaidAt && Number(values.feeRate) === settled.rate) return settled.fee ?? '';
+  const hours = hoursOf(values.periods);
+  return hours ? round2(hours * Number(values.feeRate)) : '';
+}
 
 /** The form values as the API takes them. */
 export const assignmentToInput = (values) => ({
@@ -204,10 +221,12 @@ export const assignmentToInput = (values) => ({
   description: values.description.trim() || null,
   status: values.status,
   amount: numberOrNull(values.amount),
-  fee: numberOrNull(values.fee),
+  fee: numberOrNull(feeOf(values)),
+  feeRate: values.feeBy === 'hour' ? numberOrNull(values.feeRate) : null,
   travelFee: numberOrNull(values.travelFee),
+  travelPerDay: values.travelPerDay,
   // Paid only while there is a fee or a mileage allowance
-  feePaidAt: isEmpty(values.fee) && isEmpty(values.travelFee) ? null : values.feePaidAt || null,
+  feePaidAt: isEmpty(feeOf(values)) && isEmpty(values.travelFee) ? null : values.feePaidAt || null,
   deliveryDue: values.deliveryDue || null,
   periods: values.periods.map(periodToInput),
 });
@@ -243,9 +262,11 @@ export function assignmentErrors(values) {
   const errors = {};
   if (!values.title.trim()) errors.title = 'commissions.errors.assignmentTitle';
   if (!isEmpty(values.amount) && !isAmount(values.amount)) errors.amount = 'commissions.errors.amount';
-  if (!isEmpty(values.fee) && !isAmount(values.fee)) errors.fee = 'commissions.errors.amount';
+  if (values.feeBy === 'hour') {
+    if (!isEmpty(values.feeRate) && (!isAmount(values.feeRate) || Number(values.feeRate) > 9999)) errors.fee = 'commissions.errors.amount';
+  } else if (!isEmpty(values.fee) && !isAmount(values.fee)) errors.fee = 'commissions.errors.amount';
   if (!isEmpty(values.travelFee) && !isAmount(values.travelFee)) errors.travelFee = 'commissions.errors.amount';
-  if (!(isEmpty(values.fee) && isEmpty(values.travelFee)) && values.feePaidAt && values.feePaidAt > today()) errors.feePaidAt = 'commissions.errors.paidInFuture';
+  if (!(isEmpty(feeOf(values)) && isEmpty(values.travelFee)) && values.feePaidAt && values.feePaidAt > today()) errors.feePaidAt = 'commissions.errors.paidInFuture';
   // A whole number, 1 to 32767
   // Not to be delivered before its first day
   const firstDay = values.periods.map((p) => p.startAt?.slice(0, 10)).filter(Boolean).sort()[0];
@@ -281,20 +302,60 @@ export function hoursOf(periods = []) {
   return round2(ms / 3600000);
 }
 
+/** The days of a job: those something starts on. */
+const daysOf = (periods = []) => [...new Set(periods.map((p) => p.startAt?.slice(0, 10)).filter(Boolean))].sort();
+
+/**
+ * How often someone drives there for their jobs: once per day, or only for
+ * the first day of a job with one trip. Two jobs on a day are one trip.
+ */
+export const tripsOf = (jobs) => new Set(jobs.flatMap(({ periods, travelPerDay = true }) => (travelPerDay ? daysOf(periods) : daysOf(periods).slice(0, 1)))).size || 1;
+
+/** Travel costs: there and back, for every trip. `km`: one way. */
+export const travelCost = (km, kmRate, trips) => round2(trips * 2 * km * kmRate);
+
 /**
  * The fee a job suggests: its hours at the person's hourly rate, plus the
- * route there and back at their rate per kilometre. `meters`: the route one
- * way, null without one (no address). Null when there's nothing to go on.
+ * route there and back (every day, or once) at their rate per kilometre. `meters`:
+ * the route one way, null without one (no address). Null when there's
+ * nothing to go on.
  */
-export function feeSuggestion({ periods, meters, hourlyRate, kmRate }) {
+export function feeSuggestion({ periods, travelPerDay, meters, hourlyRate, kmRate }) {
   const hours = hoursOf(periods);
   const km = meters === null || meters === undefined ? null : Math.round(meters / 100) / 10;
+  const trips = tripsOf([{ periods, travelPerDay }]);
   const hasWork = hourlyRate !== null && hourlyRate !== undefined && hours > 0;
   const hasTravel = kmRate !== null && kmRate !== undefined && km !== null;
   if (!hasWork && !hasTravel) return null;
   const work = hasWork ? round2(hours * hourlyRate) : 0;
-  const travel = hasTravel ? round2(2 * km * kmRate) : 0;
-  return { hours, km, work, travel, fee: round2(work + travel), hasWork, hasTravel };
+  const travel = hasTravel ? travelCost(km, kmRate, trips) : 0;
+  return { hours, km, trips, days: daysOf(periods).length, work, travel, fee: round2(work + travel), hasWork, hasTravel };
+}
+
+/** Cancelled or declined, and not paid: it brings nothing in. */
+const isLost = ({ status, paidAt }) => (status === 'cancelled' || status === 'declined') && !paidAt;
+
+/** What a commission brings in: its prices added up. */
+export const revenueOf = (commission) => (isLost(commission) ? 0 : commission.totalAmount);
+
+/** What a commission leaves: what it brings in less the fees. */
+export const profitOf = (commission) => round2(revenueOf(commission) - commission.totalFees);
+
+/**
+ * What a commission brings in, costs in fees (mileage included) and leaves.
+ * Of what's cancelled or declined, a fee counts only when it was paid;
+ * `none` when that leaves nothing to show. `open`: jobs whose
+ * employee has no fee yet, except those who work without one.
+ */
+export function resultOf(commission, employees = []) {
+  const { assignments, status } = commission;
+  const revenue = revenueOf(commission);
+  const off = status === 'cancelled' || status === 'declined';
+  const fees = round2(commission.totalFees);
+  const counted = assignments.filter((a) => (a.status !== 'cancelled' && !off) || a.feePaidAt);
+  const travel = round2(counted.reduce((sum, a) => sum + (a.travelFee ?? 0), 0));
+  const open = counted.filter((a) => a.employee && a.fee === null && !employees.find((e) => e.id === a.employee.id)?.unpaid).length;
+  return { revenue, fees, travel, profit: profitOf(commission), open, none: isLost(commission) && !fees };
 }
 
 /** "23,4 km" */

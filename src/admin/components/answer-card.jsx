@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { BellRing, Clock, UserCheck, UserX } from 'lucide-react';
 import { ADMIN_NS } from '../i18n/index.js';
+import { GREEN } from '../tones.js';
 
 // When someone answered: "vr 15/01/2027 om 17:30"
 const answeredAt = (value, lang) => {
@@ -11,7 +12,7 @@ const answeredAt = (value, lang) => {
 };
 
 const ANSWER_LOOKS = {
-  accepted: { Icon: UserCheck, className: 'bg-emerald-50 text-emerald-800 admin-dark:bg-emerald-500/10 admin-dark:text-emerald-300' },
+  accepted: { Icon: UserCheck, className: GREEN },
   pending: { Icon: Clock, className: 'bg-amber-50 text-amber-800 admin-dark:bg-amber-500/10 admin-dark:text-amber-300' },
   declined: { Icon: UserX, className: 'bg-red-50 text-red-700 admin-dark:bg-red-500/10 admin-dark:text-red-300' },
   asked: { Icon: BellRing, className: 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/5 admin-dark:text-neutral-300' },

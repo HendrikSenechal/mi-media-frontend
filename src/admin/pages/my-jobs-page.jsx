@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { CalendarCheck, Check, Clock, MapPin, Package, X } from 'lucide-react';
+import { CalendarCheck, CalendarDays, Check, Clock, MapPin, Package, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -32,26 +32,30 @@ function JobRow({ job, onRespond, busy }) {
         <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 admin-dark:bg-white/10">
           <Icon className="size-4" />
         </span>
-        <span className="min-w-0">
+        <span className="@container min-w-0 flex-1">
           <span className="block truncate font-semibold">
             {job.title} · {job.commission.title}
           </span>
-          <span className={`block text-sm ${muted}`}>
-            {first ? formatPeriod(first, i18n.language) : t('myJobs.noDays')}
-            {job.periods.length > 1 && ` ${t('myJobs.moreDays', { count: job.periods.length - 1 })}`}
+          {/* When, where and the deadline: columns that line up over the rows, below each other on a phone */}
+          <span className="mt-0.5 grid gap-x-6 gap-y-0.5 text-[15px] leading-5 text-neutral-700 @3xl:grid-cols-[minmax(24rem,1fr)_minmax(0,1fr)_minmax(14rem,1fr)] admin-dark:text-neutral-200">
+            <span className="flex items-center gap-1.5">
+              <CalendarDays className="size-4 shrink-0 text-gold-300" />
+              {first ? formatPeriod(first, i18n.language) : t('myJobs.noDays')}
+              {job.periods.length > 1 && ` ${t('myJobs.moreDays', { count: job.periods.length - 1 })}`}
+            </span>
+            {job.location?.city && (
+              <span className="flex min-w-0 items-center gap-1.5 @3xl:col-start-2">
+                <MapPin className="size-4 shrink-0 text-gold-300" />
+                <span className="truncate">{[job.location.name, job.location.city].filter(Boolean).join(', ')}</span>
+              </span>
+            )}
+            {job.deliveryDue && job.status !== 'delivered' && job.status !== 'cancelled' && (
+              <span className="flex items-center gap-1.5 @3xl:col-start-3">
+                <Package className="size-4 shrink-0 text-gold-300" />
+                {t('commissions.deliverBy', { date: formatDate(job.deliveryDue, i18n.language) })}
+              </span>
+            )}
           </span>
-          {job.deliveryDue && job.status !== 'delivered' && job.status !== 'cancelled' && (
-            <span className={`flex items-center gap-1 text-xs ${muted}`}>
-              <Package className="size-3" />
-              {t('commissions.deliverBy', { date: formatDate(job.deliveryDue, i18n.language) })}
-            </span>
-          )}
-          {job.location?.city && (
-            <span className={`flex items-center gap-1 text-xs ${muted}`}>
-              <MapPin className="size-3" />
-              {[job.location.name, job.location.city].filter(Boolean).join(', ')}
-            </span>
-          )}
         </span>
       </Link>
       {job.response === 'pending' && (
@@ -70,29 +74,82 @@ function JobRow({ job, onRespond, busy }) {
   );
 }
 
-function Group({ title, Icon, jobs, ...props }) {
+/** The rows of a list of jobs, a page at a time. */
+function JobList({ jobs, ...props }) {
   const { items, ...pager } = usePagedItems(jobs);
-  if (!jobs.length) return null;
   return (
-    <section className="overflow-hidden rounded-card bg-white shadow-sm admin-dark:bg-neutral-800">
-      <h2 className="flex items-center gap-2 border-b border-neutral-100 px-5 py-3 text-sm font-semibold admin-dark:border-white/5">
-        <Icon className="size-4 text-neutral-500 admin-dark:text-neutral-400" />
-        {title}
-        <span className={`font-normal ${muted}`}>({jobs.length})</span>
-      </h2>
+    <>
       <ul className="divide-y divide-neutral-100 admin-dark:divide-white/5">
         {items.map((job) => (
           <JobRow key={job.id} job={job} {...props} />
         ))}
       </ul>
       <ListPager {...pager} />
+    </>
+  );
+}
+
+const cardClass = 'overflow-hidden rounded-card bg-white shadow-sm admin-dark:bg-neutral-800';
+
+/** The jobs that wait for your answer: a card of their own, always in sight. */
+function Waiting({ jobs, ...props }) {
+  const { t } = useTranslation(ADMIN_NS);
+  if (!jobs.length) return null;
+  return (
+    <section className={cardClass}>
+      <h2 className="flex items-center gap-2 border-b border-neutral-100 px-5 py-3 text-sm font-semibold admin-dark:border-white/5">
+        <Clock className={`size-4 ${muted}`} />
+        {t('myJobs.waiting')}
+        <span className={`font-normal ${muted}`}>({jobs.length})</span>
+      </h2>
+      <JobList jobs={jobs} {...props} />
+    </section>
+  );
+}
+
+const TABS = ['planned', 'past'];
+const TAB_ICONS = { planned: CalendarCheck, past: Check };
+
+/** What's planned and what's past, as tabs of one card (?tab=past). */
+function JobTabs({ jobs }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.includes(params.get('tab')) ? params.get('tab') : TABS[0];
+  return (
+    <section className={cardClass}>
+      <div className="flex flex-wrap gap-1 border-b border-neutral-200 px-3 pt-1 admin-dark:border-neutral-700" role="tablist" aria-label={t('myJobs.title')}>
+        {TABS.map((value) => {
+          const Icon = TAB_ICONS[value];
+          return (
+            <button
+              key={value}
+              id={`my-jobs-tab-${value}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              aria-controls="my-jobs-panel"
+              onClick={() => setParams(value === TABS[0] ? {} : { tab: value }, { replace: true })}
+              className={`-mb-px flex cursor-pointer items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold transition ${
+                tab === value ? 'border-neutral-900 text-neutral-900 admin-dark:border-white admin-dark:text-white' : `border-transparent ${muted} hover:text-neutral-900 admin-dark:hover:text-white`
+              }`}
+            >
+              <Icon className="size-4" />
+              {t(`myJobs.${value}`)}
+              <span className="rounded-full bg-neutral-100 px-1.5 text-xs tabular-nums admin-dark:bg-white/10">{jobs[value].length}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div id="my-jobs-panel" role="tabpanel" aria-labelledby={`my-jobs-tab-${tab}`}>
+        {jobs[tab].length ? <JobList key={tab} jobs={jobs[tab]} /> : <p className={`p-6 text-center text-sm ${muted}`}>{t(`myJobs.none.${tab}`)}</p>}
+      </div>
     </section>
   );
 }
 
 /**
  * Mijn opdrachten: the jobs you're on. The ones you're asked to do first,
- * to say whether you're available; then what's planned, and what's past.
+ * to say whether you're available; then tabs with what's planned and past.
  */
 export default function MyJobsPage() {
   const { t } = useTranslation(ADMIN_NS);
@@ -107,7 +164,6 @@ export default function MyJobsPage() {
     <div className="flex flex-col gap-4 p-6">
       <section className="rounded-card bg-white p-6 shadow-sm admin-dark:bg-neutral-800">
         <h1 className="text-2xl font-bold">{t('myJobs.title')}</h1>
-        <p className={`text-sm ${muted}`}>{t('myJobs.subtitle')}</p>
       </section>
 
       <PushNudge />
@@ -118,9 +174,8 @@ export default function MyJobsPage() {
         <p className={`rounded-card bg-white p-6 text-center text-sm shadow-sm admin-dark:bg-neutral-800 ${muted}`}>{t('myJobs.empty')}</p>
       ) : (
         <>
-          <Group title={t('myJobs.waiting')} Icon={Clock} jobs={waiting} onRespond={respond} busy={busy !== null} />
-          <Group title={t('myJobs.planned')} Icon={CalendarCheck} jobs={planned} />
-          <Group title={t('myJobs.past')} Icon={Check} jobs={past} />
+          <Waiting jobs={waiting} onRespond={respond} busy={busy !== null} />
+          <JobTabs jobs={{ planned, past }} />
         </>
       )}
     </div>

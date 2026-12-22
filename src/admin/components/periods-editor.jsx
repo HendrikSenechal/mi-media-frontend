@@ -162,14 +162,13 @@ export default function PeriodsEditor({ periods, onChange, errors = {}, idPrefix
             </div>
           );
         })}
-      </div>
-      {errors.periods && <p className="text-sm text-red-600 admin-dark:text-red-400">{t(errors.periods)}</p>}
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={add} className={smallButton}>
+        {/* In the free spot next to a last one on the left, else on a line of its own */}
+        <button type="button" onClick={add} className={`${smallButton} self-center justify-self-start`}>
           <Plus className="size-3.5" />
           {t('commissions.addPeriod')}
         </button>
       </div>
+      {errors.periods && <p className="text-sm text-red-600 admin-dark:text-red-400">{t(errors.periods)}</p>}
     </div>
   );
 }

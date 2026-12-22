@@ -6,6 +6,7 @@ import { TEXT_LANGS as LANGS, textGroupLabel, useTextsForm } from './page-texts-
 // The texts the site ships with: shown as the placeholder of each field
 import siteNl from '../../i18n/locales/nl.json';
 import siteEn from '../../i18n/locales/en.json';
+import { GREEN_TEXT } from '../tones.js';
 
 const SITE_TEXTS = { nl: siteNl, en: siteEn };
 const defaultText = (lang, key) => key.split('.').reduce((node, part) => node?.[part], SITE_TEXTS[lang]) ?? '';
@@ -117,7 +118,7 @@ export function TextsSaveBar({ form }) {
           {form.saving ? t('settings.saving') : t('pages.texts.save')}
         </button>
         {form.saved && form.changed.length === 0 && (
-          <span className="flex items-center gap-1.5 text-sm text-green-700 admin-dark:text-green-400" role="status">
+          <span className={`flex items-center gap-1.5 text-sm ${GREEN_TEXT}`} role="status">
             <CircleCheck className="size-4" />
             {t('pages.texts.saved')}
           </span>

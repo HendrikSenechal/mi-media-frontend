@@ -50,7 +50,7 @@ export default function EmployeePicker({ id, value, onChange, employees = [], di
 
   if (chosen || (disabled && !chosen)) {
     return (
-      <div className={`flex items-center gap-2 rounded-lg border border-neutral-200 admin-dark:border-neutral-700 px-3 py-2 ${disabled ? 'opacity-60' : ''}`}>
+      <div className={`flex items-center gap-2 rounded-lg border border-neutral-300 admin-dark:border-neutral-600 px-3 py-2 ${disabled ? 'opacity-60' : ''}`}>
         <User className={`size-4 shrink-0 ${chosen ? 'text-gold-300' : 'text-neutral-400'}`} />
         <span className="min-w-0 flex-1 truncate">{chosen ? fullName(chosen) : t('commissions.noEmployeeYet')}</span>
         {chosen && !disabled && (

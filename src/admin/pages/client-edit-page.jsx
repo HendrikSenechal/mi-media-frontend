@@ -15,6 +15,7 @@ import { clientErrors, clientFieldError, formatEnterpriseNumber, formatTelephone
 import { invalidProps, useFieldErrors } from '../validation.js';
 import { clientFromRequest, requestName } from '../requests.js';
 import Select from '../components/select.jsx';
+import { GREEN_TEXT } from '../tones.js';
 
 const COUNTRIES = ['BE', 'NL', 'FR', 'DE', 'LU'];
 
@@ -222,7 +223,7 @@ function ClientForm({ client, fromRequest }) {
               <Select id="client-country" value={values.country} onChange={(value) => setAddress('country')({ target: { value } })} options={[...new Set([...COUNTRIES, values.country])].map((code) => ({ value: code, label: t(`clients.countries.${code}`, { defaultValue: code }) }))} />
             </Field>
           </div>
-          <p className={`flex items-center gap-1.5 text-xs ${hasLocation ? 'text-green-700 admin-dark:text-green-400' : 'text-neutral-500 admin-dark:text-neutral-400'}`}>
+          <p className={`flex items-center gap-1.5 text-xs ${hasLocation ? GREEN_TEXT : 'text-neutral-500 admin-dark:text-neutral-400'}`}>
             <MapPin className="size-3.5" />
             {hasLocation ? t('clients.locationKnown') : t('clients.locationUnknown')}
           </p>

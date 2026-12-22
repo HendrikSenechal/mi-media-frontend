@@ -900,7 +900,6 @@
       "assignmentType": "Kind of assignment",
       "employee": "Employee",
       "assignmentTitle": "Assignment title",
-      "totalAmount": "Total revenue",
       "step": "Production step",
       "paidAt": "Paid on",
       "payment": "Payment",
@@ -908,7 +907,11 @@
       "feePaidAt": "Fee paid on",
       "deliveryDue": "Deliver by",
       "invoiceNumber": "Invoice number",
-      "travelFee": "Mileage allowance"
+      "travelFee": "Mileage allowance",
+      "feeRate": "Hourly rate",
+      "revenue": "Revenue",
+      "totalFees": "Total fees",
+      "profit": "Total proceeds"
     },
     "assignments": "Assignments",
     "addAssignment": "Add assignment",
@@ -960,8 +963,7 @@
     "noPrice": "No price yet",
     "columns": {
       "dates": "Dates",
-      "assignments": "Assignments",
-      "total": "Total"
+      "assignments": "Assignments"
     },
     "payments": {
       "open": "Not invoiced yet",
@@ -991,16 +993,23 @@
     "calendarLegend": "Who has which colour",
     "newOnDay": "New commission on {{date}}",
     "feeSuggestion": {
-      "title": "Suggested: {{amount}}",
-      "empty": "No suggestion yet",
-      "work": "{{hours}} h × {{rate}} = {{amount}}",
-      "travel": "2 × {{km}} × {{rate}} = {{amount}}",
+      "title": "Suggested",
+      "work": "{{hours}} h × {{rate}}",
+      "travel": "2 × {{km}} × {{rate}} (there and back)",
       "use": "Fill in",
       "used": "Filled in",
       "noRates": "{{name}} has no hourly rate or km rate yet. Set them in Users.",
-      "noAddress": "{{name}} has no address yet: without travel costs.",
-      "noLocation": "No location yet: without travel costs.",
-      "noRoute": "No route found: without travel costs."
+      "noAddress": "{{name}} has no address yet.",
+      "noLocation": "No location chosen yet.",
+      "noRoute": "No route found.",
+      "total": "Total",
+      "noHours": "No hours filled in yet.",
+      "noHourlyRate": "{{name}} has no hourly rate yet.",
+      "noKmRate": "{{name}} has no km rate yet.",
+      "travelDays": "{{days}} days × 2 × {{km}} × {{rate}} (there and back)",
+      "trips": "How often there and back",
+      "everyDay": "Every day",
+      "oneTrip": "One trip"
     },
     "savedLocations": "Saved locations",
     "googlePlaces": "Google Maps",
@@ -1077,7 +1086,15 @@
       "asked": "{{name}} gets a notification after saving and then confirms whether they are available.",
       "selfTitle": "You are doing this job",
       "self": "Confirmed right away: no need to wait for an answer."
-    }
+    },
+    "feeBy": {
+      "fixed": "Fixed amount",
+      "hour": "By the hour"
+    },
+    "feeByHourTotal": "{{hours}} h = {{amount}}",
+    "feesTravel": "of which {{amount}} mileage",
+    "feesOpen_one": "{{count}} job has no fee yet",
+    "feesOpen_other": "{{count}} jobs have no fee yet"
   },
   "pwa": {
     "offline": "You're offline.",
@@ -1131,7 +1148,6 @@
   },
   "myJobs": {
     "title": "My jobs",
-    "subtitle": "The jobs you’ve been asked to do. Let us know whether you’re available.",
     "empty": "You have no jobs yet.",
     "waiting": "Waiting for your answer",
     "planned": "Planned",
@@ -1168,7 +1184,11 @@
       "cancelled": "Cancelled",
       "delivery": "Delivery date"
     },
-    "travelFee": "Mileage allowance: {{amount}}"
+    "travelFee": "Mileage allowance: {{amount}}",
+    "none": {
+      "planned": "No planned jobs.",
+      "past": "No past jobs yet."
+    }
   },
   "pagination": {
     "label": "Pagination",

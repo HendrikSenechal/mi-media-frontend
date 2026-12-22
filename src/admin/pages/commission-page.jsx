@@ -29,10 +29,13 @@ import {
   statusClass,
   stepsOf,
   URGENCY_CLASSES,
+  resultOf,
+  tripsOf,
 } from '../commissions.js';
 import { useFieldErrors } from '../validation.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
+import { BLUE, GREEN_TEXT } from '../tones.js';
 
 // Leaflet only loads with this screen
 const RouteMap = lazy(() => import('../components/route-map.jsx'));
@@ -50,7 +53,7 @@ function Badge({ status, children }) {
 }
 
 // An assignment's employee and price: the theme's colour and teal when set, amber while missing
-const PILL_PRICE = 'bg-teal-50 text-teal-700 admin-dark:bg-teal-950/40 admin-dark:text-teal-300';
+const PILL_PRICE = BLUE;
 // The kind of work: outlined, so it doesn't read as a status
 const PILL_CATEGORY = 'border border-neutral-200 text-neutral-700 admin-dark:border-neutral-600 admin-dark:text-neutral-200';
 const PILL_MISSING = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
@@ -343,7 +346,9 @@ function travellersOf(commission, employees) {
     if (!option?.travel) continue;
     const name = `${employee.name} ${employee.lastname}`;
     if (hasPoint(option.travel)) {
-      travellers.push({ id: employee.id, name, colour: photographerHex(employees, employee.id), from: option.travel, kmRate: option.unpaid ? null : option.travel.kmRate });
+      // All their jobs here together: two on one day is one trip
+      const trips = tripsOf(commission.assignments.filter((a) => a.employee?.id === employee.id && a.status !== 'cancelled'));
+      travellers.push({ id: employee.id, name, colour: photographerHex(employees, employee.id), from: option.travel, kmRate: option.unpaid ? null : option.travel.kmRate, trips });
     } else {
       missing.push(name);
     }
@@ -397,6 +402,8 @@ export default function CommissionPage() {
   const toStep = (assignment, status) => run(() => api.patch('commissions/assignments', { arg: { id: assignment.id, status } }));
 
   const date = (value) => new Date(value).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' });
+  const money = (amount) => formatMoney(amount, i18n.language);
+  const result = resultOf(commission, employees);
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -446,7 +453,19 @@ export default function CommissionPage() {
                   <span className="flex items-start gap-1.5"><MapPin className="mt-1 size-3.5 shrink-0 text-neutral-400" />{formatLocation(commission.location)}</span>
                 )}
               </Row>
-              <Row label={t('commissions.fields.totalAmount')}>{formatMoney(commission.totalAmount, i18n.language)}</Row>
+              {!result.none && (
+                <>
+                  <Row label={t('commissions.fields.revenue')}>{money(result.revenue)}</Row>
+                  <Row label={t('commissions.fields.totalFees')}>
+                    {money(result.fees)}
+                    {result.travel > 0 && <span className="ml-2 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('commissions.feesTravel', { amount: money(result.travel) })}</span>}
+                    {result.open > 0 && <span className="block text-xs text-amber-700 admin-dark:text-amber-300">{t('commissions.feesOpen', { count: result.open })}</span>}
+                  </Row>
+                  <Row label={t('commissions.fields.profit')}>
+                    <span className={`font-semibold ${result.profit < 0 ? 'text-red-700 admin-dark:text-red-300' : GREEN_TEXT}`}>{money(result.profit)}</span>
+                  </Row>
+                </>
+              )}
               <Row label={t('commissions.fields.invoiceNumber')}>{commission.invoiceNumber}</Row>
               <Row label={t('commissions.fields.payment')}>
                 <Badge status={{ open: 'offer', invoiced: 'shot', paid: 'done' }[paymentOf(commission)]}>

@@ -19,6 +19,7 @@ import { ListPager, PageSizeSelect } from '../components/pagination.jsx';
 import { usePagedItems } from '../pagination.js';
 import Select from '../components/select.jsx';
 import { CALENDAR_COLOURS, isGreyish } from '../calendar.js';
+import { GREEN } from '../tones.js';
 
 const MIN_PASSWORD = 8;
 
@@ -409,7 +410,7 @@ export default function UsersPage() {
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                       user.active
-                        ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400'
+                        ? GREEN
                         : 'bg-neutral-100 text-neutral-500 admin-dark:bg-white/10 admin-dark:text-neutral-400'
                     }`}
                   >

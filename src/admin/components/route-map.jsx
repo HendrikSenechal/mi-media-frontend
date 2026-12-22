@@ -4,7 +4,7 @@ import { Car, LoaderCircle, MapPinOff } from 'lucide-react';
 import GoogleMap, { Marker } from './google-map.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { pointOf, themeColour, useRoute } from '../google-maps.js';
-import { formatDrive, formatKm, formatMoney } from '../commissions.js';
+import { formatDrive, formatKm, formatMoney, travelCost } from '../commissions.js';
 
 // A round marker with the person's first letter, in their colour
 function initialPin(name, colour) {
@@ -42,7 +42,7 @@ function Traveller({ map, traveller, destination, onPath }) {
           {formatKm(km, i18n.language)} · {formatDrive(route.seconds)}
           {traveller.kmRate !== null && traveller.kmRate !== undefined && (
             <span className="ml-1 font-medium text-neutral-700 admin-dark:text-neutral-200">
-              · {t('maps.travelCost', { amount: formatMoney(Math.round(2 * km * traveller.kmRate * 100) / 100, i18n.language) })}
+              · {t('maps.travelCost', { amount: formatMoney(travelCost(km, traveller.kmRate, traveller.trips ?? 1), i18n.language) })}
             </span>
           )}
         </span>
@@ -58,7 +58,7 @@ function Traveller({ map, traveller, destination, onPath }) {
 /**
  * The place of a commission on a Google map, with the way there of each
  * person on it from their own address. `travellers`: { id, name, colour,
- * from, kmRate }; `missing`: names of those without an address.
+ * from, kmRate, trips (days they drive there) }; `missing`: names of those without an address.
  */
 export default function RouteMap({ destination, travellers = [], missing = [], className = '' }) {
   const { t } = useTranslation(ADMIN_NS);

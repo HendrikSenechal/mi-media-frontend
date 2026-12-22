@@ -10,7 +10,7 @@ import ErrorMessage from './error-message.jsx';
 
 // The dot per state: green works, amber busy, red needs attention, grey off
 const DOTS = {
-  ok: 'bg-green-500',
+  ok: 'bg-emerald-500',
   overloaded: 'bg-amber-500',
   slow: 'bg-amber-500',
   limit: 'bg-orange-500',

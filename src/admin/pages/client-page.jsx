@@ -17,6 +17,7 @@ import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
 import Pagination from '../components/pagination.jsx';
 import { usePage } from '../pagination.js';
+import { GREEN } from '../tones.js';
 
 // Leaflet only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
@@ -117,7 +118,7 @@ function ClientRequests({ clientId }) {
                     </p>
                     <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{request.message}</p>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${request.status === 'handled' ? 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400' : 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300'}`}>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${request.status === 'handled' ? GREEN : 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300'}`}>
                     {t(`requests.statuses.${request.status}`)}
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-neutral-400" />

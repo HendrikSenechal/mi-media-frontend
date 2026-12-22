@@ -900,7 +900,6 @@
       "assignmentType": "Soort opdracht",
       "employee": "Werknemer",
       "assignmentTitle": "Titel van de opdracht",
-      "totalAmount": "Totale opbrengst",
       "step": "Productiestap",
       "paidAt": "Betaald op",
       "payment": "Betaling",
@@ -908,7 +907,11 @@
       "feePaidAt": "Vergoeding betaald op",
       "deliveryDue": "Leveren tegen",
       "invoiceNumber": "Factuurnummer",
-      "travelFee": "Kilometervergoeding"
+      "travelFee": "Kilometervergoeding",
+      "feeRate": "Uurtarief",
+      "revenue": "Omzet",
+      "totalFees": "Totale vergoeding",
+      "profit": "Totale opbrengst"
     },
     "assignments": "Opdrachten",
     "addAssignment": "Opdracht toevoegen",
@@ -960,8 +963,7 @@
     "noPrice": "Nog geen prijs",
     "columns": {
       "dates": "Data",
-      "assignments": "Opdrachten",
-      "total": "Totaal"
+      "assignments": "Opdrachten"
     },
     "payments": {
       "open": "Nog niet gefactureerd",
@@ -991,16 +993,23 @@
     "calendarLegend": "Wie welke kleur heeft",
     "newOnDay": "Nieuwe commissie op {{date}}",
     "feeSuggestion": {
-      "title": "Voorstel: {{amount}}",
-      "empty": "Nog geen voorstel",
-      "work": "{{hours}} u × {{rate}} = {{amount}}",
-      "travel": "2 × {{km}} × {{rate}} = {{amount}}",
+      "title": "Voorstel",
+      "work": "{{hours}} u × {{rate}}",
+      "travel": "2 × {{km}} × {{rate}} (heen en terug)",
       "use": "Invullen",
       "used": "Ingevuld",
       "noRates": "{{name}} heeft nog geen uurloon of km-vergoeding. Stel ze in bij Gebruikers.",
-      "noAddress": "{{name}} heeft nog geen adres: zonder reiskosten.",
-      "noLocation": "Nog geen locatie: zonder reiskosten.",
-      "noRoute": "Geen route gevonden: zonder reiskosten."
+      "noAddress": "{{name}} heeft nog geen adres.",
+      "noLocation": "Nog geen locatie gekozen.",
+      "noRoute": "Geen route gevonden.",
+      "total": "Totaal",
+      "noHours": "Nog geen uren ingevuld.",
+      "noHourlyRate": "{{name}} heeft nog geen uurloon.",
+      "noKmRate": "{{name}} heeft nog geen km-vergoeding.",
+      "travelDays": "{{days}} dagen × 2 × {{km}} × {{rate}} (heen en terug)",
+      "trips": "Hoe vaak heen en terug",
+      "everyDay": "Elke dag",
+      "oneTrip": "Eén rit"
     },
     "savedLocations": "Opgeslagen locaties",
     "googlePlaces": "Google Maps",
@@ -1077,7 +1086,15 @@
       "asked": "{{name}} krijgt na het opslaan een melding en bevestigt dan of hij of zij beschikbaar is.",
       "selfTitle": "Jij doet deze opdracht",
       "self": "Meteen bevestigd: je hoeft niet op een reactie te wachten."
-    }
+    },
+    "feeBy": {
+      "fixed": "Vast bedrag",
+      "hour": "Per uur"
+    },
+    "feeByHourTotal": "{{hours}} u = {{amount}}",
+    "feesTravel": "waarvan {{amount}} kilometers",
+    "feesOpen_one": "{{count}} opdracht heeft nog geen vergoeding",
+    "feesOpen_other": "{{count}} opdrachten hebben nog geen vergoeding"
   },
   "pwa": {
     "offline": "Je bent offline.",
@@ -1131,7 +1148,6 @@
   },
   "myJobs": {
     "title": "Mijn opdrachten",
-    "subtitle": "De opdrachten waarvoor je gevraagd bent. Laat weten of je beschikbaar bent.",
     "empty": "Je hebt nog geen opdrachten.",
     "waiting": "Wacht op je antwoord",
     "planned": "Ingepland",
@@ -1168,7 +1184,11 @@
       "cancelled": "Geannuleerd",
       "delivery": "Leverdatum"
     },
-    "travelFee": "Kilometervergoeding: {{amount}}"
+    "travelFee": "Kilometervergoeding: {{amount}}",
+    "none": {
+      "planned": "Geen geplande opdrachten.",
+      "past": "Nog geen afgelopen opdrachten."
+    }
   },
   "pagination": {
     "label": "Paginering",

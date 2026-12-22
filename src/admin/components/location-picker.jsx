@@ -8,6 +8,7 @@ import AddressSearch from './address-search.jsx';
 import ErrorMessage from './error-message.jsx';
 import { formatLocation } from '../commissions.js';
 import { mapsAvailable, placeAsLocation, searchPlaces } from '../google-maps.js';
+import { GREEN_TEXT } from '../tones.js';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-gold-300';
@@ -53,7 +54,7 @@ export function NewLocation({ initialName = '', initialAddress = null, onCreated
     <div className="flex flex-col gap-2 rounded-item border border-neutral-200 admin-dark:border-neutral-700 p-3">
       <input value={name} onChange={(e) => setName(e.target.value)} autoFocus={Boolean(initialAddress)} placeholder={t('commissions.locationName')} aria-label={t('commissions.locationName')} className={inputClass} />
       {address ? (
-        <p className="flex items-center gap-1.5 text-xs text-green-700 admin-dark:text-green-400">
+        <p className={`flex items-center gap-1.5 text-xs ${GREEN_TEXT}`}>
           <MapPin className="size-3.5" />
           {address.label}
           <button type="button" onClick={() => setAddress(null)} aria-label={t('commissions.clear')} className="ml-1 cursor-pointer text-neutral-400 hover:text-neutral-700">
@@ -146,7 +147,7 @@ export default function LocationPicker({ value, onChange, placeholder, compact =
 
   if (value) {
     return (
-      <div className="flex items-start gap-2 rounded-lg border border-neutral-200 admin-dark:border-neutral-700 px-3 py-2 text-sm">
+      <div className="flex items-start gap-2 rounded-lg border border-neutral-300 admin-dark:border-neutral-600 px-3 py-2 text-sm">
         <MapPin className="mt-0.5 size-4 shrink-0 text-neutral-400" />
         <span className="min-w-0 flex-1">{formatLocation(value)}</span>
         <button type="button" onClick={() => onChange(null)} aria-label={t('commissions.clear')} className="cursor-pointer text-neutral-400 transition hover:text-neutral-700 admin-dark:hover:text-white">
