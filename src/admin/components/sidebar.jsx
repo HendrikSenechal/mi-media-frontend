@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, ClipboardCheck, HandCoins, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, Megaphone, PanelLeftClose, Quote, Radar, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
+import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, ClipboardCheck, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, Megaphone, PanelLeftClose, Quote, Radar, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -16,7 +16,7 @@ import SnapLogo from './snap-logo.jsx';
 // in their group (a heading, or a line when the menu is collapsed; a group
 // without visible links doesn't show).
 // `menu`: a menu instead of a link of its own: 'pages' the website pages,
-// 'commissions' and 'social' their list and calendar.
+// 'commissions' and 'social' their list and calendar, 'followUp' its pages.
 // `allow`: only shown to the roles it lets in (admin/roles.js).
 // `badge`: shows a count: 'requests' the new website requests, 'jobs' your
 // jobs waiting for your answer, 'followUp' the late deliveries and double
@@ -35,9 +35,8 @@ const groups = [
     links: [
       { to: '/aanvragen', labelKey: 'nav.requests', Icon: Inbox, allow: canEditSite, badge: 'requests' },
       { to: '/commissies', labelKey: 'nav.commissions', Icon: Briefcase, menu: 'commissions', allow: canEditSite },
+      { to: '/opvolging', labelKey: 'nav.followUp', Icon: ClipboardCheck, menu: 'followUp', allow: canEditSite, badge: 'followUp' },
       { to: '/klanten', labelKey: 'nav.clients', Icon: Building2, allow: canEditSite },
-      { to: '/opvolging', labelKey: 'nav.followUp', Icon: ClipboardCheck, allow: canEditSite, badge: 'followUp' },
-      { to: '/vergoedingen', labelKey: 'nav.fees', Icon: HandCoins, allow: canAssign },
     ],
   },
   {
@@ -94,16 +93,17 @@ const itemClass = (active, collapsed, current = false) => `flex w-full cursor-po
 
 /**
  * A menu instead of a link (no page of its own): `items` are its links,
- * { to, label, active }. Open by itself while one of them is shown. With
+ * { to, label, active, count }. Open by itself while one of them is shown. With
  * the sidebar collapsed, the menu opens as a panel next to the icon.
  */
 function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate, badge }) {
-  const count = badge?.count ?? 0;
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { pathname } = useLocation();
   const onPages = pathname.startsWith(adminPath(to));
   const [open, setOpen] = useState(onPages);
+  // Open, with counts on its links: those show instead of the total
+  const count = open && !collapsed && items.some((item) => item.count > 0) ? 0 : (badge?.count ?? 0);
   // The collapsed panel, while it's open: where it goes on screen, next to
   // the icon and outside the scrolling links (which would cut it off)
   const [panelAt, setPanelAt] = useState(null);
@@ -156,11 +156,12 @@ function MenuNavItem({ to, labelKey, Icon, items, collapsed, onNavigate, badge }
         to={adminPath(item.to)}
         onClick={choose}
         aria-current={item.active ? 'page' : undefined}
-        className={`block truncate rounded-item px-3 py-1.5 text-sm transition-colors ${
+        className={`flex items-center gap-2 rounded-item px-3 py-1.5 text-sm transition-colors ${
           item.active ? 'bg-gold-gradient font-medium text-(color:--admin-on-accent)' : 'text-white/70 hover:bg-white/10 hover:text-white'
         }`}
       >
-        {item.label}
+        <span className="truncate">{item.label}</span>
+        {item.count > 0 && <span className="ml-auto rounded-full bg-(--admin-complement) px-1.5 text-[11px] font-bold leading-5 text-(color:--admin-on-complement) text-shadow-xs text-shadow-black/30">{item.count}</span>}
       </NavLink>
     </li>
   ));
@@ -241,7 +242,26 @@ const SocialNavItem = (props) => <ListCalendarNavItem {...props} labels={['socia
 /** "My jobs": yours as a list and as a calendar. */
 const MyJobsNavItem = (props) => <ListCalendarNavItem {...props} labels={['myJobs.list', 'myJobs.calendar']} />;
 
-const MENUS = { pages: PagesNavItem, commissions: CommissionsNavItem, social: SocialNavItem, myJobs: MyJobsNavItem };
+/** "Follow-up": a page for each kind of thing that needs attention. */
+function FollowUpNavItem(props) {
+  const { t } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const { pathname } = useLocation();
+  const { user } = useAuth();
+  const { counts } = props.badge;
+  const items = [
+    // What people are paid: administrators and managers
+    canAssign(user?.role) && { page: 'vergoedingen', label: t('nav.fees') },
+    { page: 'dubbele-boekingen', label: t('doubleBookings.title'), count: counts.doubleBookings },
+    { page: 'leveringen', label: t('deliveries.title'), count: counts.deliveries },
+    { page: 'facturen', label: t('overdueInvoices.title') },
+  ]
+    .filter(Boolean)
+    .map(({ page, ...item }) => ({ ...item, to: `${props.to}/${page}`, active: pathname === adminPath(`${props.to}/${page}`) }));
+  return <MenuNavItem {...props} items={items} />;
+}
+
+const MENUS = { followUp: FollowUpNavItem, pages: PagesNavItem, commissions: CommissionsNavItem, social: SocialNavItem, myJobs: MyJobsNavItem };
 
 /** The menu links; shared by the desktop sidebar and the mobile menu. */
 export function NavItems({ collapsed = false, onNavigate }) {
@@ -255,15 +275,19 @@ export function NavItems({ collapsed = false, onNavigate }) {
   // Your jobs waiting for your answer
   const { data: myJobs } = useSWR(isTeam(user?.role) ? 'my-assignments' : null, api.getAll, { refreshInterval: 60_000 });
   const waitingJobs = myJobs?.filter((job) => job.response === 'pending').length ?? 0;
-  // What needs attention in the planning: late deliveries and double bookings
+  // What needs attention: late deliveries and double bookings
   const followsUp = canEditSite(user?.role);
   const { data: lateDeliveries } = useSWR(followsUp ? 'commissions/deliveries?within=0' : null, api.getAll, { refreshInterval: 60_000 });
   const { data: doubleBookings } = useSWR(followsUp ? 'commissions/double-bookings' : null, api.getAll, { refreshInterval: 60_000 });
-  const attention = (lateDeliveries?.filter((item) => item.daysLeft < 0).length ?? 0) + (doubleBookings?.length ?? 0);
+  const followUps = {
+    deliveries: lateDeliveries?.filter((item) => item.daysLeft < 0).length ?? 0,
+    doubleBookings: doubleBookings?.length ?? 0,
+  };
+  const attention = followUps.deliveries + followUps.doubleBookings;
   const badges = {
     jobs: { count: waitingJobs, label: t('myJobs.waitingCount', { count: waitingJobs }) },
     requests: { count: newRequests, label: t('requests.newCount', { count: newRequests }) },
-    followUp: { count: attention, label: t('followUp.attentionCount', { count: attention }) },
+    followUp: { count: attention, label: t('followUp.attentionCount', { count: attention }), counts: followUps },
     notifications: { count: unreadNotifications, label: t('notifications.unreadCount', { count: unreadNotifications }) },
   };
 

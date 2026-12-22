@@ -1306,8 +1306,6 @@
     "person": "{{name}} staat twee keer ingepland"
   },
   "followUp": {
-    "title": "Opvolging",
-    "help": "Wat aandacht nodig heeft: mensen die op hetzelfde moment twee opdrachten hebben, en leveringen die te laat zijn of binnenkort vervallen.",
     "attentionCount_one": "{{count}} punt vraagt aandacht",
     "attentionCount_other": "{{count}} punten vragen aandacht"
   },
@@ -1584,5 +1582,9 @@
     "today": "Vandaag",
     "clear": "Wissen",
     "done": "Klaar"
+  },
+  "overdueInvoices": {
+    "title": "Te late facturen",
+    "empty": "Nog niet beschikbaar. De te late facturen komen later uit het boekhoudprogramma."
   }
 }

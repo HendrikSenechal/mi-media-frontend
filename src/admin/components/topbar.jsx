@@ -37,6 +37,11 @@ const PATH_LABEL_KEYS = {
   instellingen: 'nav.settings',
   account: 'nav.account',
   meldingen: 'nav.notifications',
+  opvolging: 'nav.followUp',
+  vergoedingen: 'nav.fees',
+  'dubbele-boekingen': 'doubleBookings.title',
+  leveringen: 'deliveries.title',
+  facturen: 'overdueInvoices.title',
 };
 
 export default function Topbar({ onOpenMenu }) {

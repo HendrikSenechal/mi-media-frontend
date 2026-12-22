@@ -1306,8 +1306,6 @@
     "person": "{{name}} is booked twice"
   },
   "followUp": {
-    "title": "Follow-up",
-    "help": "What needs attention: people with two jobs at the same time, and deliveries that are late or due soon.",
     "attentionCount_one": "{{count}} item needs attention",
     "attentionCount_other": "{{count}} items need attention"
   },
@@ -1584,5 +1582,9 @@
     "today": "Today",
     "clear": "Clear",
     "done": "Done"
+  },
+  "overdueInvoices": {
+    "title": "Overdue invoices",
+    "empty": "Not available yet. Overdue invoices will come from the accounting software later."
   }
 }

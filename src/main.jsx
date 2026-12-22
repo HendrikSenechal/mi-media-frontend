@@ -153,8 +153,21 @@ const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import('./admin/pages/assignment-edit-page.jsx')).default }),
                   },
                   {
+                    // A menu of pages, no page of its own
                     path: 'opvolging',
-                    lazy: async () => ({ Component: (await import('./admin/pages/follow-up-page.jsx')).default }),
+                    element: <Navigate to="leveringen" replace />,
+                  },
+                  {
+                    path: 'opvolging/dubbele-boekingen',
+                    lazy: async () => ({ Component: (await import('./admin/pages/double-bookings-page.jsx')).default }),
+                  },
+                  {
+                    path: 'opvolging/leveringen',
+                    lazy: async () => ({ Component: (await import('./admin/pages/deliveries-page.jsx')).default }),
+                  },
+                  {
+                    path: 'opvolging/facturen',
+                    lazy: async () => ({ Component: (await import('./admin/pages/overdue-invoices-page.jsx')).default }),
                   },
                   {
                     path: 'boekjaren',
@@ -183,7 +196,12 @@ const router = createBrowserRouter([
                 lazy: async () => ({ element: await roleGuard('canAssign') }),
                 children: [
                   {
+                    // Where it was before
                     path: 'vergoedingen',
+                    element: <Navigate to="../opvolging/vergoedingen" replace />,
+                  },
+                  {
+                    path: 'opvolging/vergoedingen',
                     lazy: async () => ({ Component: (await import('./admin/pages/fees-page.jsx')).default }),
                   },
                 ],
