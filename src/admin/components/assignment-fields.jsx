@@ -112,17 +112,7 @@ function FeeSuggestion({ values, employee, destination, onUse }) {
   return (
     <div role="group" aria-label={t('commissions.feeSuggestion.title')} className="@container rounded-item bg-neutral-50 p-3 text-sm admin-dark:bg-white/5">
       <div className="flex flex-col gap-3 @md:flex-row @md:gap-4">
-        {suggestion && (
-          <button
-            type="button"
-            disabled={same || routing}
-            onClick={() => onUse(fees)}
-            className="order-last shrink-0 self-end @md:self-center cursor-pointer rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold transition hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 admin-dark:border-neutral-600 admin-dark:hover:bg-white/10"
-          >
-            {same ? t('commissions.feeSuggestion.used') : t('commissions.feeSuggestion.use')}
-          </button>
-        )}
-        <dl className="grid flex-1 gap-x-4 gap-y-1.5 @md:grid-cols-[1fr_1fr_1fr]">
+        <dl className="grid min-w-0 gap-x-4 gap-y-1.5 @md:grid-cols-[8.5rem_minmax(0,13.5rem)]">
           {lines.map(({ key, label, sum, amount, note, busy }) => (
             <div key={key} className="grid grid-cols-[1fr_auto] content-start gap-x-4 @md:grid-cols-1">
               <dt>{label}</dt>
@@ -144,13 +134,24 @@ function FeeSuggestion({ values, employee, destination, onUse }) {
               {!sum && !busy && <dd className="text-xs text-amber-700 admin-dark:text-amber-300">{t(`commissions.feeSuggestion.${note}`, { name })}</dd>}
             </div>
           ))}
-          {suggestion && (
-            <div className="grid grid-cols-[1fr_auto] content-start gap-x-4 border-t border-neutral-200 pt-1.5 font-semibold @md:grid-cols-1 @md:border-t-0 @md:pt-0 admin-dark:border-neutral-700">
-              <dt>{t('commissions.feeSuggestion.total')}</dt>
-              <dd className="tabular-nums">{formatMoney(suggestion.fee, lang)}</dd>
-            </div>
-          )}
         </dl>
+        {/* The total, with filling it in right below */}
+        {suggestion && (
+          <div className="flex shrink-0 flex-col gap-2 border-t border-neutral-200 pt-1.5 @md:border-t-0 @md:pt-0 admin-dark:border-neutral-700">
+            <p className="flex justify-between gap-x-4 font-semibold @md:flex-col">
+              <span>{t('commissions.feeSuggestion.total')}</span>
+              <span className="tabular-nums">{formatMoney(suggestion.fee, lang)}</span>
+            </p>
+            <button
+              type="button"
+              disabled={same || routing}
+              onClick={() => onUse(fees)}
+              className="cursor-pointer self-end rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold transition hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 @md:self-start admin-dark:border-neutral-600 admin-dark:hover:bg-white/10"
+            >
+              {same ? t('commissions.feeSuggestion.used') : t('commissions.feeSuggestion.use')}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -166,8 +167,27 @@ function FeeByToggle({ values, onChange, hourlyRate, disabled }) {
     if (feeBy === 'hour') onChange({ ...values, feeBy, feeRate: hasValue(values.feeRate) ? values.feeRate : String(hourlyRate ?? '') });
     else onChange({ ...values, feeBy, fee: String(feeOf(values)) });
   };
+  // Looks like the fields around it: their height, border and corners
   return (
-    <PillToggle label={t('commissions.fields.fee')} value={values.feeBy} onChange={choose} disabled={disabled} options={FEE_BY.map((feeBy) => ({ value: feeBy, label: t(`commissions.feeBy.${feeBy}`) }))} />
+    <div className="flex h-10.5 w-full gap-1 rounded-lg border border-neutral-300 p-1 admin-dark:border-neutral-600" role="radiogroup" aria-label={t('commissions.fields.fee')}>
+      {FEE_BY.map((feeBy) => (
+        <button
+          key={feeBy}
+          type="button"
+          role="radio"
+          aria-checked={values.feeBy === feeBy}
+          disabled={disabled}
+          onClick={() => choose(feeBy)}
+          className={`flex-1 cursor-pointer whitespace-nowrap rounded-md px-3 transition ${disabledClass} ${
+            values.feeBy === feeBy
+              ? 'bg-neutral-200/70 admin-dark:bg-white/15'
+              : 'text-neutral-500 hover:text-neutral-900 admin-dark:text-neutral-400 admin-dark:hover:text-white'
+          }`}
+        >
+          {t(`commissions.feeBy.${feeBy}`)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -248,44 +268,49 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
       </div>
       <div className="flex flex-col max-lg:order-1">
         {/* Who does it and what they get */}
-        <div className="flex flex-col gap-4">
-          <Field id={`${idPrefix}-employee`} label={t('commissions.fields.employee')} hint={assigns ? undefined : t('commissions.employeeOnlyManagers')}>
-            <EmployeePicker id={`${idPrefix}-employee`} value={values.employeeId} onChange={pick} employees={employees ?? []} disabled={!assigns} />
-          </Field>
+        <div className="@container flex flex-col gap-4">
+          <div className="flex flex-col gap-3 @sm:flex-row">
+            <Field id={`${idPrefix}-employee`} label={t('commissions.fields.employee')} hint={assigns ? undefined : t('commissions.employeeOnlyManagers')} className="min-w-0 flex-1">
+              <EmployeePicker id={`${idPrefix}-employee`} value={values.employeeId} onChange={pick} employees={employees ?? []} disabled={!assigns} />
+            </Field>
+            {/* How they're paid, level with the field itself (below its label) */}
+            {!unpaid && (
+              <div className="shrink-0 @sm:mt-6">
+                <FeeByToggle values={values} onChange={onChange} hourlyRate={employee?.travel?.hourlyRate} disabled={!assigns} />
+              </div>
+            )}
+          </div>
           {unpaid ? (
             <p className="rounded-xl bg-neutral-100 px-3 py-2 text-sm text-neutral-600 admin-dark:bg-white/5 admin-dark:text-neutral-300">
               {t('commissions.unpaidEmployee', { name: employee.name })}
             </p>
           ) : (
-            <div className="@container flex flex-col gap-3">
-              {/* What the one doing it gets: set by administrators and managers */}
-              <FeeByToggle values={values} onChange={onChange} hourlyRate={employee?.travel?.hourlyRate} disabled={!assigns} />
-              <div className="grid gap-x-3 gap-y-4 @md:grid-cols-3">
-                <Field
-                  id={`${idPrefix}-fee`}
-                  label={t(byHour ? 'commissions.fields.feeRate' : 'commissions.fields.fee')}
-                  hint={
-                    !assigns
-                      ? t('commissions.feeOnlyManagers')
-                      : !byHour || !hasValue(values.feeRate)
-                        ? undefined
-                        : hasValue(fee)
-                          ? t('commissions.feeByHourTotal', { hours: nf(lang).format(hoursOf(values.periods)), amount: formatMoney(fee, lang) })
-                          : t('commissions.feeSuggestion.noHours')
-                  }
-                  error={errors.fee}
-                >
-                  <input id={`${idPrefix}-fee`} {...invalidProps(`${idPrefix}-fee`, errors.fee)} type="number" min="0" step="0.01" value={byHour ? values.feeRate : values.fee} onChange={set(byHour ? 'feeRate' : 'fee')} disabled={!assigns} className={`${inputClass} ${disabledClass}`} />
+            // What the one doing it gets: set by administrators and managers
+            <div className="grid gap-x-3 gap-y-4 @md:grid-cols-3">
+              <Field
+                id={`${idPrefix}-fee`}
+                label={t(byHour ? 'commissions.fields.feeRate' : 'commissions.fields.fee')}
+                hint={
+                  !assigns
+                    ? t('commissions.feeOnlyManagers')
+                    : !byHour || !hasValue(values.feeRate)
+                      ? undefined
+                      : hasValue(fee)
+                        ? t('commissions.feeByHourTotal', { hours: nf(lang).format(hoursOf(values.periods)), amount: formatMoney(fee, lang) })
+                        : t('commissions.feeSuggestion.noHours')
+                }
+                error={errors.fee}
+              >
+                <input id={`${idPrefix}-fee`} {...invalidProps(`${idPrefix}-fee`, errors.fee)} type="number" min="0" step="0.01" value={byHour ? values.feeRate : values.fee} onChange={set(byHour ? 'feeRate' : 'fee')} disabled={!assigns} className={`${inputClass} ${disabledClass}`} />
+              </Field>
+              <Field id={`${idPrefix}-travel-fee`} label={t('commissions.fields.travelFee')} error={errors.travelFee}>
+                <input id={`${idPrefix}-travel-fee`} {...invalidProps(`${idPrefix}-travel-fee`, errors.travelFee)} type="number" min="0" step="0.01" value={values.travelFee} onChange={set('travelFee')} disabled={!assigns} className={`${inputClass} ${disabledClass}`} />
+              </Field>
+              {assigns && (hasValue(fee) || hasValue(values.travelFee)) && (
+                <Field id={`${idPrefix}-fee-paid`} label={t('commissions.fields.feePaidAt')} error={errors.feePaidAt}>
+                  <DateInput id={`${idPrefix}-fee-paid`} {...invalidProps(`${idPrefix}-fee-paid`, errors.feePaidAt)} max={today()} value={values.feePaidAt} onChange={set('feePaidAt')} className={inputClass} />
                 </Field>
-                <Field id={`${idPrefix}-travel-fee`} label={t('commissions.fields.travelFee')} error={errors.travelFee}>
-                  <input id={`${idPrefix}-travel-fee`} {...invalidProps(`${idPrefix}-travel-fee`, errors.travelFee)} type="number" min="0" step="0.01" value={values.travelFee} onChange={set('travelFee')} disabled={!assigns} className={`${inputClass} ${disabledClass}`} />
-                </Field>
-                {assigns && (hasValue(fee) || hasValue(values.travelFee)) && (
-                  <Field id={`${idPrefix}-fee-paid`} label={t('commissions.fields.feePaidAt')} error={errors.feePaidAt}>
-                    <DateInput id={`${idPrefix}-fee-paid`} {...invalidProps(`${idPrefix}-fee-paid`, errors.feePaidAt)} max={today()} value={values.feePaidAt} onChange={set('feePaidAt')} className={inputClass} />
-                  </Field>
-                )}
-              </div>
+              )}
             </div>
           )}
           {assigns && values.employeeId && !unpaid && (

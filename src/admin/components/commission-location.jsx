@@ -29,9 +29,9 @@ const suggestedName = (address) => [address.street, address.houseNumber].filter(
 /**
  * Where a commission happens: search the saved locations, or pick one on the
  * map. A click elsewhere on the map looks up that address to save as a new
- * location.
+ * location. `initialSearch`: the place a request names, to search for.
  */
-export default function CommissionLocation({ value, onChange }) {
+export default function CommissionLocation({ value, onChange, initialSearch }) {
   const { t } = useTranslation(ADMIN_NS);
   const { mutate } = useSWRConfig();
   const { data: locations } = useSWR('locations', api.getAll);
@@ -79,9 +79,8 @@ export default function CommissionLocation({ value, onChange }) {
           }}
         />
       ) : (
-        <LocationPicker value={value} onChange={choose} />
+        <LocationPicker value={value} onChange={choose} initialSearch={initialSearch} />
       )}
-      <p className="text-xs text-neutral-500 admin-dark:text-neutral-400">{t('commissions.mapHint')}</p>
       <Suspense fallback={<div className="h-80 flex-1 animate-pulse rounded-item bg-neutral-100 admin-dark:bg-neutral-900" />}>
         <LocationMap
           locations={locations}

@@ -9,6 +9,7 @@ import UserAvatar from './user-avatar.jsx';
 import AvatarCropDialog from './avatar-crop-dialog.jsx';
 import HomeAddressField from './home-address-field.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
+import { useUnsaved } from '../contexts/unsaved.js';
 import { dangerClass } from '../buttons.js';
 import { GREEN_TEXT } from '../tones.js';
 
@@ -60,6 +61,7 @@ function ProfileForm({ user }) {
     reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({ defaultValues: { name: user.name, lastname: user.lastname, email: user.email } });
+  useUnsaved(isDirty);
 
   // Follows the account when it changes elsewhere (e.g. another tab)
   useEffect(() => {
@@ -131,8 +133,10 @@ function PasswordForm() {
     handleSubmit,
     reset,
     getValues,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm({ defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' } });
+  // Not for the current one alone: a browser may fill that in by itself
+  useUnsaved(Boolean(dirtyFields.newPassword || dirtyFields.confirmPassword));
 
   const onSubmit = async ({ currentPassword, newPassword }) => {
     setError(null);
@@ -292,6 +296,7 @@ function HomeAddressForm({ user }) {
   const stored = { address: user.address ?? null, latitude: user.latitude ?? null, longitude: user.longitude ?? null };
   const [home, setHome] = useState(stored);
   const changed = home.address !== stored.address;
+  useUnsaved(changed);
 
   const save = async (e) => {
     e.preventDefault();

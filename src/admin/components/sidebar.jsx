@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAuth } from '../contexts/auth.js';
+import { useConfirmLeave } from '../contexts/unsaved.js';
 import { useAdminPath } from '../paths.js';
 import { canAssign, canEditSite, canManageUsers, isAdministrator, isTeam } from '../roles.js';
 import { useNotifications } from '../notifications.js';
@@ -322,6 +323,7 @@ export default function Sidebar() {
   const { t } = useTranslation(ADMIN_NS);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const { logout } = useAuth();
+  const confirmLeave = useConfirmLeave();
   const navigate = useNavigate();
   const { lang } = useParams();
 
@@ -339,7 +341,8 @@ export default function Sidebar() {
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   const toggleLabel = t(collapsed ? 'nav.expand' : 'nav.collapse');
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (!(await confirmLeave())) return;
     logout();
     navigate(`/${lang}/login`, { replace: true });
   };

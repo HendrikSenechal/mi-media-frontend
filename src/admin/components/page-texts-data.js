@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 import * as api from '../api/index.js';
+import { useUnsaved } from '../contexts/unsaved.js';
 
 export const TEXT_LANGS = ['nl', 'en'];
 
@@ -61,6 +62,8 @@ export function useTextsForm(page, fields, onSaved) {
     setSaved(false);
     setValues((v) => ({ ...v, [key]: next }));
   };
+
+  useUnsaved(changed.length > 0);
 
   const save = async () => {
     setSaving(true);

@@ -5,6 +5,7 @@ import MobileNav from './components/mobile-nav.jsx';
 import Topbar from './components/topbar.jsx';
 import AppStatus from './components/app-status.jsx';
 import { ConfirmProvider } from './contexts/confirm-context.jsx';
+import { UnsavedProvider } from './contexts/unsaved-context.jsx';
 
 export default function AdminLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -12,21 +13,23 @@ export default function AdminLayout() {
 
   return (
     <div className="flex h-screen bg-neutral-100 admin-dark:bg-neutral-900 text-neutral-900 admin-dark:text-neutral-100">
-      <Sidebar />
-      <MobileNav open={mobileNavOpen} onClose={closeMobileNav} />
+      <ConfirmProvider>
+        <UnsavedProvider>
+          <Sidebar />
+          <MobileNav open={mobileNavOpen} onClose={closeMobileNav} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Above the scrolling screen, so "offline" stays in view */}
-        <AppStatus />
-        {/* Above the scrolling screen too, so its scrollbar starts below it
-            and the bar keeps its width */}
-        <Topbar onOpenMenu={() => setMobileNavOpen(true)} />
-        <div className="flex-1 overflow-auto">
-          <ConfirmProvider>
-            <Outlet />
-          </ConfirmProvider>
-        </div>
-      </div>
+          <div className="flex min-w-0 flex-1 flex-col">
+            {/* Above the scrolling screen, so "offline" stays in view */}
+            <AppStatus />
+            {/* Above the scrolling screen too, so its scrollbar starts below it
+                and the bar keeps its width */}
+            <Topbar onOpenMenu={() => setMobileNavOpen(true)} />
+            <div className="flex-1 overflow-auto">
+              <Outlet />
+            </div>
+          </div>
+        </UnsavedProvider>
+      </ConfirmProvider>
     </div>
   );
 }

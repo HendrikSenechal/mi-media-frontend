@@ -6,6 +6,7 @@ import * as api from '../api/index.js';
 import ErrorMessage from './error-message.jsx';
 import Field from './field.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
+import { useUnsavedValues } from '../contexts/unsaved.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
@@ -56,6 +57,7 @@ export default function ContextItemDialog({ item, onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check } = useFieldErrors(itemErrors, values);
+  useUnsavedValues(values);
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   useEffect(() => {

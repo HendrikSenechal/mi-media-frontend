@@ -8,6 +8,7 @@ import { ADMIN_NS } from '../i18n/index.js';
 import ErrorMessage from './error-message.jsx';
 import Loader from './loader.jsx';
 import { useConfirm } from '../contexts/confirm.js';
+import { useUnsaved } from '../contexts/unsaved.js';
 
 // The backend's limits
 const MAX_NOTES = 1000;
@@ -31,6 +32,7 @@ function StyleForm({ language, style, onSaved }) {
   const tooMany = lines.length > MAX_EXAMPLES;
   const tooLong = lines.some((line) => line.length > MAX_EXAMPLE);
   const changed = notes !== style.notes || examples !== style.examples.join('\n');
+  useUnsaved(changed);
 
   const run = async (request) => {
     setBusy(true);

@@ -55,7 +55,7 @@ const FILTERS = {
   new: ({ kind, item }) => kind === 'job' && item.status === 'new',
   offer: ({ kind, item }) => kind === 'job' && item.status === 'offer',
   unstaffed: ({ kind, item }) => kind === 'job' && item.employeeId === null && !OFF.includes(item.status),
-  confirmed: ({ kind, item }) => kind === 'job' && (item.status === 'confirmed' || item.status === 'done'),
+  confirmed: ({ kind, item }) => kind === 'job' && ['confirmed', 'delivered', 'done'].includes(item.status),
   off: ({ kind, item }) => kind === 'job' && OFF.includes(item.status),
 };
 const filterFrom = (value) => (value in FILTERS ? value : 'all');

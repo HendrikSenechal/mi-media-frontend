@@ -1,15 +1,17 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { AlertTriangle, Ban, Building2, Check, ChevronsRight, Inbox, Lock, MapPin, Package, Pencil, Plus, Trash2, UserX } from 'lucide-react';
+import { AlertTriangle, Ban, Building2, Check, ChevronsRight, Inbox, Lock, MapPin, Package, Pencil, Plus, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
 import AnswerCard from '../components/answer-card.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
+import RequestPanel from '../components/request-panel.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
+import { useConfirmLeave, useUnsavedValues } from '../contexts/unsaved.js';
 import {
   ASSIGNMENT_TYPE_ICONS,
   assignmentErrors,
@@ -33,8 +35,6 @@ import {
   tripsOf,
 } from '../commissions.js';
 import { useFieldErrors } from '../validation.js';
-import { useConfirm } from '../contexts/confirm.js';
-import { dangerClass } from '../buttons.js';
 import { BLUE, GREEN_TEXT } from '../tones.js';
 
 // Leaflet only loads with this screen
@@ -42,7 +42,6 @@ const RouteMap = lazy(() => import('../components/route-map.jsx'));
 
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
-const deleteClass = `${secondaryClass} ${dangerClass}`;
 const linkClass = 'text-gold-200 underline-offset-2 hover:underline';
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients', 'fiscal-years'].some((prefix) => key.startsWith(prefix));
 
@@ -193,7 +192,7 @@ function Delivery({ assignment }) {
 }
 
 // One assignment: what, who, price, its track and trace (its step) and its days
-function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
+function AssignmentCard({ assignment, commission, onStep, busy }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const TypeIcon = ASSIGNMENT_TYPE_ICONS[assignment.type];
@@ -234,11 +233,6 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
             <Pencil className="size-4" />
             {t('clients.edit')}
           </Link>
-          {!commission.locked && (
-            <button type="button" onClick={() => onRemove(assignment)} disabled={busy} className={deleteClass} aria-label={t('commissions.deleteAssignment')}>
-              <Trash2 className="size-4" />
-            </button>
-          )}
         </div>
       </div>
 
@@ -288,6 +282,8 @@ function NewAssignmentForm({ commission, request, onDone }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check } = useFieldErrors(assignmentErrors, values);
+  useUnsavedValues(values);
+  const confirmLeave = useConfirmLeave();
   // Into view when it opens, ready to type its title
   const ref = useRef(null);
   useEffect(() => {
@@ -315,7 +311,7 @@ function NewAssignmentForm({ commission, request, onDone }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">{t('commissions.newAssignment')}</h2>
         <div className="flex gap-2">
-          <button type="button" onClick={onDone} className={secondaryClass}>
+          <button type="button" onClick={async () => (await confirmLeave()) && onDone()} className={secondaryClass}>
             {t('clients.cancel')}
           </button>
           <button type="submit" disabled={saving} className="cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70">
@@ -358,10 +354,8 @@ function travellersOf(commission, employees) {
 
 export default function CommissionPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
-  const confirm = useConfirm();
   const { id } = useParams();
   const adminPath = useAdminPath();
-  const navigate = useNavigate();
   const { mutate } = useSWRConfig();
   const { data: commission, error } = useSWR(`commissions/${id}`, api.getById);
   // With their addresses and rates for administrators and managers: the routes
@@ -388,17 +382,6 @@ export default function CommissionPage() {
     }
   };
 
-  const remove = async () => {
-    if (!(await confirm({ message: t('commissions.deleteConfirm', { title: commission.title }), confirmLabel: t('common.delete') }))) return;
-    run(async () => {
-      await api.deleteById('commissions', { arg: commission.id });
-      navigate(adminPath('/commissies'), { replace: true });
-    });
-  };
-  const removeAssignment = async (assignment) => {
-    if (!(await confirm({ message: t('commissions.deleteAssignmentConfirm', { title: assignment.title }), confirmLabel: t('common.delete') }))) return;
-    run(() => api.deleteById('commissions/assignments', { arg: assignment.id }));
-  };
   const toStep = (assignment, status) => run(() => api.patch('commissions/assignments', { arg: { id: assignment.id, status } }));
 
   const date = (value) => new Date(value).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -423,7 +406,7 @@ export default function CommissionPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            {/* Booked in a closed quarter: no jobs added or the whole removed */}
+            {/* Booked in a closed quarter: no jobs added */}
             {!commission.locked && (
               <button type="button" onClick={() => setAdding(true)} disabled={adding} className={secondaryClass}>
                 <Plus className="size-4" />
@@ -434,12 +417,6 @@ export default function CommissionPage() {
               <Pencil className="size-4" />
               {t('clients.edit')}
             </Link>
-            {!commission.locked && (
-              <button type="button" onClick={remove} disabled={busy} className={deleteClass}>
-                <Trash2 className="size-4" />
-                {t('clients.delete')}
-              </button>
-            )}
           </div>
         </div>
 
@@ -508,7 +485,7 @@ export default function CommissionPage() {
       {commission.assignments.length > 0 && (
         <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
           {commission.assignments.map((assignment) => (
-            <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} onStep={toStep} busy={busy} />
+            <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onStep={toStep} busy={busy} />
           ))}
         </div>
       )}
@@ -524,6 +501,9 @@ export default function CommissionPage() {
           </button>
         </div>
       )}
+
+      {/* What the client asked for, to look up while filling in the jobs */}
+      {commission.requestId && <RequestPanel id={commission.requestId} />}
     </div>
   );
 }

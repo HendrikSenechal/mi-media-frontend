@@ -9,7 +9,10 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "unsaved": "You have edits that aren't saved yet. If you leave, you'll lose them.",
+    "leave": "Leave",
+    "stay": "Stay"
   },
   "roles": {
     "ADMINISTRATOR": "Administrator",
@@ -74,7 +77,7 @@
     "figures": {
       "revenue": "Revenue",
       "toReceive": "To receive",
-      "thisYear": "{{year}}, confirmed and finished commissions",
+      "thisYear": "{{year}}, confirmed, delivered and finished commissions",
       "example": "Example",
       "exampleHint": "Example figure: payments aren't tracked yet."
     },
@@ -840,7 +843,13 @@
       "email": "Private client with the same email"
     },
     "link": "Link",
-    "newClient": "Or create a new client"
+    "newClient": "Or create a new client",
+    "requestOf": "Request from {{name}}",
+    "read": "Read the message",
+    "readHint": "The AI agent reads the message and fills in the title, category, location and jobs",
+    "filled": "Filled in from the request. Check everything before you save.",
+    "open": "Open",
+    "close": "Close"
   },
   "formLink": {
     "title": "Request form",
@@ -862,7 +871,6 @@
     "noneForClient": "No commissions for this client yet.",
     "commission": "Commission",
     "newTitle": "New commission",
-    "fromRequest": "New commission from the request of {{name}}. The first assignment below starts with the requested days. The request shows as converted.",
     "categories": {
       "corporate": "Corporate",
       "event": "Event",
@@ -875,6 +883,7 @@
       "offer": "Quote sent",
       "declined": "Quote declined",
       "confirmed": "Confirmed",
+      "delivered": "Delivered",
       "done": "Finished",
       "cancelled": "Cancelled"
     },
@@ -958,7 +967,6 @@
     "noAssignments": "No assignments yet. Add one: photo, video or clips.",
     "noAssignmentsFromRequest": "No assignments yet. The first one starts with the days from the request.",
     "lookingUpAddress": "Looking up the address…",
-    "mapHint": "Click a pin to choose that location, or anywhere else on the map for a new one.",
     "assignmentTitleHint": "e.g. Wedding day, Congress day 1, January club night",
     "noPrice": "No price yet",
     "columns": {
@@ -973,7 +981,6 @@
     "tracking": "Track and trace",
     "nextStep": "To {{step}}",
     "cancelledOn": "Cancelled on {{date}}",
-    "doneHint": "A confirmed commission finishes by itself once every assignment is delivered.",
     "list": "Overview",
     "calendar": "Calendar",
     "previousMonth": "Previous month",
@@ -985,7 +992,6 @@
     "allDay": "All day",
     "employeeOnlyManagers": "Only administrators and managers assign an employee.",
     "feeOnlyManagers": "Only administrators and managers set the fee.",
-    "invoiceNumberHint": "The invoice's number in the accounting software.",
     "doubleBooked": "{{name}} is also booked at the same time for:",
     "deliverBy": "Deliver by {{date}}",
     "calendarRequest": "Request",
@@ -995,7 +1001,7 @@
     "feeSuggestion": {
       "title": "Suggested",
       "work": "{{hours}} h × {{rate}}",
-      "travel": "2 × {{km}} × {{rate}} (there and back)",
+      "travel": "2 × {{km}} × {{rate}} (there and back)",
       "use": "Fill in",
       "used": "Filled in",
       "noRates": "{{name}} has no hourly rate or km rate yet. Set them in Users.",
@@ -1006,7 +1012,7 @@
       "noHours": "No hours filled in yet.",
       "noHourlyRate": "{{name}} has no hourly rate yet.",
       "noKmRate": "{{name}} has no km rate yet.",
-      "travelDays": "{{days}} days × 2 × {{km}} × {{rate}} (there and back)",
+      "travelDays": "{{days}} days × 2 × {{km}} × {{rate}} (there and back)",
       "trips": "How often there and back",
       "everyDay": "Every day",
       "oneTrip": "One trip"

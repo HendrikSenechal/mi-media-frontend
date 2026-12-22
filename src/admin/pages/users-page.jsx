@@ -11,6 +11,7 @@ import Field from '../components/field.jsx';
 import Loader from '../components/loader.jsx';
 import UserAvatar from '../components/user-avatar.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
+import { useUnsavedValues } from '../contexts/unsaved.js';
 import { ROLES, canManageUsers, isTeam } from '../roles.js';
 import { invalidProps, isEmail, useFieldErrors } from '../validation.js';
 import { useConfirm } from '../contexts/confirm.js';
@@ -123,6 +124,7 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check, setServerError } = useFieldErrors((v) => userErrors(v, creating), values);
+  useUnsavedValues(values);
   const roles = manager ? ROLES.filter((role) => role !== 'ADMINISTRATOR') : ROLES;
   const lockActive = self || (manager && user?.role === 'MANAGER');
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
@@ -270,6 +272,7 @@ function PasswordDialog({ user, onClose }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check } = useFieldErrors(passwordErrors, values);
+  useUnsavedValues(values);
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
 
   const submit = async (e) => {

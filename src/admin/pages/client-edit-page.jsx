@@ -11,6 +11,7 @@ import Field from '../components/field.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
+import { useUnsavedValues } from '../contexts/unsaved.js';
 import { clientErrors, clientFieldError, formatEnterpriseNumber, formatTelephone } from '../clients.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
 import { clientFromRequest, requestName } from '../requests.js';
@@ -63,6 +64,7 @@ function ClientForm({ client, fromRequest }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check, setServerError } = useFieldErrors(clientErrors, values);
+  const { allowLeave } = useUnsavedValues(values);
   const company = values.type === 'company';
   const hasLocation = values.latitude !== null && values.longitude !== null;
 
@@ -103,6 +105,7 @@ function ClientForm({ client, fromRequest }) {
         ? await api.post('clients', { arg: { ...body, ...(fromRequest && { requestId: fromRequest.id }) } })
         : await api.patch('clients', { arg: { id: client.id, ...body } });
       await mutate((key) => typeof key === 'string' && (key.startsWith('clients') || key.startsWith('requests')), undefined, { revalidate: true });
+      allowLeave();
       navigate(adminPath(`/klanten/${saved.id}`), { replace: true });
     } catch (err) {
       // A mistake in one field shows there; anything else above the form

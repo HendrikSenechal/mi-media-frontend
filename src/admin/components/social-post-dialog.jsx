@@ -8,6 +8,7 @@ import Field from './field.jsx';
 import { PostSwatch } from './social-parts.jsx';
 import PlannerSuggestion from './planner-suggestion.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
+import { useUnsavedValues } from '../contexts/unsaved.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
@@ -55,6 +56,7 @@ export default function SocialPostDialog({ post, day, onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check } = useFieldErrors(postErrors, values);
+  useUnsavedValues(values);
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
   const togglePlatform = (platform) =>
     setValues((v) => ({

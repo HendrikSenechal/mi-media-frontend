@@ -3,6 +3,7 @@ import useSWR from 'swr';
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
+import { useUnsaved } from '../contexts/unsaved.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { TextFields, TextsSaveBar } from './page-texts.jsx';
 import { useTextsForm } from './page-texts-data.js';
@@ -72,6 +73,7 @@ export default function ListCard({ page, combo, texts, header, renderPhoto, phot
   }, [definition, overrides, items, page, combo.list]);
 
   const listChanged = items !== null && snapshot(items) !== snapshot(savedItems);
+  useUnsaved(listChanged);
   const fields = definition?.fields ?? [];
   const withPhotos = Boolean(definition?.photoSection);
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Languages, LoaderCircle, RefreshCw, Sparkles, Trash2, Undo2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
+import { useUnsavedValues } from '../contexts/unsaved.js';
 import ErrorMessage from './error-message.jsx';
 import { axios } from '../api/index.js';
 import { dangerClass } from '../buttons.js';
@@ -79,6 +80,7 @@ export default function ImageEditDialog({ media, title, accept, progress, error,
   const uploading = progress !== undefined;
   const busy = saving || uploading;
   const values = { nl: alt, en: altEn };
+  useUnsavedValues(values);
   const setters = { nl: setAlt, en: setAltEn };
   const isImage = media.contentType?.startsWith('image/') ?? true;
   const preview = media.variants?.find((v) => v.width >= 960)?.url ?? media.variants?.at(-1)?.url ?? media.url;

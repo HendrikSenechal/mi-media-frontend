@@ -3,17 +3,18 @@ import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
 import { ConfirmContext } from './confirm.js';
+import { dangerFilledClass } from '../buttons.js';
 
 const secondaryClass =
   'cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-5 py-2 font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10';
 const dangerClass =
-  'cursor-pointer rounded-full bg-red-600 px-5 py-2 font-bold text-white transition hover:bg-red-700';
+  `cursor-pointer rounded-full px-5 py-2 font-bold transition ${dangerFilledClass}`;
 const primaryClass =
   'cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400';
 
 // The question, with Cancel (focused, so Enter doesn't delete by accident)
 // and the action; Escape or a click outside cancels
-function ConfirmDialog({ message, confirmLabel, danger, onAnswer }) {
+function ConfirmDialog({ message, confirmLabel, cancelLabel, danger, onAnswer }) {
   const { t } = useTranslation(ADMIN_NS);
   const cancelRef = useRef(null);
 
@@ -21,11 +22,14 @@ function ConfirmDialog({ message, confirmLabel, danger, onAnswer }) {
     const previous = document.activeElement;
     cancelRef.current?.focus();
     const onKey = (e) => {
-      if (e.key === 'Escape') onAnswer(false);
+      if (e.key !== 'Escape') return;
+      // Only this dialog, not the one it's on top of
+      e.stopPropagation();
+      onAnswer(false);
     };
-    document.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, true);
     return () => {
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
       previous?.focus?.();
     };
   }, [onAnswer]);
@@ -48,7 +52,7 @@ function ConfirmDialog({ message, confirmLabel, danger, onAnswer }) {
         </div>
         <div className="flex flex-wrap justify-end gap-3">
           <button ref={cancelRef} type="button" onClick={() => onAnswer(false)} className={secondaryClass}>
-            {t('common.cancel')}
+            {cancelLabel ?? t('common.cancel')}
           </button>
           <button type="button" onClick={() => onAnswer(true)} className={danger ? dangerClass : primaryClass}>
             {confirmLabel}
@@ -65,8 +69,8 @@ export function ConfirmProvider({ children }) {
   const [question, setQuestion] = useState(null);
 
   const confirm = useCallback(
-    ({ message, confirmLabel, danger = true }) =>
-      new Promise((resolve) => setQuestion({ message, confirmLabel, danger, resolve })),
+    ({ message, confirmLabel, cancelLabel, danger = true }) =>
+      new Promise((resolve) => setQuestion({ message, confirmLabel, cancelLabel, danger, resolve })),
     [],
   );
 
@@ -80,7 +84,7 @@ export function ConfirmProvider({ children }) {
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
-      {question && <ConfirmDialog message={question.message} confirmLabel={question.confirmLabel} danger={question.danger} onAnswer={answer} />}
+      {question && <ConfirmDialog message={question.message} confirmLabel={question.confirmLabel} cancelLabel={question.cancelLabel} danger={question.danger} onAnswer={answer} />}
     </ConfirmContext.Provider>
   );
 }

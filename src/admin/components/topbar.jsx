@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import useSWR, { useSWRConfig } from 'swr';
 import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
+import { useConfirmLeave } from '../contexts/unsaved.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import AdminLanguageSwitch from './admin-language-switch.jsx';
 import UserAvatar from './user-avatar.jsx';
@@ -40,6 +41,7 @@ const PATH_LABEL_KEYS = {
 
 export default function Topbar({ onOpenMenu }) {
   const { user, logout } = useAuth();
+  const confirmLeave = useConfirmLeave();
   const unreadNotifications = useNotifications().unread;
   const { t } = useTranslation(ADMIN_NS);
   const { pathname } = useLocation();
@@ -128,7 +130,8 @@ export default function Topbar({ onOpenMenu }) {
     };
   }, [menuOpen]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    if (!(await confirmLeave())) return;
     logout();
     navigate(`/${lang}/login`, { replace: true });
   };

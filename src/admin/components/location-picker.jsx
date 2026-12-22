@@ -102,12 +102,15 @@ const headingClass = 'px-3 pt-2 pb-1 text-[11px] font-semibold uppercase trackin
  * location with its address and coordinates, or the saved one when it was
  * picked before) or add a new one by hand. `value` is a location object or
  * null; `placeholder` explains what empty means (e.g. "same as the
- * assignment").
+ * assignment"); `initialSearch` is in the field from the
+ * start, searched once it's clicked.
  */
-export default function LocationPicker({ value, onChange, placeholder, compact = false }) {
+export default function LocationPicker({ value, onChange, placeholder, compact = false, initialSearch = '' }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const { mutate } = useSWRConfig();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
+  // The list opens once someone is in the field, not for what's in it already
+  const [touched, setTouched] = useState(false);
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
   const [picking, setPicking] = useState(null);
@@ -118,8 +121,8 @@ export default function LocationPicker({ value, onChange, placeholder, compact =
     return () => clearTimeout(timer);
   }, [search]);
 
-  const { data: locations } = useSWR(query ? `locations?search=${encodeURIComponent(query)}` : null, api.getAll);
-  const { places, loading: placesLoading } = usePlaces(query, i18n.language);
+  const { data: locations } = useSWR(touched && query ? `locations?search=${encodeURIComponent(query)}` : null, api.getAll);
+  const { places, loading: placesLoading } = usePlaces(touched ? query : '', i18n.language);
   // A place saved already shows once, as the saved location
   const savedPlaces = new Set((locations ?? []).map((location) => location.googlePlaceId).filter(Boolean));
   const newPlaces = places.filter((place) => !savedPlaces.has(place.placeId));
@@ -150,7 +153,15 @@ export default function LocationPicker({ value, onChange, placeholder, compact =
       <div className="flex items-start gap-2 rounded-lg border border-neutral-300 admin-dark:border-neutral-600 px-3 py-2 text-sm">
         <MapPin className="mt-0.5 size-4 shrink-0 text-neutral-400" />
         <span className="min-w-0 flex-1">{formatLocation(value)}</span>
-        <button type="button" onClick={() => onChange(null)} aria-label={t('commissions.clear')} className="cursor-pointer text-neutral-400 transition hover:text-neutral-700 admin-dark:hover:text-white">
+        <button
+          type="button"
+          onClick={() => {
+            setSearch('');
+            onChange(null);
+          }}
+          aria-label={t('commissions.clear')}
+          className="cursor-pointer text-neutral-400 transition hover:text-neutral-700 admin-dark:hover:text-white"
+        >
           <X className="size-4" />
         </button>
       </div>
@@ -170,7 +181,7 @@ export default function LocationPicker({ value, onChange, placeholder, compact =
     );
   }
 
-  const showList = query && locations;
+  const showList = touched && query && locations;
   const nothing = showList && locations.length === 0 && newPlaces.length === 0 && !placesLoading;
 
   return (
@@ -181,6 +192,7 @@ export default function LocationPicker({ value, onChange, placeholder, compact =
           <input
             type="search"
             value={search}
+            onFocus={() => setTouched(true)}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={placeholder ?? t('commissions.findLocation')}
             aria-label={t('commissions.findLocation')}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { ADMIN_NS } from '../i18n/index.js';
+import { useUnsavedValues } from '../contexts/unsaved.js';
 import { invalidProps, isAmount, useFieldErrors } from '../validation.js';
 import ErrorMessage from './error-message.jsx';
 import Field from './field.jsx';
@@ -26,6 +27,7 @@ function SettingsForm({ settings }) {
   const { mutate } = useSWRConfig();
   const [values, setValues] = useState({ resetHour: settings.resetHour, price: priceText(settings.price, i18n.language) });
   const { errors, check } = useFieldErrors(settingsErrors, values);
+  const { rebase } = useUnsavedValues(values);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
@@ -45,6 +47,7 @@ function SettingsForm({ settings }) {
       // The counter counts from the new hour, with the new price
       await mutate('baco');
       setSaved(true);
+      rebase(() => values);
     } catch (err) {
       setError(err);
     } finally {

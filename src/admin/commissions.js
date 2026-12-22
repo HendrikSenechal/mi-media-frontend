@@ -1,13 +1,13 @@
 import { Camera, Clapperboard, Video } from 'lucide-react';
 import { photographerColours } from './calendar.js';
 import { isAmount } from './validation.js';
-import { BLUE, GREEN } from './tones.js';
+import { BLUE, GREEN, GREEN_TEXT } from './tones.js';
 
 // Shared by the commission screens (Commissies), the client and the request.
 
-// The agreement with the client; done follows by itself once every
-// assignment is delivered
-export const COMMISSION_STATUSES = ['new', 'offer', 'declined', 'confirmed', 'done', 'cancelled'];
+// The agreement with the client. Delivered is set by hand once the client has
+// the files; done follows by itself once the client and the employees are paid
+export const COMMISSION_STATUSES = ['new', 'offer', 'declined', 'confirmed', 'delivered', 'done', 'cancelled'];
 // Each assignment's production steps, per kind of work (photos get their
 // colour in the edit), as the backend has them. Cancelled can come anywhere.
 export const ASSIGNMENT_STEPS = {
@@ -29,7 +29,7 @@ export const ASSIGNMENT_TYPES = ['photo', 'video', 'clips'];
 export const ASSIGNMENT_TYPE_ICONS = { photo: Camera, video: Video, clips: Clapperboard };
 
 // Badge colours per status: outlined while new, grey for an offer or planned, blue confirmed,
-// amber while in production, green done or delivered, red declined or cancelled
+// amber while in production, outlined green delivered (still to be paid), green done, red declined or cancelled
 const GREY = 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200';
 const AMBER = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
 const RED = 'bg-red-50 text-red-700 admin-dark:bg-red-950/40 admin-dark:text-red-300';
@@ -43,7 +43,7 @@ const STATUS_CLASSES = {
   edited: AMBER,
   graded: AMBER,
   done: GREEN,
-  delivered: GREEN,
+  delivered: `border border-emerald-600/50 admin-dark:border-emerald-400/50 ${GREEN_TEXT}`,
   declined: RED,
   cancelled: RED,
 };
@@ -154,10 +154,9 @@ export function newPeriod(after) {
   return { startAt: tomorrow, endAt: addHours(tomorrow, 8) };
 }
 
-/** The request's wished-for days as periods (dates the visitor typed). */
-export function periodsFromRequest(request) {
+/** The request's wished-for days as periods (dates the visitor typed); none when it has none. */
+export function requestedPeriods(request) {
   const days = (request.eventDays ?? []).filter((day) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(day.start));
-  if (!days.length) return [newPeriod()];
   return days.map((day) => {
     const start = day.start.slice(0, 16);
     let end = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(day.end ?? '') ? day.end.slice(0, 16) : addHours(start, 4);
@@ -165,6 +164,12 @@ export function periodsFromRequest(request) {
     if (end <= start) end = addHours(end, 24);
     return { startAt: start, endAt: end };
   });
+}
+
+/** The periods a job made from a request starts with: its days, else an empty one. */
+export function periodsFromRequest(request) {
+  const periods = requestedPeriods(request);
+  return periods.length ? periods : [newPeriod()];
 }
 
 /** The category a website page suggests (/nl/foto/wedding -> wedding). */

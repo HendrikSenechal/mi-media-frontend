@@ -9,7 +9,10 @@
     "cancel": "Annuleren",
     "delete": "Verwijderen",
     "yes": "Ja",
-    "no": "Nee"
+    "no": "Nee",
+    "unsaved": "Je hebt wijzigingen die nog niet bewaard zijn. Als je weggaat, ben je ze kwijt.",
+    "leave": "Weggaan",
+    "stay": "Blijven"
   },
   "roles": {
     "ADMINISTRATOR": "Beheerder",
@@ -74,7 +77,7 @@
     "figures": {
       "revenue": "Omzet",
       "toReceive": "Te ontvangen",
-      "thisYear": "{{year}}, bevestigde en afgeronde commissies",
+      "thisYear": "{{year}}, bevestigde, afgeleverde en afgeronde commissies",
       "example": "Voorbeeld",
       "exampleHint": "Voorbeeldcijfer: betalingen worden nog niet bijgehouden."
     },
@@ -840,7 +843,13 @@
       "email": "Particulier met hetzelfde e-mailadres"
     },
     "link": "Koppelen",
-    "newClient": "Of maak een nieuwe klant"
+    "newClient": "Of maak een nieuwe klant",
+    "requestOf": "Aanvraag van {{name}}",
+    "read": "Bericht lezen",
+    "readHint": "De AI-agent leest het bericht en vult titel, categorie, locatie en opdrachten in",
+    "filled": "Ingevuld vanuit de aanvraag. Kijk alles na voor je bewaart.",
+    "open": "Openen",
+    "close": "Sluiten"
   },
   "formLink": {
     "title": "Aanvraagformulier",
@@ -862,7 +871,6 @@
     "noneForClient": "Nog geen commissies voor deze klant.",
     "commission": "Commissie",
     "newTitle": "Nieuwe commissie",
-    "fromRequest": "Nieuwe commissie uit de aanvraag van {{name}}. De eerste opdracht hieronder krijgt de gevraagde dagen al mee. De aanvraag wordt als omgezet getoond.",
     "categories": {
       "corporate": "Corporate",
       "event": "Event",
@@ -875,6 +883,7 @@
       "offer": "Offerte verstuurd",
       "declined": "Offerte afgewezen",
       "confirmed": "Bevestigd",
+      "delivered": "Afgeleverd",
       "done": "Afgerond",
       "cancelled": "Geannuleerd"
     },
@@ -958,7 +967,6 @@
     "noAssignments": "Nog geen opdrachten. Voeg er een toe: foto, video of clips.",
     "noAssignmentsFromRequest": "Nog geen opdrachten. De eerste opdracht krijgt de gevraagde dagen van de aanvraag mee.",
     "lookingUpAddress": "Adres opzoeken…",
-    "mapHint": "Klik op een pin om die locatie te kiezen, of ergens anders op de kaart voor een nieuwe locatie.",
     "assignmentTitleHint": "bv. Trouwdag, Congres dag 1, Clubnacht januari",
     "noPrice": "Nog geen prijs",
     "columns": {
@@ -973,7 +981,6 @@
     "tracking": "Track and trace",
     "nextStep": "Naar {{step}}",
     "cancelledOn": "Geannuleerd op {{date}}",
-    "doneHint": "Een bevestigde commissie wordt vanzelf afgerond zodra alle opdrachten afgeleverd zijn.",
     "list": "Overzicht",
     "calendar": "Kalender",
     "previousMonth": "Vorige maand",
@@ -985,7 +992,6 @@
     "allDay": "Hele dag",
     "employeeOnlyManagers": "Alleen beheerders en managers wijzen een medewerker toe.",
     "feeOnlyManagers": "Alleen beheerders en managers stellen de vergoeding in.",
-    "invoiceNumberHint": "Het nummer van de factuur in het boekhoudprogramma.",
     "doubleBooked": "{{name}} is op hetzelfde moment ook geboekt voor:",
     "deliverBy": "Leveren tegen {{date}}",
     "calendarRequest": "Aanvraag",
@@ -995,7 +1001,7 @@
     "feeSuggestion": {
       "title": "Voorstel",
       "work": "{{hours}} u × {{rate}}",
-      "travel": "2 × {{km}} × {{rate}} (heen en terug)",
+      "travel": "2 × {{km}} × {{rate}} (heen en terug)",
       "use": "Invullen",
       "used": "Ingevuld",
       "noRates": "{{name}} heeft nog geen uurloon of km-vergoeding. Stel ze in bij Gebruikers.",
@@ -1006,7 +1012,7 @@
       "noHours": "Nog geen uren ingevuld.",
       "noHourlyRate": "{{name}} heeft nog geen uurloon.",
       "noKmRate": "{{name}} heeft nog geen km-vergoeding.",
-      "travelDays": "{{days}} dagen × 2 × {{km}} × {{rate}} (heen en terug)",
+      "travelDays": "{{days}} dagen × 2 × {{km}} × {{rate}} (heen en terug)",
       "trips": "Hoe vaak heen en terug",
       "everyDay": "Elke dag",
       "oneTrip": "Eén rit"
