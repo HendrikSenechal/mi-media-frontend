@@ -470,13 +470,11 @@
     "account": {
       "title": "Account",
       "help": "Your profile picture, name, email address and password.",
-      "profile": "Details",
       "name": "First name",
       "lastname": "Last name",
       "email": "Email address",
       "saveProfile": "Save details",
       "profileSaved": "Details saved",
-      "password": "Change password",
       "currentPassword": "Current password",
       "newPassword": "New password",
       "confirmPassword": "Repeat new password",
@@ -500,7 +498,8 @@
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "cropSave": "Save",
-      "addressSaved": "Address saved"
+      "addressSaved": "Address saved",
+      "saveAddress": "Save address"
     },
     "theme": "Theme",
     "themeHelp": "How the webapp looks. Your choice is saved with your account and only applies to the webapp, not the website.",
@@ -549,8 +548,7 @@
     }
   },
   "accountPage": {
-    "title": "Account",
-    "subtitle": "Your details, your password and how the webapp looks for you."
+    "title": "Account"
   },
   "preview": {
     "title": "Preview",
@@ -605,13 +603,41 @@
     "managerActive": "Managers can't deactivate other managers.",
     "address": "Address",
     "addressHint": "Where they leave from for a job: for the route and travel costs.",
-    "clearAddress": "Clear address",
     "hourlyRate": "Hourly rate",
     "hourlyRateHint": "Per hour on a job, in euro",
     "kmRate": "Per kilometre",
     "kmRateHint": "Travel costs per km, there and back",
     "perHour": "{{amount}}/h",
-    "perKm": "{{amount}}/km"
+    "perKm": "{{amount}}/km",
+    "calendarColour": "Calendar colour",
+    "colours": {
+      "tomato": "Tomato",
+      "tangerine": "Tangerine",
+      "mango": "Mango",
+      "basil": "Basil",
+      "peacock": "Peacock",
+      "blueberry": "Blueberry",
+      "grape": "Grape",
+      "cherryBlossom": "Cherry blossom",
+      "pumpkin": "Pumpkin",
+      "citron": "Citron",
+      "eucalyptus": "Eucalyptus",
+      "cobalt": "Cobalt",
+      "lavender": "Lavender",
+      "radicchio": "Radicchio",
+      "cocoa": "Cocoa",
+      "flamingo": "Flamingo",
+      "avocado": "Avocado",
+      "pistachio": "Pistachio",
+      "sage": "Sage",
+      "wisteria": "Wisteria",
+      "amethyst": "Amethyst"
+    },
+    "colourCustom": "Custom colour",
+    "colourTooGrey": "That colour is too close to grey: grey is a job without an employee. Pick a more colourful one.",
+    "unpaidLabel": "Works without a fee",
+    "unpaidHint": "No fee on their jobs and not among the fees. Open fees are dropped.",
+    "unpaid": "No fee"
   },
   "status": {
     "title": "Service status",
@@ -845,6 +871,7 @@
       "other": "Other"
     },
     "statuses": {
+      "new": "New",
       "offer": "Quote sent",
       "declined": "Quote declined",
       "confirmed": "Confirmed",
@@ -880,10 +907,9 @@
       "fee": "Fee",
       "feePaidAt": "Fee paid on",
       "deliveryDue": "Deliver by",
-      "deliverables": "Number to deliver",
-      "invoiceNumber": "Invoice number"
+      "invoiceNumber": "Invoice number",
+      "travelFee": "Mileage allowance"
     },
-    "amountHint": "Counts towards the commission's total revenue.",
     "assignments": "Assignments",
     "addAssignment": "Add assignment",
     "newAssignment": "New assignment",
@@ -917,7 +943,6 @@
       "endMissing": "Fill in an end.",
       "paidBeforeInvoiced": "The payment can't be before the invoice.",
       "paidInFuture": "A payment can't be in the future.",
-      "deliverables": "Enter a whole number from 1 to 32767.",
       "deliveryBeforeStart": "The delivery can't be before the first day of the job."
     },
     "assignmentTypes": {
@@ -949,7 +974,6 @@
     "doneHint": "A confirmed commission finishes by itself once every assignment is delivered.",
     "list": "Overview",
     "calendar": "Calendar",
-    "calendarSubtitle": "Every assignment on its days, in the colour of who does it. Click a day for a new commission.",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "thisMonth": "Today",
@@ -957,31 +981,11 @@
     "more_one": "+{{count}} more",
     "more_other": "+{{count}} more",
     "allDay": "All day",
-    "awaitingAnswer": "awaiting answer",
-    "employeeAskedHint": "They get a notification and confirm whether they’re available.",
     "employeeOnlyManagers": "Only administrators and managers assign an employee.",
-    "feeHint": "What the one doing the job gets for it. They see it; they don't see the client's price.",
     "feeOnlyManagers": "Only administrators and managers set the fee.",
-    "feePaidHint": "Empty until it's paid. Can also be done under Fees.",
-    "deliveryHint": "The deadline for the client; not before the first day.",
-    "deliverablesHint": {
-      "photo": "Number of photos",
-      "video": "Number of videos",
-      "clips": "Number of clips"
-    },
     "invoiceNumberHint": "The invoice's number in the accounting software.",
-    "feeOpen": "Fee {{amount}}",
-    "feePaid": "Fee {{amount}} paid on {{date}}",
     "doubleBooked": "{{name}} is also booked at the same time for:",
     "deliverBy": "Deliver by {{date}}",
-    "deliverableCount": {
-      "photo_one": "{{count}} photo",
-      "photo_other": "{{count}} photos",
-      "video_one": "{{count}} video",
-      "video_other": "{{count}} videos",
-      "clips_one": "{{count}} clip",
-      "clips_other": "{{count}} clips"
-    },
     "calendarRequest": "Request",
     "calendarRequests": "Requests (no commission yet)",
     "calendarLegend": "Who has which colour",
@@ -997,6 +1001,82 @@
       "noAddress": "{{name}} has no address yet: without travel costs.",
       "noLocation": "No location yet: without travel costs.",
       "noRoute": "No route found: without travel costs."
+    },
+    "savedLocations": "Saved locations",
+    "googlePlaces": "Google Maps",
+    "poweredByGoogle": "Results from Google",
+    "findEmployee": "Search for an employee",
+    "noEmployeeFound": "Nobody found",
+    "clearEmployee": "Choose someone else",
+    "calendarLooks": {
+      "confirmed": "Confirmed",
+      "unconfirmed": "New or offer",
+      "off": "Declined or cancelled",
+      "notSettled": "To be completed"
+    },
+    "calendarFilters": {
+      "all": "All",
+      "todo": "To do",
+      "requests": "Requests",
+      "new": "New",
+      "offer": "Offer sent",
+      "unstaffed": "Nobody on it",
+      "confirmed": "Confirmed",
+      "off": "Declined or cancelled"
+    },
+    "calendarFilter": "What the calendar shows",
+    "showLegend": "Show legend",
+    "fromScreenshots": {
+      "title": "Fill in from screenshots",
+      "hint": "Screenshots of a chat or email with the client: the AI agent reads them and fills in the form. Pick them, drag them here or paste them (Ctrl+V).",
+      "pick": "Choose screenshots",
+      "read_one": "Read {{count}} screenshot",
+      "read_other": "Read {{count}} screenshots",
+      "reading": "Reading…",
+      "screenshot": "Screenshot {{number}}",
+      "remove": "Remove screenshot",
+      "filled": "Filled in from the screenshots. Check everything before you save.",
+      "newClient": "Client not saved yet: {{who}}.",
+      "addClient": "Add client",
+      "noClient": "No client found in the screenshots.",
+      "noLocation": "Location not found: {{where}}.",
+      "noJobs": "No jobs found: add them yourself."
+    },
+    "repeat": {
+      "button": "Repeat",
+      "how": "Repeat",
+      "until": "Until",
+      "daily": "Every day",
+      "weekdays": "Every weekday (Mon–Fri)",
+      "weekends": "Every weekend (Sat–Sun)",
+      "weekly": "Weekly on {{weekday}}",
+      "biweekly": "Every 2 weeks on {{weekday}}",
+      "adds_one": "Adds 1 day:",
+      "adds_other": "Adds {{count}} days:",
+      "more": "and {{count}} more",
+      "none": "No new days up to that date.",
+      "max": "At most {{count}} at once.",
+      "cancel": "Cancel",
+      "add_one": "Add 1 day",
+      "add_other": "Add {{count}} days"
+    },
+    "unpaidEmployee": "{{name}} works without a fee: no fee on this job.",
+    "photographerFilter": {
+      "placeholder": "Find a photographer",
+      "remove": "Remove {{name}} from the filter",
+      "none": "No photographer found"
+    },
+    "answer": {
+      "acceptedTitle": "{{name}} is available",
+      "accepted": "Confirmed on {{day}} at {{time}}.",
+      "pendingTitle": "No answer yet",
+      "pending": "{{name}} got a notification and still has to confirm they are available.",
+      "declinedTitle": "{{name}} is not available",
+      "declined": "Said on {{day}} at {{time}} they can't make it. Pick someone else.",
+      "askedTitle": "Will be notified",
+      "asked": "{{name}} gets a notification after saving and then confirms whether they are available.",
+      "selfTitle": "You are doing this job",
+      "self": "Confirmed right away: no need to wait for an answer."
     }
   },
   "pwa": {
@@ -1087,7 +1167,8 @@
       "planned": "Confirmed",
       "cancelled": "Cancelled",
       "delivery": "Delivery date"
-    }
+    },
+    "travelFee": "Mileage allowance: {{amount}}"
   },
   "pagination": {
     "label": "Pagination",
@@ -1095,7 +1176,9 @@
     "previous": "Previous page",
     "next": "Next page",
     "pageSize": "Rows per page",
-    "perPage": "{{count}} per page"
+    "perPage": "{{count}} per page",
+    "fit": "Fit to screen",
+    "fitCount": "Fit to screen ({{count}})"
   },
   "baco": {
     "title": "How many Baco's does Mirco drink today?",
@@ -1217,7 +1300,8 @@
     "notYet": "Not done yet",
     "markPaid": "Paid",
     "payConfirm_one": "Mark the fee of {{amount}} to {{name}} as paid on {{date}}?",
-    "payConfirm_other": "Mark {{count}} fees, {{amount}} together, to {{name}} as paid on {{date}}?"
+    "payConfirm_other": "Mark {{count}} fees, {{amount}} together, to {{name}} as paid on {{date}}?",
+    "split": "{{fee}} + {{travel}} mileage"
   },
   "maps": {
     "unavailable": "The map can't load right now.",
@@ -1463,5 +1547,16 @@
     },
     "nudge": "Get a notification on your phone as soon as you are asked for a shoot.",
     "nudgeLink": "Turn on push notifications"
+  },
+  "dateInput": {
+    "choose": "Pick a date",
+    "previous": "Previous month",
+    "next": "Next month",
+    "time": "Time",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "today": "Today",
+    "clear": "Clear",
+    "done": "Done"
   }
 }

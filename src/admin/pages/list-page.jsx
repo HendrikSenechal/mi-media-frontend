@@ -9,6 +9,7 @@ import ErrorMessage from '../components/error-message.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
+import Select from '../components/select.jsx';
 
 const STATUS_FILTERS = [
   { value: 'all', labelKey: 'list.statusAll' },
@@ -94,15 +95,7 @@ function FilterCard({ filters, setFilters, shown, total }) {
 
       <label className="mb-5 block">
         <span className="mb-2 block text-sm font-semibold">{t('list.sort')}</span>
-        <select
-          value={filters.sort}
-          onChange={update('sort')}
-          className="w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300"
-        >
-          {Object.entries(SORTS).map(([value, { labelKey }]) => (
-            <option key={value} value={value}>{t(labelKey)}</option>
-          ))}
-        </select>
+        <Select value={filters.sort} onChange={(value) => update('sort')({ target: { value } })} options={Object.entries(SORTS).map(([value, { labelKey }]) => ({ value, label: t(labelKey) }))} />
       </label>
 
       <div className="flex items-center justify-between border-t border-neutral-100 admin-dark:border-neutral-700 pt-4 text-sm text-neutral-500 admin-dark:text-neutral-400">

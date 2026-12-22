@@ -94,7 +94,7 @@ export default function ReferencesPage() {
   const { data: counts } = useSWR('reference-posts/counts', api.getById);
   const countOf = (value) => counts?.items?.find((c) => c.platform === value);
   const filter = new URLSearchParams({ platform, ...(query && { search: query }) });
-  const { page, setPage, pageSize, setPageSize, onTotal } = usePage(filter.toString());
+  const { page, setPage, pageSize, setPageSize, onTotal, fitting, fitRef } = usePage(filter.toString());
   const { data, error, isLoading } = useSWR(`reference-posts?${filter}&page=${page}&limit=${pageSize}`, api.getPage, {
     keepPreviousData: true,
     onSuccess: (result) => onTotal(result.total),
@@ -151,7 +151,7 @@ export default function ReferencesPage() {
               className="w-full rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-gold-300"
             />
           </div>
-          <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} />
+          <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} fitting={fitting} />
         </div>
         {current && current.active > 0 && (
           <p className={`text-xs ${muted}`}>{t('references.aiCount', { count: Math.min(current.active, FOR_AI), platform: t(`social.platforms.${platform}`) })}</p>
@@ -164,7 +164,7 @@ export default function ReferencesPage() {
           <p className={`py-6 text-center text-sm ${muted}`}>{query ? t('references.noneFiltered') : t('references.empty', { platform: t(`social.platforms.${platform}`) })}</p>
         ) : (
           <>
-            <ul className="grid gap-3 lg:grid-cols-2">
+            <ul ref={fitRef} className="grid gap-3 lg:grid-cols-2">
               {references.map((reference) => (
                 <ReferenceCard key={reference.id} reference={reference} onOpen={(r) => setDialog({ reference: r })} />
               ))}

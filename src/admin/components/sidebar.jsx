@@ -33,8 +33,8 @@ const groups = [
     key: 'work',
     links: [
       { to: '/aanvragen', labelKey: 'nav.requests', Icon: Inbox, allow: canEditSite, badge: 'requests' },
-      { to: '/klanten', labelKey: 'nav.clients', Icon: Building2, allow: canEditSite },
       { to: '/commissies', labelKey: 'nav.commissions', Icon: Briefcase, menu: 'commissions', allow: canEditSite },
+      { to: '/klanten', labelKey: 'nav.clients', Icon: Building2, allow: canEditSite },
       { to: '/opvolging', labelKey: 'nav.followUp', Icon: ClipboardCheck, allow: canEditSite, badge: 'followUp' },
       { to: '/vergoedingen', labelKey: 'nav.fees', Icon: HandCoins, allow: canAssign },
     ],

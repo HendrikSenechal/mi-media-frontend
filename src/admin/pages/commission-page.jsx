@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { AlertTriangle, Ban, Building2, Check, ChevronsRight, Clock, HandCoins, Inbox, Lock, MapPin, Package, Pencil, Plus, Trash2, User, UserCheck, UserX } from 'lucide-react';
+import { AlertTriangle, Ban, Building2, Check, ChevronsRight, Inbox, Lock, MapPin, Package, Pencil, Plus, Trash2, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
+import AnswerCard from '../components/answer-card.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -49,14 +50,11 @@ function Badge({ status, children }) {
 }
 
 // An assignment's employee and price: the theme's colour and teal when set, amber while missing
-const PILL_EMPLOYEE = 'bg-gold-200/10 text-gold-200 admin-dark:bg-gold-200/15';
 const PILL_PRICE = 'bg-teal-50 text-teal-700 admin-dark:bg-teal-950/40 admin-dark:text-teal-300';
 // The kind of work: outlined, so it doesn't read as a status
 const PILL_CATEGORY = 'border border-neutral-200 text-neutral-700 admin-dark:border-neutral-600 admin-dark:text-neutral-200';
 const PILL_MISSING = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
 // What the one doing it gets: outlined while open, green once paid
-const PILL_FEE = 'border border-neutral-200 text-neutral-700 admin-dark:border-neutral-600 admin-dark:text-neutral-200';
-const PILL_FEE_PAID = 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400';
 
 function Pill({ className, children }) {
   return <span className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
@@ -173,22 +171,17 @@ function Conflicts({ assignment }) {
   );
 }
 
-/** By when it's delivered, and how much; red when late, amber when close. */
+/** By when it's delivered; red when late, amber when close. */
 function Delivery({ assignment }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
-  if (!assignment.deliveryDue && !assignment.deliverables) return null;
+  if (!assignment.deliveryDue) return null;
   const daysLeft = assignment.deliveryDue ? daysUntil(assignment.deliveryDue) : null;
   const urgency = assignment.deliveryDue ? deliveryUrgency(daysLeft, assignment.status) : 'planned';
 
   return (
-    <p className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+    <p className="flex flex-wrap items-center gap-2 text-sm">
       <Package className="size-4 shrink-0 text-neutral-500 admin-dark:text-neutral-400" />
       {assignment.deliveryDue && <span className="font-medium">{t('commissions.deliverBy', { date: formatDate(assignment.deliveryDue, i18n.language) })}</span>}
-      {assignment.deliverables && (
-        <span className="text-neutral-500 admin-dark:text-neutral-400">
-          {t(`commissions.deliverableCount.${assignment.type}`, { count: assignment.deliverables })}
-        </span>
-      )}
       {assignment.deliveryDue && urgency !== 'done' && (
         <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${URGENCY_CLASSES[urgency]}`}>{t(`deliveries.daysLeft.${daysLeft < 0 ? 'late' : daysLeft === 0 ? 'today' : 'left'}`, { count: Math.abs(daysLeft) })}</span>
       )}
@@ -205,7 +198,7 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
   const next = assignment.status === 'cancelled' ? null : steps[steps.indexOf(assignment.status) + 1];
 
   return (
-    <article className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <article className="@container rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -213,14 +206,8 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
               <TypeIcon className="size-5 shrink-0" aria-label={t(`commissions.assignmentTypes.${assignment.type}`)} role="img" />
               <span className="break-words">{assignment.title}</span>
             </h3>
-            {assignment.employee ? (
-              // Asked, until they confirm they're available
-              <Pill className={assignment.response === 'pending' ? PILL_MISSING : PILL_EMPLOYEE}>
-                {assignment.response === 'pending' ? <Clock className="size-3" /> : assignment.response === 'accepted' ? <UserCheck className="size-3" /> : <User className="size-3" />}
-                {`${assignment.employee.name} ${assignment.employee.lastname}`.trim()}
-                {assignment.response === 'pending' && <span className="font-normal">· {t('commissions.awaitingAnswer')}</span>}
-              </Pill>
-            ) : (
+            {/* Who it is and their answer: in the card above the tracker */}
+            {!assignment.employee && (
               <Pill className={PILL_MISSING}>
                 <UserX className="size-3" />
                 {t('commissions.noEmployee')}
@@ -230,14 +217,6 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
               <Pill className={PILL_PRICE}>{formatMoney(assignment.amount, i18n.language)}</Pill>
             ) : (
               <Pill className={PILL_MISSING}>{t('commissions.noPrice')}</Pill>
-            )}
-            {assignment.fee !== null && (
-              <Pill className={assignment.feePaidAt ? PILL_FEE_PAID : PILL_FEE}>
-                {assignment.feePaidAt ? <Check className="size-3" /> : <HandCoins className="size-3" />}
-                {assignment.feePaidAt
-                  ? t('commissions.feePaid', { amount: formatMoney(assignment.fee, i18n.language), date: formatDate(assignment.feePaidAt, i18n.language) })
-                  : t('commissions.feeOpen', { amount: formatMoney(assignment.fee, i18n.language) })}
-              </Pill>
             )}
           </div>
         </div>
@@ -260,22 +239,30 @@ function AssignmentCard({ assignment, commission, onRemove, onStep, busy }) {
         </div>
       </div>
 
-      {assignment.description && <p className="mb-4 whitespace-pre-line text-sm">{assignment.description}</p>}
-
       <Conflicts assignment={assignment} />
-      <Delivery assignment={assignment} />
 
-      <div className="mb-5 rounded-item bg-neutral-50 px-4 py-4 admin-dark:bg-neutral-900/50">
-        <Tracking assignment={assignment} />
+      {/* What it is and when, beside how far it is (stacked when the card is narrow) */}
+      <div className="grid gap-5 @3xl:grid-cols-2 @3xl:items-start">
+        {/* When, delivery and description, split by lines as in the details above */}
+        <div className="divide-y divide-neutral-100 admin-dark:divide-neutral-700 [&>*]:py-2.5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+          <ul className="flex flex-col gap-1">
+            {assignment.periods.map((period) => (
+              <li key={period.id} className="text-sm font-medium">
+                {formatPeriod(period, i18n.language)}
+              </li>
+            ))}
+          </ul>
+          {assignment.deliveryDue && <Delivery assignment={assignment} />}
+          {assignment.description && <p className="whitespace-pre-line text-sm leading-relaxed text-neutral-600 admin-dark:text-neutral-300">{assignment.description}</p>}
+        </div>
+        <div className="flex flex-col gap-3">
+          {/* Whether the one on it said yes, no or nothing yet, above how far it is */}
+          <AnswerCard saved={assignment} employeeId={assignment.employee?.id ?? ''} employees={assignment.employee ? [assignment.employee] : []} />
+          <div className="rounded-item bg-neutral-50 px-4 py-4 admin-dark:bg-neutral-900/50">
+            <Tracking assignment={assignment} />
+          </div>
+        </div>
       </div>
-
-      <ul className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
-        {assignment.periods.map((period) => (
-          <li key={period.id} className="py-2.5 font-medium first:pt-0 last:pb-0">
-            {formatPeriod(period, i18n.language)}
-          </li>
-        ))}
-      </ul>
     </article>
   );
 }
@@ -356,7 +343,7 @@ function travellersOf(commission, employees) {
     if (!option?.travel) continue;
     const name = `${employee.name} ${employee.lastname}`;
     if (hasPoint(option.travel)) {
-      travellers.push({ id: employee.id, name, colour: photographerHex(employees, employee.id), from: option.travel, kmRate: option.travel.kmRate });
+      travellers.push({ id: employee.id, name, colour: photographerHex(employees, employee.id), from: option.travel, kmRate: option.unpaid ? null : option.travel.kmRate });
     } else {
       missing.push(name);
     }
@@ -498,9 +485,14 @@ export default function CommissionPage() {
       )}
       <ErrorMessage error={actionError} />
 
-      {commission.assignments.map((assignment) => (
-        <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} onStep={toStep} busy={busy} />
-      ))}
+      {/* The jobs, two by two on a wide screen */}
+      {commission.assignments.length > 0 && (
+        <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
+          {commission.assignments.map((assignment) => (
+            <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onRemove={removeAssignment} onStep={toStep} busy={busy} />
+          ))}
+        </div>
+      )}
       {adding && <NewAssignmentCard commission={commission} onDone={() => setAdding(false)} />}
       {!commission.assignments.length && !adding && (
         <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-neutral-300 admin-dark:border-neutral-600 p-8 text-center">

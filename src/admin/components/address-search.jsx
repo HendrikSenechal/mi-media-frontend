@@ -11,8 +11,10 @@ const MIN_LENGTH = 3;
 /**
  * Address lookup: suggestions while typing (OpenStreetMap, through the
  * backend); picking one hands its parts and coordinates to `onSelect`.
+ * With `keepChoice` the picked address stays in the field (one field for
+ * the address), and emptying it calls `onClear`.
  */
-export default function AddressSearch({ onSelect, disabled, initialQuery = '' }) {
+export default function AddressSearch({ onSelect, disabled, initialQuery = '', keepChoice = false, onClear, id }) {
   const { t } = useTranslation(ADMIN_NS);
   const [query, setQuery] = useState(initialQuery);
   const [items, setItems] = useState([]);
@@ -21,10 +23,12 @@ export default function AddressSearch({ onSelect, disabled, initialQuery = '' })
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(-1);
   const boxRef = useRef(null);
+  // The address picked last: shown in the field, not searched again
+  const picked = useRef(keepChoice ? initialQuery : null);
 
   useEffect(() => {
     const q = query.trim();
-    if (q.length < MIN_LENGTH) {
+    if (q.length < MIN_LENGTH || query === picked.current) {
       setItems([]);
       return undefined;
     }
@@ -63,7 +67,8 @@ export default function AddressSearch({ onSelect, disabled, initialQuery = '' })
 
   const choose = (item) => {
     onSelect(item);
-    setQuery('');
+    picked.current = keepChoice ? item.label : null;
+    setQuery(keepChoice ? item.label : '');
     setItems([]);
     setOpen(false);
   };
@@ -86,11 +91,22 @@ export default function AddressSearch({ onSelect, disabled, initialQuery = '' })
 
   return (
     <div ref={boxRef} className="relative">
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+      {keepChoice && query && query === picked.current ? (
+        <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gold-300" />
+      ) : (
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+      )}
       <input
         type="search"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        id={id}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          if (keepChoice && !e.target.value.trim()) {
+            picked.current = null;
+            onClear?.();
+          }
+        }}
         onFocus={() => items.length && setOpen(true)}
         onKeyDown={onKeyDown}
         disabled={disabled}

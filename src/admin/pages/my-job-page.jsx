@@ -17,20 +17,19 @@ const secondaryClass =
 const muted = 'text-neutral-500 admin-dark:text-neutral-400';
 const card = 'rounded-card bg-white p-6 shadow-sm admin-dark:bg-neutral-800';
 
-/** By when you deliver and how much, and what you get for it. */
+/** By when you deliver, and what you get for it. */
 function Terms({ job }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
-  if (!job.deliveryDue && !job.deliverables && job.fee === null) return null;
+  if (!job.deliveryDue && job.fee === null && job.travelFee === null) return null;
   const daysLeft = job.deliveryDue ? daysUntil(job.deliveryDue) : null;
   const urgency = job.deliveryDue ? deliveryUrgency(daysLeft, job.status) : 'done';
 
   return (
     <div className="mt-4 flex flex-col gap-2 border-t border-neutral-100 pt-4 text-sm admin-dark:border-neutral-700">
-      {(job.deliveryDue || job.deliverables) && (
+      {job.deliveryDue && (
         <p className="flex flex-wrap items-center gap-2">
           <Package className="size-4 shrink-0" />
           {job.deliveryDue && <span className="font-medium">{t('commissions.deliverBy', { date: formatDate(job.deliveryDue, i18n.language) })}</span>}
-          {job.deliverables && <span className={muted}>{t(`commissions.deliverableCount.${job.type}`, { count: job.deliverables })}</span>}
           {urgency !== 'done' && (
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${URGENCY_CLASSES[urgency]}`}>
               {t(`deliveries.daysLeft.${daysLeft < 0 ? 'late' : daysLeft === 0 ? 'today' : 'left'}`, { count: Math.abs(daysLeft) })}
@@ -38,10 +37,11 @@ function Terms({ job }) {
           )}
         </p>
       )}
-      {job.fee !== null && (
+      {(job.fee !== null || job.travelFee !== null) && (
         <p className="flex flex-wrap items-center gap-2">
           <HandCoins className="size-4 shrink-0" />
-          <span className="font-medium">{t('myJobs.fee', { amount: formatMoney(job.fee, i18n.language) })}</span>
+          {job.fee !== null && <span className="font-medium">{t('myJobs.fee', { amount: formatMoney(job.fee, i18n.language) })}</span>}
+          {job.travelFee !== null && <span className="font-medium">{t('myJobs.travelFee', { amount: formatMoney(job.travelFee, i18n.language) })}</span>}
           <span className={muted}>{job.feePaidAt ? t('myJobs.feePaid', { date: formatDate(job.feePaidAt, i18n.language) }) : t('myJobs.feeOpen')}</span>
         </p>
       )}

@@ -1,11 +1,12 @@
 import { Camera, Clapperboard, Video } from 'lucide-react';
+import { photographerColours } from './calendar.js';
 import { isAmount } from './validation.js';
 
 // Shared by the commission screens (Commissies), the client and the request.
 
 // The agreement with the client; done follows by itself once every
 // assignment is delivered
-export const COMMISSION_STATUSES = ['offer', 'declined', 'confirmed', 'done', 'cancelled'];
+export const COMMISSION_STATUSES = ['new', 'offer', 'declined', 'confirmed', 'done', 'cancelled'];
 // Each assignment's production steps, per kind of work (photos get their
 // colour in the edit), as the backend has them. Cancelled can come anywhere.
 export const ASSIGNMENT_STEPS = {
@@ -26,13 +27,14 @@ export const CATEGORY_COLOURS = {
 export const ASSIGNMENT_TYPES = ['photo', 'video', 'clips'];
 export const ASSIGNMENT_TYPE_ICONS = { photo: Camera, video: Video, clips: Clapperboard };
 
-// Badge colours per status: grey for an offer or planned, blue confirmed,
+// Badge colours per status: outlined while new, grey for an offer or planned, blue confirmed,
 // amber while in production, green done or delivered, red declined or cancelled
 const GREY = 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200';
 const AMBER = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
 const GREEN = 'bg-green-50 text-green-700 admin-dark:bg-green-950/40 admin-dark:text-green-400';
 const RED = 'bg-red-50 text-red-700 admin-dark:bg-red-950/40 admin-dark:text-red-300';
 const STATUS_CLASSES = {
+  new: 'border border-dashed border-neutral-300 text-neutral-600 admin-dark:border-neutral-600 admin-dark:text-neutral-300',
   offer: GREY,
   planned: GREY,
   confirmed: 'bg-blue-50 text-blue-700 admin-dark:bg-blue-950/40 admin-dark:text-blue-300',
@@ -66,11 +68,18 @@ export const formatDay = (value, lang) =>
 /** "14:00" */
 export const formatTime = (value, lang) => asDate(value).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
 
-/** "za 12 jun. 2027, 14:00 – 23:30" or across days "… 12 jun. 14:00 – zo 13 jun. 01:00" */
+/** "za 12/12/2026": the weekday and the date in numbers */
+const formatShortDay = (value, lang) => {
+  const date = asDate(value);
+  const weekday = date.toLocaleDateString(lang, { weekday: 'short' }).replace(/\.$/, '');
+  return `${weekday} ${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+};
+
+/** "za 12/12/2026, 09:30 – 12:30" or across days "… 12/12/2026, 22:00 – zo 13/12/2026, 01:00" */
 export function formatPeriod(period, lang) {
   const sameDay = period.startAt.slice(0, 10) === period.endAt.slice(0, 10);
-  const start = `${formatDay(period.startAt, lang)}, ${formatTime(period.startAt, lang)}`;
-  const end = sameDay ? formatTime(period.endAt, lang) : `${formatDay(period.endAt, lang)}, ${formatTime(period.endAt, lang)}`;
+  const start = `${formatShortDay(period.startAt, lang)}, ${formatTime(period.startAt, lang)}`;
+  const end = sameDay ? formatTime(period.endAt, lang) : `${formatShortDay(period.endAt, lang)}, ${formatTime(period.endAt, lang)}`;
   return `${start} – ${end}`;
 }
 
@@ -97,6 +106,42 @@ export function addHours(value, hours) {
   date.setHours(date.getHours() + hours);
   const pad = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** "2027-06-12T14:00" moved `days` calendar days, at the same clock time (also across a clock change). */
+export function addDays(value, days) {
+  const date = asDate(value);
+  date.setDate(date.getDate() + days);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+// How a day or period can repeat, as Google Calendar offers it
+export const REPEATS = ['daily', 'weekdays', 'weekends', 'weekly', 'biweekly'];
+// Never more than this many at once
+export const MAX_REPEATS = 60;
+
+/**
+ * The copies of `period` that a repeat makes, up to and including the day
+ * `until` ("2027-07-31"): every day, every weekday (Monday to Friday), every weekend day (Saturday
+ * and Sunday),
+ * every week or every other week, each as long as the original and at its
+ * clock times. Leaves out the ones whose start is already in `existing`.
+ */
+export function repeatPeriod(period, repeat, until, existing = []) {
+  if (!period?.startAt || !period?.endAt || !until || period.endAt <= period.startAt) return [];
+  const taken = new Set(existing.map((p) => p.startAt));
+  const step = repeat === 'weekly' ? 7 : repeat === 'biweekly' ? 14 : 1;
+  const copies = [];
+  for (let days = step; copies.length < MAX_REPEATS; days += step) {
+    const startAt = addDays(period.startAt, days);
+    if (startAt.slice(0, 10) > until) break;
+    const weekday = asDate(startAt).getDay();
+    const weekend = weekday === 0 || weekday === 6;
+    if ((repeat === 'weekdays' && weekend) || (repeat === 'weekends' && !weekend)) continue;
+    if (!taken.has(startAt)) copies.push({ startAt, endAt: addDays(period.endAt, days) });
+  }
+  return copies;
 }
 
 /** A new, empty period: tomorrow 10:00 – 18:00 (or after the last one). */
@@ -142,9 +187,9 @@ export const assignmentToValues = (assignment) => ({
   status: assignment?.status ?? 'planned',
   amount: assignment?.amount ?? '',
   fee: assignment?.fee ?? '',
+  travelFee: assignment?.travelFee ?? '',
   feePaidAt: assignment?.feePaidAt ?? '',
   deliveryDue: assignment?.deliveryDue ?? '',
-  deliverables: assignment?.deliverables ?? '',
   periods: assignment?.periods ?? [],
 });
 
@@ -160,10 +205,10 @@ export const assignmentToInput = (values) => ({
   status: values.status,
   amount: numberOrNull(values.amount),
   fee: numberOrNull(values.fee),
-  // Paid only while there is a fee
-  feePaidAt: isEmpty(values.fee) ? null : values.feePaidAt || null,
+  travelFee: numberOrNull(values.travelFee),
+  // Paid only while there is a fee or a mileage allowance
+  feePaidAt: isEmpty(values.fee) && isEmpty(values.travelFee) ? null : values.feePaidAt || null,
   deliveryDue: values.deliveryDue || null,
-  deliverables: numberOrNull(values.deliverables),
   periods: values.periods.map(periodToInput),
 });
 
@@ -199,10 +244,9 @@ export function assignmentErrors(values) {
   if (!values.title.trim()) errors.title = 'commissions.errors.assignmentTitle';
   if (!isEmpty(values.amount) && !isAmount(values.amount)) errors.amount = 'commissions.errors.amount';
   if (!isEmpty(values.fee) && !isAmount(values.fee)) errors.fee = 'commissions.errors.amount';
-  if (!isEmpty(values.fee) && values.feePaidAt && values.feePaidAt > today()) errors.feePaidAt = 'commissions.errors.paidInFuture';
+  if (!isEmpty(values.travelFee) && !isAmount(values.travelFee)) errors.travelFee = 'commissions.errors.amount';
+  if (!(isEmpty(values.fee) && isEmpty(values.travelFee)) && values.feePaidAt && values.feePaidAt > today()) errors.feePaidAt = 'commissions.errors.paidInFuture';
   // A whole number, 1 to 32767
-  const deliverables = String(values.deliverables ?? '').trim();
-  if (deliverables && !(/^\d{1,5}$/.test(deliverables) && Number(deliverables) >= 1 && Number(deliverables) <= 32767)) errors.deliverables = 'commissions.errors.deliverables';
   // Not to be delivered before its first day
   const firstDay = values.periods.map((p) => p.startAt?.slice(0, 10)).filter(Boolean).sort()[0];
   if (values.deliveryDue && firstDay && values.deliveryDue < firstDay) errors.deliveryDue = 'commissions.errors.deliveryBeforeStart';
@@ -263,10 +307,5 @@ export function formatDrive(seconds) {
   return `${Math.floor(minutes / 60)} u ${String(minutes % 60).padStart(2, '0')}`;
 }
 
-// The calendar's colours per photographer (its -500 shades), for their
-// route on a map: their place in the list of who can do jobs
-const PHOTOGRAPHER_HEX = ['#0ea5e9', '#f59e0b', '#8b5cf6', '#10b981', '#f43f5e', '#6366f1', '#84cc16', '#ec4899', '#14b8a6', '#f97316'];
-export function photographerHex(employees, employeeId) {
-  const place = employees?.findIndex((member) => member.id === employeeId) ?? -1;
-  return PHOTOGRAPHER_HEX[(place >= 0 ? place : employeeId) % PHOTOGRAPHER_HEX.length];
-}
+// A photographer's colour in the calendars, for their route on a map
+export const photographerHex = (employees, employeeId) => photographerColours(employees ?? [])(employeeId);

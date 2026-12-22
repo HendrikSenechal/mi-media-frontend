@@ -470,13 +470,11 @@
     "account": {
       "title": "Account",
       "help": "Je profielfoto, naam, e-mailadres en wachtwoord.",
-      "profile": "Gegevens",
       "name": "Voornaam",
       "lastname": "Achternaam",
       "email": "E-mailadres",
       "saveProfile": "Gegevens opslaan",
       "profileSaved": "Gegevens opgeslagen",
-      "password": "Wachtwoord wijzigen",
       "currentPassword": "Huidig wachtwoord",
       "newPassword": "Nieuw wachtwoord",
       "confirmPassword": "Herhaal nieuw wachtwoord",
@@ -500,7 +498,8 @@
       "zoomIn": "Inzoomen",
       "zoomOut": "Uitzoomen",
       "cropSave": "Opslaan",
-      "addressSaved": "Adres bewaard"
+      "addressSaved": "Adres bewaard",
+      "saveAddress": "Adres opslaan"
     },
     "theme": "Thema",
     "themeHelp": "Hoe de webapp eruitziet. Je keuze wordt bij je account bewaard en geldt alleen voor de webapp, niet voor de website.",
@@ -549,8 +548,7 @@
     }
   },
   "accountPage": {
-    "title": "Account",
-    "subtitle": "Je gegevens, je wachtwoord en hoe de webapp er voor jou uitziet."
+    "title": "Account"
   },
   "preview": {
     "title": "Voorbeeld",
@@ -605,13 +603,41 @@
     "managerActive": "Managers kunnen andere managers niet deactiveren.",
     "address": "Adres",
     "addressHint": "Waar die vertrekt naar een opdracht: voor de route en de reiskosten.",
-    "clearAddress": "Adres wissen",
     "hourlyRate": "Uurloon",
     "hourlyRateHint": "Per uur op een opdracht, in euro",
     "kmRate": "Per kilometer",
     "kmRateHint": "Reiskosten per km, heen en terug",
     "perHour": "{{amount}}/u",
-    "perKm": "{{amount}}/km"
+    "perKm": "{{amount}}/km",
+    "calendarColour": "Kleur in de kalender",
+    "colours": {
+      "tomato": "Tomaat",
+      "tangerine": "Mandarijn",
+      "mango": "Mango",
+      "basil": "Basilicum",
+      "peacock": "Pauw",
+      "blueberry": "Bosbes",
+      "grape": "Druif",
+      "cherryBlossom": "Kersenbloesem",
+      "pumpkin": "Pompoen",
+      "citron": "Citroen",
+      "eucalyptus": "Eucalyptus",
+      "cobalt": "Kobalt",
+      "lavender": "Lavendel",
+      "radicchio": "Radicchio",
+      "cocoa": "Cacao",
+      "flamingo": "Flamingo",
+      "avocado": "Avocado",
+      "pistachio": "Pistache",
+      "sage": "Salie",
+      "wisteria": "Blauwe regen",
+      "amethyst": "Amethist"
+    },
+    "colourCustom": "Eigen kleur",
+    "colourTooGrey": "Die kleur ligt te dicht bij grijs: grijs is een opdracht zonder werknemer. Kies een kleur met meer kleur.",
+    "unpaidLabel": "Werkt zonder vergoeding",
+    "unpaidHint": "Geen vergoeding op hun opdrachten en niet bij de vergoedingen. Openstaande vergoedingen vallen weg.",
+    "unpaid": "Zonder vergoeding"
   },
   "status": {
     "title": "Status van de diensten",
@@ -845,6 +871,7 @@
       "other": "Andere"
     },
     "statuses": {
+      "new": "Nieuw",
       "offer": "Offerte verstuurd",
       "declined": "Offerte afgewezen",
       "confirmed": "Bevestigd",
@@ -880,10 +907,9 @@
       "fee": "Vergoeding",
       "feePaidAt": "Vergoeding betaald op",
       "deliveryDue": "Leveren tegen",
-      "deliverables": "Aantal te leveren",
-      "invoiceNumber": "Factuurnummer"
+      "invoiceNumber": "Factuurnummer",
+      "travelFee": "Kilometervergoeding"
     },
-    "amountHint": "Telt mee in de totale opbrengst van de commissie.",
     "assignments": "Opdrachten",
     "addAssignment": "Opdracht toevoegen",
     "newAssignment": "Nieuwe opdracht",
@@ -917,7 +943,6 @@
       "endMissing": "Vul een einde in.",
       "paidBeforeInvoiced": "De betaling kan niet voor de factuur liggen.",
       "paidInFuture": "Een betaling kan niet in de toekomst liggen.",
-      "deliverables": "Vul een geheel aantal in van 1 tot 32767.",
       "deliveryBeforeStart": "De levering kan niet voor de eerste dag van de opdracht liggen."
     },
     "assignmentTypes": {
@@ -949,7 +974,6 @@
     "doneHint": "Een bevestigde commissie wordt vanzelf afgerond zodra alle opdrachten afgeleverd zijn.",
     "list": "Overzicht",
     "calendar": "Kalender",
-    "calendarSubtitle": "Elke opdracht op zijn dagen, in de kleur van wie ze doet. Klik op een dag voor een nieuwe commissie.",
     "previousMonth": "Vorige maand",
     "nextMonth": "Volgende maand",
     "thisMonth": "Vandaag",
@@ -957,31 +981,11 @@
     "more_one": "+{{count}} andere",
     "more_other": "+{{count}} andere",
     "allDay": "Hele dag",
-    "awaitingAnswer": "wacht op antwoord",
-    "employeeAskedHint": "Die krijgt een melding en bevestigt of hij of zij beschikbaar is.",
     "employeeOnlyManagers": "Alleen beheerders en managers wijzen een medewerker toe.",
-    "feeHint": "Wat wie de opdracht uitvoert ervoor krijgt. Zichtbaar voor hen, de prijs voor de klant niet.",
     "feeOnlyManagers": "Alleen beheerders en managers stellen de vergoeding in.",
-    "feePaidHint": "Leeg tot ze betaald is. Kan ook via Vergoedingen.",
-    "deliveryHint": "De deadline voor de klant; niet voor de eerste dag.",
-    "deliverablesHint": {
-      "photo": "Aantal foto's",
-      "video": "Aantal video's",
-      "clips": "Aantal clips"
-    },
     "invoiceNumberHint": "Het nummer van de factuur in het boekhoudprogramma.",
-    "feeOpen": "Vergoeding {{amount}}",
-    "feePaid": "Vergoeding {{amount}} betaald op {{date}}",
     "doubleBooked": "{{name}} is op hetzelfde moment ook geboekt voor:",
     "deliverBy": "Leveren tegen {{date}}",
-    "deliverableCount": {
-      "photo_one": "{{count}} foto",
-      "photo_other": "{{count}} foto's",
-      "video_one": "{{count}} video",
-      "video_other": "{{count}} video's",
-      "clips_one": "{{count}} clip",
-      "clips_other": "{{count}} clips"
-    },
     "calendarRequest": "Aanvraag",
     "calendarRequests": "Aanvragen (nog geen commissie)",
     "calendarLegend": "Wie welke kleur heeft",
@@ -997,6 +1001,82 @@
       "noAddress": "{{name}} heeft nog geen adres: zonder reiskosten.",
       "noLocation": "Nog geen locatie: zonder reiskosten.",
       "noRoute": "Geen route gevonden: zonder reiskosten."
+    },
+    "savedLocations": "Opgeslagen locaties",
+    "googlePlaces": "Google Maps",
+    "poweredByGoogle": "Zoekresultaten van Google",
+    "findEmployee": "Zoek een werknemer",
+    "noEmployeeFound": "Niemand gevonden",
+    "clearEmployee": "Iemand anders kiezen",
+    "calendarLooks": {
+      "confirmed": "Bevestigd",
+      "unconfirmed": "Nieuw of offerte",
+      "off": "Afgewezen of geannuleerd",
+      "notSettled": "Te vervolledigen"
+    },
+    "calendarFilters": {
+      "all": "Alles",
+      "todo": "Te doen",
+      "requests": "Aanvragen",
+      "new": "Nieuw",
+      "offer": "Offerte verstuurd",
+      "unstaffed": "Nog niemand op",
+      "confirmed": "Bevestigd",
+      "off": "Afgewezen of geannuleerd"
+    },
+    "calendarFilter": "Wat de kalender toont",
+    "showLegend": "Toon legenda",
+    "fromScreenshots": {
+      "title": "Invullen vanuit screenshots",
+      "hint": "Screenshots van een chat of mail met de klant: de AI-agent haalt de gegevens eruit en vult het formulier in. Kies ze, sleep ze hierheen of plak ze (Ctrl+V).",
+      "pick": "Screenshots kiezen",
+      "read_one": "{{count}} screenshot lezen",
+      "read_other": "{{count}} screenshots lezen",
+      "reading": "Bezig met lezen…",
+      "screenshot": "Screenshot {{number}}",
+      "remove": "Screenshot weghalen",
+      "filled": "Ingevuld vanuit de screenshots. Kijk alles na voor je bewaart.",
+      "newClient": "Klant nog niet bewaard: {{who}}.",
+      "addClient": "Klant toevoegen",
+      "noClient": "Geen klant gevonden in de screenshots.",
+      "noLocation": "Locatie niet gevonden: {{where}}.",
+      "noJobs": "Geen opdrachten gevonden: voeg ze zelf toe."
+    },
+    "repeat": {
+      "button": "Herhalen",
+      "how": "Herhalen",
+      "until": "Tot en met",
+      "daily": "Elke dag",
+      "weekdays": "Elke werkdag (ma–vr)",
+      "weekends": "Elk weekend (za–zo)",
+      "weekly": "Elke week op {{weekday}}",
+      "biweekly": "Om de 2 weken op {{weekday}}",
+      "adds_one": "Voegt 1 dag toe:",
+      "adds_other": "Voegt {{count}} dagen toe:",
+      "more": "en {{count}} meer",
+      "none": "Geen nieuwe dagen tot die datum.",
+      "max": "Maximaal {{count}} tegelijk.",
+      "cancel": "Annuleren",
+      "add_one": "1 dag toevoegen",
+      "add_other": "{{count}} dagen toevoegen"
+    },
+    "unpaidEmployee": "{{name}} werkt zonder vergoeding: geen vergoeding op deze opdracht.",
+    "photographerFilter": {
+      "placeholder": "Fotograaf zoeken",
+      "remove": "{{name}} uit de filter halen",
+      "none": "Geen fotograaf gevonden"
+    },
+    "answer": {
+      "acceptedTitle": "{{name}} is beschikbaar",
+      "accepted": "Bevestigd op {{day}} om {{time}}.",
+      "pendingTitle": "Nog geen reactie",
+      "pending": "{{name}} kreeg een melding en moet nog bevestigen of hij of zij beschikbaar is.",
+      "declinedTitle": "{{name}} is niet beschikbaar",
+      "declined": "Liet op {{day}} om {{time}} weten niet te kunnen. Kies iemand anders.",
+      "askedTitle": "Krijgt een melding",
+      "asked": "{{name}} krijgt na het opslaan een melding en bevestigt dan of hij of zij beschikbaar is.",
+      "selfTitle": "Jij doet deze opdracht",
+      "self": "Meteen bevestigd: je hoeft niet op een reactie te wachten."
     }
   },
   "pwa": {
@@ -1087,7 +1167,8 @@
       "planned": "Bevestigd",
       "cancelled": "Geannuleerd",
       "delivery": "Leverdatum"
-    }
+    },
+    "travelFee": "Kilometervergoeding: {{amount}}"
   },
   "pagination": {
     "label": "Paginering",
@@ -1095,7 +1176,9 @@
     "previous": "Vorige pagina",
     "next": "Volgende pagina",
     "pageSize": "Aantal per pagina",
-    "perPage": "{{count}} per pagina"
+    "perPage": "{{count}} per pagina",
+    "fit": "Passend op scherm",
+    "fitCount": "Passend op scherm ({{count}})"
   },
   "baco": {
     "title": "Hoeveel Baco's drinkt Mirco vandaag?",
@@ -1217,7 +1300,8 @@
     "notYet": "Nog niet uitgevoerd",
     "markPaid": "Betaald",
     "payConfirm_one": "De vergoeding van {{amount}} aan {{name}} als betaald markeren op {{date}}?",
-    "payConfirm_other": "{{count}} vergoedingen, samen {{amount}}, aan {{name}} als betaald markeren op {{date}}?"
+    "payConfirm_other": "{{count}} vergoedingen, samen {{amount}}, aan {{name}} als betaald markeren op {{date}}?",
+    "split": "{{fee}} + {{travel}} km"
   },
   "maps": {
     "unavailable": "De kaart kan nu niet laden.",
@@ -1463,5 +1547,16 @@
     },
     "nudge": "Krijg een melding op je gsm zodra je gevraagd wordt voor een shoot.",
     "nudgeLink": "Pushmeldingen aanzetten"
+  },
+  "dateInput": {
+    "choose": "Kies een datum",
+    "previous": "Vorige maand",
+    "next": "Volgende maand",
+    "time": "Uur",
+    "hours": "Uren",
+    "minutes": "Minuten",
+    "today": "Vandaag",
+    "clear": "Wissen",
+    "done": "Klaar"
   }
 }

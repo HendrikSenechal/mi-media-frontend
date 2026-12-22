@@ -12,6 +12,7 @@ import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
 import { CONTENT_TYPES, PLATFORMS, PLATFORM_ICONS, STATUSES, TYPE_COLOURS, captionLimit, isSocialKey } from '../social.js';
+import DateInput from './date-input.jsx';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
@@ -135,7 +136,7 @@ export default function SocialPostDialog({ post, day, onClose }) {
             <input id="social-title" {...invalidProps('social-title', errors.title)} value={values.title} onChange={set('title')} placeholder={t('social.titlePlaceholder')} className={inputClass} />
           </Field>
           <Field id="social-planned" label={t('social.plannedAt')} error={errors.plannedAt}>
-            <input id="social-planned" {...invalidProps('social-planned', errors.plannedAt)} type="datetime-local" value={values.plannedAt} onChange={set('plannedAt')} className={inputClass} />
+            <DateInput id="social-planned" {...invalidProps('social-planned', errors.plannedAt)} withTime required value={values.plannedAt} onChange={set('plannedAt')} className={inputClass} />
           </Field>
         </div>
 

@@ -12,13 +12,11 @@ import { PlatformIcons } from '../components/social-parts.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { usePage } from '../pagination.js';
 import { AGENT_SOURCES, RELEVANCE_FILTERS, TABS, USEFUL, isContextKey, relevanceBand, relevanceClass } from '../context.js';
+import Select from '../components/select.jsx';
 
 const SHOW = ['current', 'dismissed', 'all'];
 const addClass =
   'flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400';
-const selectClass =
-  'h-8.5 cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-1.5 text-sm outline-none transition focus:border-gold-300';
-const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 const iconButtonClass = 'cursor-pointer rounded-full p-1.5 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-wait admin-dark:text-neutral-400 admin-dark:hover:bg-white/10 admin-dark:hover:text-white';
 const muted = 'text-neutral-500 admin-dark:text-neutral-400';
 
@@ -186,7 +184,7 @@ function ItemList({ source, onEdit }) {
   }, [search]);
 
   const params = new URLSearchParams({ source, show, ...(minRelevance && { minRelevance }), ...(query && { search: query }) });
-  const { page, setPage, pageSize, setPageSize, onTotal } = usePage(params.toString());
+  const { page, setPage, pageSize, setPageSize, onTotal, fitting, fitRef } = usePage(params.toString());
   const { data, error, isLoading } = useSWR(`context/items?${params}&page=${page}&limit=${pageSize}`, api.getPage, {
     keepPreviousData: true,
     onSuccess: (result) => onTotal(result.total),
@@ -208,17 +206,9 @@ function ItemList({ source, onEdit }) {
             className="w-full rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-gold-300"
           />
         </div>
-        <select value={show} onChange={(e) => setShow(e.target.value)} aria-label={t('context.show')} className={selectClass}>
-          {SHOW.map((value) => (
-            <option key={value} value={value} className={optionClass}>{t(`context.shows.${value}`)}</option>
-          ))}
-        </select>
-        <select value={minRelevance} onChange={(e) => setMinRelevance(Number(e.target.value))} aria-label={t('context.minRelevance')} className={selectClass}>
-          {RELEVANCE_FILTERS.map((value) => (
-            <option key={value} value={value} className={optionClass}>{t(`context.minRelevances.${value}`)}</option>
-          ))}
-        </select>
-        <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} />
+        <Select look="pill" value={show} onChange={setShow} aria-label={t('context.show')} options={SHOW.map((value) => ({ value, label: t(`context.shows.${value}`) }))} />
+        <Select look="pill" value={minRelevance} onChange={(value) => setMinRelevance(Number(value))} aria-label={t('context.minRelevance')} options={RELEVANCE_FILTERS.map((value) => ({ value, label: t(`context.minRelevances.${value}`) }))} />
+        <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} fitting={fitting} />
       </div>
 
       <ErrorMessage error={error} />
@@ -228,7 +218,7 @@ function ItemList({ source, onEdit }) {
         <p className={`py-6 text-center text-sm ${muted}`}>{filtered ? t('context.noneFiltered') : t(`context.empty.${source}`)}</p>
       ) : (
         <div className="-mx-3 flex flex-col gap-3">
-          <ul className="flex flex-col gap-1">
+          <ul ref={fitRef} className="flex flex-col gap-1">
             {items.map((item) => (
               <ItemRow key={item.id} item={item} onEdit={onEdit} />
             ))}

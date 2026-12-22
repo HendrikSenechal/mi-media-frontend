@@ -14,6 +14,7 @@ import { useConfirm } from '../contexts/confirm.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { formatDay, formatMoney, today } from '../commissions.js';
+import DateInput from '../components/date-input.jsx';
 
 const goldClass =
   'flex cursor-pointer items-center justify-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70';
@@ -63,7 +64,10 @@ function PersonCard({ person, busy, onPay }) {
               <p className={`text-sm ${muted}`}>{job.lastEnd ? t('fees.lastDay', { date: formatDay(job.lastEnd, i18n.language) }) : t('myJobs.noDays')}</p>
             </div>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${job.due ? DUE : NOT_YET}`}>{job.due ? t('fees.due') : t('fees.notYet')}</span>
-            <span className="w-24 text-right font-semibold tabular-nums">{money(job.fee)}</span>
+            <span className="w-28 text-right tabular-nums">
+              <span className="block font-semibold">{money(job.fee + job.travelFee)}</span>
+              {job.travelFee > 0 && job.fee > 0 && <span className={`block text-xs ${muted}`}>{t('fees.split', { fee: money(job.fee), travel: money(job.travelFee) })}</span>}
+            </span>
             <button type="button" onClick={() => onPay([job], name)} disabled={busy} className={secondaryClass}>
               {t('fees.markPaid')}
             </button>
@@ -91,7 +95,7 @@ export default function FeesPage() {
   const money = (amount) => formatMoney(amount, i18n.language);
 
   const pay = async (jobs, name) => {
-    const amount = money(jobs.reduce((sum, job) => sum + job.fee, 0));
+    const amount = money(jobs.reduce((sum, job) => sum + job.fee + job.travelFee, 0));
     const message = t('fees.payConfirm', { count: jobs.length, amount, name, date: new Date(`${paidAt}T00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' }) });
     if (!(await confirm({ message, confirmLabel: t('fees.markPaid'), danger: false }))) return;
     setBusy(true);
@@ -116,7 +120,7 @@ export default function FeesPage() {
         </div>
         <div className="w-48">
           <Field id="fees-paid-at" label={t('fees.paidAt')}>
-            <input id="fees-paid-at" type="date" max={today()} value={paidAt} onChange={(e) => setPaidAt(e.target.value || today())} className={inputClass} />
+            <DateInput id="fees-paid-at" required max={today()} value={paidAt} onChange={(e) => setPaidAt(e.target.value || today())} className={inputClass} />
           </Field>
         </div>
       </section>

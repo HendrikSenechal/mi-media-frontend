@@ -29,7 +29,7 @@ export default function RequestsPage() {
   }, [search]);
 
   const params = new URLSearchParams({ status, ...(query && { search: query }) });
-  const { page, setPage, pageSize, setPageSize, onTotal } = usePage(`${query}|${status}`);
+  const { page, setPage, pageSize, setPageSize, onTotal, fitting, fitRef } = usePage(`${query}|${status}`);
   const { data, error, isLoading } = useSWR(`requests?${params}&page=${page}&limit=${pageSize}`, api.getPage, {
     keepPreviousData: true,
     onSuccess: (result) => onTotal(result.total),
@@ -72,7 +72,7 @@ export default function RequestsPage() {
               </button>
             ))}
           </div>
-          <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} />
+          <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} fitting={fitting} />
         </div>
       </section>
 
@@ -82,7 +82,7 @@ export default function RequestsPage() {
         <Loader />
       ) : requests?.length ? (
         <>
-          <ul className="flex flex-col gap-1 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
+          <ul ref={fitRef} className="flex flex-col gap-1 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
             {requests.map((request) => {
               const Icon = request.type === 'booking' ? CalendarClock : MessageSquare;
               return (

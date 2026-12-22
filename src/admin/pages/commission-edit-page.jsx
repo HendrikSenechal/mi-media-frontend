@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
@@ -25,23 +25,51 @@ import {
 } from '../commissions.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
 import { requestName } from '../requests.js';
+import Select from '../components/select.jsx';
+import ScreenshotFill from '../components/screenshot-fill.jsx';
+import { mapsAvailable, placeAsLocation, searchPlaces } from '../google-maps.js';
+import DateInput from '../components/date-input.jsx';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
-const selectClass =
-  'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300';
-const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 
 // Every cached list or view that a commission shows up in
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients', 'fiscal-years'].some((prefix) => key.startsWith(prefix));
 
 // A job in the form: its key in the list, its id once saved, and its values
 let nextJob = 0;
-const toJob = (assignment, values = assignmentToValues(assignment)) => ({ key: nextJob++, id: assignment?.id ?? null, values });
+const toJob = (assignment, values = assignmentToValues(assignment)) => ({ key: nextJob++, id: assignment?.id ?? null, saved: assignment ?? null, values });
 // A new job; from a request, with the days it asked for
 const newJob = (request) => toJob(null, { ...assignmentToValues(null), periods: request ? periodsFromRequest(request) : [newPeriod()] });
 // A job on a day picked in the calendar, from 10:00 to 18:00
 const dayJob = (day) => toJob(null, { ...assignmentToValues(null), periods: [{ startAt: `${day}T10:00`, endAt: `${day}T18:00` }] });
+
+// A job as read from screenshots: its kind, title, days and price
+const readJob = (job) =>
+  toJob(null, {
+    ...assignmentToValues(null),
+    type: job.type,
+    title: job.title ?? '',
+    amount: job.amount ?? '',
+    periods: job.periods.length ? job.periods : [newPeriod()],
+  });
+
+// A Google Maps place for what was read, saved as a location (the same
+// place again gives the saved one): by the address when there is one (a
+// venue's name alone finds the wrong place too often), named after the
+// venue; none when Maps is off or finds nothing
+async function placeFor({ name, address }, language) {
+  const query = address ?? name;
+  if (!query || !mapsAvailable()) return null;
+  try {
+    const [place] = await searchPlaces(query, language);
+    if (!place) return null;
+    const location = await placeAsLocation(place.placeId, language);
+    return await api.post('locations', { arg: { ...location, name: name ?? location.name } });
+  } catch {
+    return null;
+  }
+}
 
 // The commission's and its jobs' errors together: a job's as job3.title
 function formErrors(values) {
@@ -78,7 +106,7 @@ function startValues(request, client, day) {
     title: request ? (request.companyName ? `${request.companyName}` : requestName(request)) : '',
     description: request?.message ?? '',
     category: request ? categoryFromPage(request.page) : 'other',
-    status: 'offer',
+    status: 'new',
     location: null,
     invoiceNumber: '',
     invoicedAt: '',
@@ -88,17 +116,36 @@ function startValues(request, client, day) {
 }
 
 function CommissionForm({ commission, request, client, day }) {
-  const { t } = useTranslation(ADMIN_NS);
+  const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const navigate = useNavigate();
   const { mutate } = useSWRConfig();
   const creating = !commission;
+  // What the screenshots said but the form couldn't take: an unknown
+  // client, a place not found, the agent's notes
+  const [read, setRead] = useState(null);
   const [values, setValues] = useState(commission ? toValues(commission) : startValues(request, client, day));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check } = useFieldErrors(formErrors, values);
 
   const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
+
+  // Fills in what the screenshots said; a field stays as it is when they
+  // said nothing about it
+  const fillFrom = async (result) => {
+    const location = result.location ?? (await placeFor(result.locationInfo, i18n.language));
+    setValues((v) => ({
+      ...v,
+      client: result.client ?? v.client,
+      title: result.title ?? v.title,
+      description: result.description ?? v.description,
+      category: result.category ?? v.category,
+      location: location ?? v.location,
+      jobs: result.jobs.length ? result.jobs.map(readJob) : v.jobs,
+    }));
+    setRead({ ...result, locationFound: Boolean(location) });
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -166,6 +213,8 @@ function CommissionForm({ commission, request, client, day }) {
           {t('commissions.fromRequest', { name: requestName(request) })}
         </p>
       )}
+      {creating && !request && <ScreenshotFill onRead={fillFrom} />}
+      {read && <ReadSummary read={read} onClose={() => setRead(null)} />}
       {error && <ErrorMessage error={error} />}
 
       <section className="grid gap-6 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:grid-cols-2">
@@ -180,14 +229,10 @@ function CommissionForm({ commission, request, client, day }) {
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="commission-category" label={t('commissions.fields.category')}>
-              <select id="commission-category" value={values.category} onChange={set('category')} className={selectClass}>
-                {CATEGORIES.map((category) => <option key={category} value={category} className={optionClass}>{t(`commissions.categories.${category}`)}</option>)}
-              </select>
+              <Select id="commission-category" value={values.category} onChange={(value) => set('category')({ target: { value } })} options={CATEGORIES.map((category) => ({ value: category, label: t(`commissions.categories.${category}`) }))} />
             </Field>
             <Field id="commission-status" label={t('commissions.fields.status')} hint={t('commissions.doneHint')}>
-              <select id="commission-status" value={values.status} onChange={set('status')} className={selectClass}>
-                {COMMISSION_STATUSES.map((status) => <option key={status} value={status} className={optionClass}>{t(`commissions.statuses.${status}`)}</option>)}
-              </select>
+              <Select id="commission-status" value={values.status} onChange={(value) => set('status')({ target: { value } })} options={COMMISSION_STATUSES.map((status) => ({ value: status, label: t(`commissions.statuses.${status}`) }))} />
             </Field>
           </div>
           <Field id="commission-description" label={t('commissions.fields.description')}>
@@ -203,10 +248,10 @@ function CommissionForm({ commission, request, client, day }) {
           {!creating && (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="commission-invoiced" label={t('commissions.fields.invoicedAt')}>
-                <input id="commission-invoiced" type="date" value={values.invoicedAt} onChange={set('invoicedAt')} className={inputClass} />
+                <DateInput id="commission-invoiced" value={values.invoicedAt} onChange={set('invoicedAt')} className={inputClass} />
               </Field>
               <Field id="commission-paid" label={t('commissions.fields.paidAt')} error={errors.paidAt}>
-                <input id="commission-paid" {...invalidProps('commission-paid', errors.paidAt)} type="date" value={values.paidAt} onChange={set('paidAt')} className={inputClass} />
+                <DateInput id="commission-paid" {...invalidProps('commission-paid', errors.paidAt)} value={values.paidAt} onChange={set('paidAt')} className={inputClass} />
               </Field>
             </div>
           )}
@@ -226,6 +271,54 @@ function CommissionForm({ commission, request, client, day }) {
         onChange={(jobs) => setValues((v) => ({ ...v, jobs: typeof jobs === 'function' ? jobs(v.jobs) : jobs }))}
       />
     </form>
+  );
+}
+
+/**
+ * After reading screenshots: what was filled in, and what wasn't (a client
+ * that isn't saved yet, a place not found, what's still to ask).
+ */
+function ReadSummary({ read, onClose }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const { clientInfo, locationInfo } = read;
+  const who = [clientInfo.name, clientInfo.contactName, clientInfo.email, clientInfo.phone].filter(Boolean);
+  const where = [locationInfo.name, locationInfo.address].filter(Boolean).join(', ');
+  const lines = [
+    !read.client && who.length > 0 && { key: 'client', text: t('commissions.fromScreenshots.newClient', { who: who.join(' · ') }), link: adminPath('/klanten/nieuw') },
+    !read.client && who.length === 0 && { key: 'noClient', text: t('commissions.fromScreenshots.noClient') },
+    !read.locationFound && where && { key: 'location', text: t('commissions.fromScreenshots.noLocation', { where }) },
+    read.jobs.length === 0 && { key: 'jobs', text: t('commissions.fromScreenshots.noJobs') },
+    read.notes && { key: 'notes', text: read.notes },
+  ].filter(Boolean);
+
+  return (
+    <div className="flex items-start gap-3 rounded-item border border-gold-200/60 bg-gold-300/10 px-4 py-3 text-sm">
+      <Sparkles className="mt-0.5 size-4 shrink-0 text-gold-200" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="font-semibold">{t('commissions.fromScreenshots.filled')}</p>
+        {lines.length > 0 && (
+          <ul className="list-disc pl-4">
+            {lines.map((line) => (
+              <li key={line.key}>
+                {line.text}
+                {line.link && (
+                  <>
+                    {' '}
+                    <Link to={line.link} target="_blank" className="font-semibold underline underline-offset-2">
+                      {t('commissions.fromScreenshots.addClient')}
+                    </Link>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <button type="button" onClick={onClose} aria-label={t('commissions.clear')} className="cursor-pointer text-neutral-400 transition hover:text-neutral-700 admin-dark:hover:text-white">
+        ×
+      </button>
+    </div>
   );
 }
 
@@ -255,7 +348,7 @@ function Jobs({ jobs, location, request, errors, onChange }) {
               <Trash2 className="size-4" />
             </button>
           </div>
-          <AssignmentFields values={job.values} onChange={update(job.key)} errors={jobErrors(errors, job)} idPrefix={`job${job.key}`} destination={location} />
+          <AssignmentFields values={job.values} onChange={update(job.key)} errors={jobErrors(errors, job)} idPrefix={`job${job.key}`} destination={location} saved={job.saved} />
         </article>
       ))}
 

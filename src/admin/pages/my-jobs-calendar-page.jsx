@@ -8,12 +8,15 @@ import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, CATEGORIES, CATEGORY_COLOURS, formatDate, formatTime } from '../commissions.js';
-import { dayKey, daysOf, linesIn, monthFrom, pad, useHeight, weeksOf } from '../calendar.js';
+import { dayKey, dayLook, daysOf, linesIn, listDayLook, monthFrom, pad, useHeight, weeksOf } from '../calendar.js';
+import HoverCard from '../components/hover-card.jsx';
 
 // How a job looks: its kind of shoot is its colour; confirmed by you it's
 // filled, still asked of you it's striped; cancelled grey and struck
 // through. A delivery deadline is outlined in the colour
-const lookOf = (job) => (job.status === 'cancelled' ? 'cancelled' : job.response === 'pending' ? 'waiting' : 'planned');
+// Cancelled itself, or its commission cancelled or declined
+const isOff = (job) => job.status === 'cancelled' || job.commission.status === 'cancelled' || job.commission.status === 'declined';
+const lookOf = (job) => (isOff(job) ? 'cancelled' : job.response === 'pending' ? 'waiting' : 'planned');
 
 /** The style of a job's item: its kind's colour, filled, striped or outlined. Grey without a kind (the legend). */
 function jobLook(category, look) {
@@ -53,21 +56,20 @@ function JobItem({ entry, day, compact = false }) {
     [job.location?.name, job.location?.city].filter(Boolean).join(', '),
     t(`commissions.categories.${job.commission.category}`),
     kind === 'delivery' ? null : t(`myJobs.looks.${lookOf(job)}`),
-  ]
-    .filter(Boolean)
-    .join('\n');
+  ];
 
   return (
-    <Link
-      to={adminPath(`/opdrachten/${job.id}`)}
-      title={details}
-      style={look.style}
-      className={`flex min-w-0 items-center gap-1.5 rounded-md px-1.5 transition ${look.className} ${compact ? 'py-0.5 text-xs' : 'py-1.5 text-sm'}`}
-    >
-      {Icon && <Icon className="size-3 shrink-0 opacity-70" />}
-      <span className="shrink-0 tabular-nums opacity-75">{time}</span>
-      <span className="truncate font-medium">{job.commission.title}</span>
-    </Link>
+    <HoverCard lines={details}>
+      <Link
+        to={adminPath(`/opdrachten/${job.id}`)}
+        style={look.style}
+        className={`flex min-w-0 items-center gap-1.5 rounded-md px-1.5 transition ${look.className} ${compact ? 'py-0.5 text-xs' : 'py-1.5 text-sm'}`}
+      >
+        {Icon && <Icon className="size-3 shrink-0 opacity-70" />}
+        <span className="shrink-0 tabular-nums opacity-75">{time}</span>
+        <span className="truncate font-medium">{job.commission.title}</span>
+      </Link>
+    </HoverCard>
   );
 }
 
@@ -192,11 +194,11 @@ export default function MyJobsCalendarPage() {
                   const shown = items.length > lines ? lines - 1 : lines;
                   const hidden = items.slice(shown);
                   return (
-                    <div key={key} className={`flex min-w-0 flex-col gap-1 overflow-hidden border-r border-neutral-100 p-1.5 last:border-r-0 admin-dark:border-neutral-700/60 ${inMonth(date) ? '' : 'bg-neutral-50 admin-dark:bg-black/10'}`}>
+                    <div key={key} className={`flex min-w-0 flex-col gap-1 overflow-hidden border-r border-neutral-100 p-1.5 last:border-r-0 admin-dark:border-neutral-700/60 ${dayLook(key, today, inMonth(date)).cell}`}>
                       <div className="flex justify-end">
                         <span
                           className={`flex size-6 items-center justify-center rounded-full text-xs tabular-nums ${
-                            key === today ? 'bg-gold-gradient font-bold text-(color:--admin-on-accent)' : inMonth(date) ? 'text-neutral-700 admin-dark:text-neutral-200' : 'text-neutral-400 admin-dark:text-neutral-500'
+                            dayLook(key, today, inMonth(date)).number
                           }`}
                         >
                           {date.getDate()}
@@ -225,8 +227,8 @@ export default function MyJobsCalendarPage() {
               monthDays.map((date) => {
                 const key = dayKey(date);
                 return (
-                  <div key={key} className="flex flex-col gap-1.5">
-                    <h3 className={`text-sm font-semibold capitalize ${key === today ? 'text-gold-300' : ''}`}>
+                  <div key={key} className={`flex flex-col gap-1.5 ${listDayLook(key, today).items}`}>
+                    <h3 className={`text-sm font-semibold capitalize ${listDayLook(key, today).heading}`}>
                       {date.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}
                     </h3>
                     {byDay[key].map((entry) => (

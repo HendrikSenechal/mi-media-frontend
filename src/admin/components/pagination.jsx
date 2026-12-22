@@ -1,24 +1,26 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
-import { PAGE_SIZE, PAGE_SIZES } from '../pagination.js';
+import { FIT, PAGE_SIZE, PAGE_SIZES } from '../pagination.js';
+import Select from './select.jsx';
 
-/** "20 per pagina": how many rows a list shows at a time. */
-export function PageSizeSelect({ pageSize, setPageSize }) {
+/**
+ * "20 per pagina": how many rows a list shows at a time, or as many as
+ * fit on the screen (`fitting`, with how many that is now).
+ */
+export function PageSizeSelect({ pageSize, setPageSize, fitting = false }) {
   const { t } = useTranslation(ADMIN_NS);
   return (
-    <select
-      value={pageSize}
-      onChange={(e) => setPageSize(Number(e.target.value))}
+    <Select
+      look="pill"
+      value={fitting ? FIT : pageSize}
+      onChange={(value) => setPageSize(value === FIT ? FIT : Number(value))}
       aria-label={t('pagination.pageSize')}
-      className="h-8.5 cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-1.5 text-sm outline-none transition focus:border-gold-300"
-    >
-      {PAGE_SIZES.map((size) => (
-        <option key={size} value={size} className="bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white">
-          {t('pagination.perPage', { count: size })}
-        </option>
-      ))}
-    </select>
+      options={[
+        { value: FIT, label: fitting ? t('pagination.fitCount', { count: pageSize }) : t('pagination.fit') },
+        ...PAGE_SIZES.map((size) => ({ value: size, label: t('pagination.perPage', { count: size }) })),
+      ]}
+    />
   );
 }
 

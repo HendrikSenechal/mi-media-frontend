@@ -86,7 +86,6 @@ function Deliveries() {
                     </span>
                     <span className={`mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm ${muted}`}>
                       <span className="font-medium text-neutral-700 admin-dark:text-neutral-200">{t('commissions.deliverBy', { date: formatDate(item.deliveryDue, i18n.language) })}</span>
-                      {item.deliverables && <span>{t(`commissions.deliverableCount.${item.type}`, { count: item.deliverables })}</span>}
                       <span className="flex items-center gap-1"><Building2 className="size-3.5" />{item.client.name}</span>
                       <span className="flex items-center gap-1">
                         <User className="size-3.5" />

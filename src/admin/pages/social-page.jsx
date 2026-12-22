@@ -12,13 +12,11 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { usePage } from '../pagination.js';
 import { formatTime } from '../commissions.js';
 import { CONTENT_TYPES, PLATFORMS, STATUSES, TYPE_COLOURS } from '../social.js';
+import Select from '../components/select.jsx';
 
 const WHEN = ['upcoming', 'past', 'all'];
 const addClass =
   'flex cursor-pointer items-center gap-2 rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400';
-const selectClass =
-  'h-8.5 cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-1.5 text-sm outline-none transition focus:border-gold-300';
-const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 const muted = 'text-neutral-500 admin-dark:text-neutral-400';
 
 /** One post in the list: its day, what it is and how far along, its text and where it goes. */
@@ -78,7 +76,7 @@ export default function SocialPage() {
   }, [search]);
 
   const params = new URLSearchParams({ when, ...(status && { status }), ...(platform && { platform }), ...(type && { type }), ...(query && { search: query }) });
-  const { page, setPage, pageSize, setPageSize, onTotal } = usePage(params.toString());
+  const { page, setPage, pageSize, setPageSize, onTotal, fitting, fitRef } = usePage(params.toString());
   const { data, error, isLoading } = useSWR(`social-posts?${params}&page=${page}&limit=${pageSize}`, api.getPage, {
     keepPreviousData: true,
     onSuccess: (result) => onTotal(result.total),
@@ -87,12 +85,7 @@ export default function SocialPage() {
   const filtered = Boolean(status || platform || type || query);
 
   const select = (value, onChange, label, options, optionLabel) => (
-    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className={selectClass}>
-      <option value="" className={optionClass}>{label}</option>
-      {options.map((option) => (
-        <option key={option} value={option} className={optionClass}>{optionLabel(option)}</option>
-      ))}
-    </select>
+    <Select look="pill" value={value} onChange={onChange} aria-label={label} options={[{ value: '', label }, ...options.map((option) => ({ value: option, label: optionLabel(option) }))]} />
   );
 
   return (
@@ -139,7 +132,7 @@ export default function SocialPage() {
           {select(status, setStatus, t('social.allStatuses'), STATUSES, (value) => t(`social.statuses.${value}`))}
           {select(platform, setPlatform, t('social.allPlatforms'), PLATFORMS, (value) => t(`social.platforms.${value}`))}
           {select(type, setType, t('social.allTypes'), CONTENT_TYPES, (value) => t(`social.types.${value}`))}
-          <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} />
+          <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} fitting={fitting} />
         </div>
 
         <SocialLegend />
@@ -155,7 +148,7 @@ export default function SocialPage() {
         </p>
       ) : (
         <div className="flex flex-col gap-3 rounded-card bg-white p-2 shadow-sm admin-dark:bg-neutral-800">
-          <ul className="flex flex-col gap-1">
+          <ul ref={fitRef} className="flex flex-col gap-1">
             {posts.map((post) => (
               <PostRow key={post.id} post={post} onOpen={(p) => setDialog({ post: p })} />
             ))}

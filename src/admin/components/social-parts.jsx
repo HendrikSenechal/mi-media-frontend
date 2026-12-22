@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ADMIN_NS } from '../i18n/index.js';
 import { CONTENT_TYPES, PLATFORM_ICONS, STATUSES, postLook } from '../social.js';
 import { formatTime } from '../commissions.js';
+import HoverCard from './hover-card.jsx';
 
 /** The logos of where a post goes. */
 export function PlatformIcons({ platforms, className = 'size-3.5' }) {
@@ -28,23 +29,24 @@ export function PostChip({ post, onOpen, compact = false }) {
     `${t(`social.types.${post.contentType}`)} · ${t(`social.statuses.${post.status}`)}`,
     post.platforms.map((p) => t(`social.platforms.${p}`)).join(', '),
     formatTime(post.plannedAt, i18n.language),
-  ].join('\n');
+  ];
 
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(post)}
-      title={details}
-      style={look.style}
-      className={`flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left transition hover:brightness-95 admin-dark:hover:brightness-110 ${look.className} ${compact ? 'py-0 text-xs' : 'py-1 text-sm'}`}
-    >
-      <span className="shrink-0 tabular-nums opacity-80">{formatTime(post.plannedAt, i18n.language)}</span>
-      <span className="truncate font-medium">{post.title}</span>
-      {/* In a narrow day cell the title goes first; the tooltip names the channels */}
-      <span className={`ml-auto opacity-80 ${compact ? 'hidden 2xl:block' : ''}`}>
-        <PlatformIcons platforms={post.platforms} className="size-3" />
-      </span>
-    </button>
+    <HoverCard lines={details}>
+      <button
+        type="button"
+        onClick={() => onOpen(post)}
+        style={look.style}
+        className={`flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-left transition hover:brightness-95 admin-dark:hover:brightness-110 ${look.className} ${compact ? 'py-0 text-xs' : 'py-1 text-sm'}`}
+      >
+        <span className="shrink-0 tabular-nums opacity-80">{formatTime(post.plannedAt, i18n.language)}</span>
+        <span className="truncate font-medium">{post.title}</span>
+        {/* In a narrow day cell the title goes first; the tooltip names the channels */}
+        <span className={`ml-auto opacity-80 ${compact ? 'hidden 2xl:block' : ''}`}>
+          <PlatformIcons platforms={post.platforms} className="size-3" />
+        </span>
+      </button>
+    </HoverCard>
   );
 }
 

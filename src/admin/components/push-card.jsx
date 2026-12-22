@@ -29,7 +29,7 @@ export default function PushCard() {
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           {state === 'on' ? <BellRing className="mt-0.5 size-5 shrink-0 text-gold-200" /> : <BellOff className="mt-0.5 size-5 shrink-0 text-neutral-500 admin-dark:text-neutral-400" />}
@@ -55,6 +55,6 @@ export default function PushCard() {
         )}
       </div>
       <ErrorMessage error={error} />
-    </section>
+    </div>
   );
 }

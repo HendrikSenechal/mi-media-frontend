@@ -12,10 +12,10 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, COMMISSION_STATUSES, formatMoney, formatSpan, statusClass } from '../commissions.js';
 import { useFiscalYear } from '../fiscal-year.js';
+import Select from '../components/select.jsx';
+import PhotographerFilter from '../components/photographer-filter.jsx';
+import { photographerColours } from '../calendar.js';
 
-const selectClass =
-  'cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 h-8.5 px-3 py-1.5 text-sm outline-none transition focus:border-gold-300';
-const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 // The table's columns on desktop; on a phone each row is two lines
 const rowClass =
   'items-center gap-x-4 gap-y-1 px-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_8rem_6rem_minmax(0,1.3fr)_6rem]';
@@ -30,6 +30,9 @@ export default function CommissionsPage() {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
+  // Only commissions with a job for one of these people
+  const [photographers, setPhotographers] = useState([]);
+  const { data: employees } = useSWR('commissions/employees', api.getAll);
   const [year] = useFiscalYear();
 
   useEffect(() => {
@@ -37,8 +40,8 @@ export default function CommissionsPage() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const params = new URLSearchParams({ year: String(year), ...(query && { search: query }), ...(status && { status }) });
-  const { page, setPage, pageSize, setPageSize, onTotal } = usePage(`${query}|${status}|${year}`);
+  const params = new URLSearchParams({ year: String(year), ...(query && { search: query }), ...(status && { status }), ...(photographers.length && { employees: photographers.join(',') }) });
+  const { page, setPage, pageSize, setPageSize, onTotal, fitting, fitRef } = usePage(`${query}|${status}|${photographers.join(',')}|${year}`);
   const { data, error, isLoading } = useSWR(`commissions?${params}&page=${page}&limit=${pageSize}`, api.getPage, {
     keepPreviousData: true,
     onSuccess: (result) => onTotal(result.total),
@@ -72,11 +75,9 @@ export default function CommissionsPage() {
               className="w-full rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-1.5 pl-9 pr-3 text-sm outline-none transition focus:border-gold-300"
             />
           </div>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('commissions.fields.status')} className={selectClass}>
-            <option value="" className={optionClass}>{t('commissions.allStatuses')}</option>
-            {COMMISSION_STATUSES.map((value) => <option key={value} value={value} className={optionClass}>{t(`commissions.statuses.${value}`)}</option>)}
-          </select>
-          <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} />
+          <Select look="pill" value={status} onChange={setStatus} aria-label={t('commissions.fields.status')} options={[{ value: '', label: t('commissions.allStatuses') }, ...COMMISSION_STATUSES.map((value) => ({ value, label: t(`commissions.statuses.${value}`) }))]} />
+          <PhotographerFilter value={photographers} onChange={setPhotographers} employees={employees ?? []} colourOf={photographerColours(employees ?? [])} />
+          <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} fitting={fitting} />
         </div>
       </section>
 
@@ -95,7 +96,7 @@ export default function CommissionsPage() {
               <span>{t('commissions.columns.dates')}</span>
               <span className="text-right">{t('commissions.columns.total')}</span>
             </div>
-            <ul className="divide-y divide-neutral-100 admin-dark:divide-white/5">
+            <ul ref={fitRef} className="divide-y divide-neutral-100 admin-dark:divide-white/5">
               {commissions.map((commission) => (
                 <li key={commission.id}>
                   <Link to={adminPath(`/commissies/${commission.id}`)} className={`${rowClass} grid grid-cols-[minmax(0,1fr)_auto] py-3 text-sm transition hover:bg-neutral-50 admin-dark:hover:bg-white/5`}>
@@ -126,7 +127,7 @@ export default function CommissionsPage() {
         </>
       ) : (
         <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-8 text-center text-sm text-neutral-500 admin-dark:text-neutral-400 shadow-sm">
-          {query || status ? t('commissions.noneFound') : t('commissions.none')}
+          {query || status || photographers.length ? t('commissions.noneFound') : t('commissions.none')}
         </div>
       )}
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import HomeAddressField from '../components/home-address-field.jsx';
 import { formatMoney } from '../commissions.js';
 import useSWR, { useSWRConfig } from 'swr';
-import { KeyRound, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, KeyRound, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
@@ -11,22 +11,19 @@ import Field from '../components/field.jsx';
 import Loader from '../components/loader.jsx';
 import UserAvatar from '../components/user-avatar.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
-import { ROLES, canManageUsers } from '../roles.js';
+import { ROLES, canManageUsers, isTeam } from '../roles.js';
 import { invalidProps, isEmail, useFieldErrors } from '../validation.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
 import { ListPager, PageSizeSelect } from '../components/pagination.jsx';
 import { usePagedItems } from '../pagination.js';
+import Select from '../components/select.jsx';
+import { CALENDAR_COLOURS, isGreyish } from '../calendar.js';
 
 const MIN_PASSWORD = 8;
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
-// A solid background, not the inputs' transparent one: otherwise Chrome
-// shows the option list white with white text in dark mode
-const selectClass =
-  'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300 disabled:cursor-not-allowed disabled:bg-neutral-100 admin-dark:disabled:bg-neutral-900';
-const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 const buttonClass =
   'cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70';
 // The add button, as on the clients' page
@@ -116,7 +113,12 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
     home: { address: user?.address ?? null, latitude: user?.latitude ?? null, longitude: user?.longitude ?? null },
     hourlyRate: user?.hourlyRate ?? '',
     kmRate: user?.kmRate ?? '',
+    unpaid: user?.unpaid ?? false,
+    calendarColour: user?.calendarColour ?? null,
   });
+  // A colour of their own: one not in the list; refused when it's greyish
+  const custom = Boolean(values.calendarColour) && !CALENDAR_COLOURS.some((colour) => colour.hex === values.calendarColour?.toLowerCase());
+  const [greyish, setGreyish] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check, setServerError } = useFieldErrors((v) => userErrors(v, creating), values);
@@ -139,6 +141,7 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
         longitude: home.longitude,
         hourlyRate: hourlyRate === '' ? null : Number(hourlyRate),
         kmRate: kmRate === '' ? null : Number(kmRate),
+        unpaid: isTeam(rest.role) && rest.unpaid,
       };
       if (creating) await api.post('users', { arg: { ...details, active: undefined, password } });
       else await api.patch('users', { arg: { id: user.id, ...details } });
@@ -165,22 +168,75 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
         <input id="user-email" {...invalidProps('user-email', errors.email)} type="email" value={values.email} onChange={set('email')} autoComplete="off" className={inputClass} />
       </Field>
       <Field id="user-role" label={t('users.role')} hint={self && t('users.selfRole')}>
-        <select id="user-role" value={values.role} onChange={set('role')} disabled={self} className={selectClass}>
-          {roles.map((role) => (
-            <option key={role} value={role} className={optionClass}>{t(`roles.${role}`)}</option>
-          ))}
-        </select>
+        <Select id="user-role" value={values.role} onChange={(value) => set('role')({ target: { value } })} disabled={self} options={roles.map((role) => ({ value: role, label: t(`roles.${role}`) }))} />
       </Field>
       <HomeAddressField id="user-address" value={values.home} onChange={(home) => setValues((v) => ({ ...v, home }))} disabled={saving} />
+      {/* Works without pay (the owner, a volunteer): no fee on their jobs, no rates */}
+      {isTeam(values.role) && (
+        <div>
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" checked={values.unpaid} onChange={set('unpaid')} className="size-4 accent-gold-300" />
+            {t('users.unpaidLabel')}
+          </label>
+          {values.unpaid && <p className="mt-1 text-xs text-neutral-500 admin-dark:text-neutral-400">{t('users.unpaidHint')}</p>}
+        </div>
+      )}
       {/* What they get, for the suggested fee of their jobs */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="user-hourly" label={t('users.hourlyRate')} hint={t('users.hourlyRateHint')} error={errors.hourlyRate}>
-          <input id="user-hourly" {...invalidProps('user-hourly', errors.hourlyRate)} type="number" min="0" step="0.01" value={values.hourlyRate} onChange={set('hourlyRate')} className={inputClass} />
+      {!(isTeam(values.role) && values.unpaid) && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="user-hourly" label={t('users.hourlyRate')} hint={t('users.hourlyRateHint')} error={errors.hourlyRate}>
+            <input id="user-hourly" {...invalidProps('user-hourly', errors.hourlyRate)} type="number" min="0" step="0.01" value={values.hourlyRate} onChange={set('hourlyRate')} className={inputClass} />
+          </Field>
+          <Field id="user-km" label={t('users.kmRate')} hint={t('users.kmRateHint')} error={errors.kmRate}>
+            <input id="user-km" {...invalidProps('user-km', errors.kmRate)} type="number" min="0" step="0.01" value={values.kmRate} onChange={set('kmRate')} className={inputClass} />
+          </Field>
+        </div>
+      )}
+      {/* Their colour in the calendars; none chosen yet: one given automatically */}
+      {isTeam(values.role) && (
+        <Field id="user-colour" label={t('users.calendarColour')}>
+          <div id="user-colour" role="radiogroup" aria-label={t('users.calendarColour')} className="grid w-full grid-cols-11 gap-2">
+            {CALENDAR_COLOURS.map((colour) => {
+              const selected = values.calendarColour?.toLowerCase() === colour.hex;
+              return (
+                <button
+                  key={colour.hex}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-label={t(`users.colours.${colour.name}`)}
+                  title={t(`users.colours.${colour.name}`)}
+                  onClick={() => setValues((v) => ({ ...v, calendarColour: colour.hex }))}
+                  style={{ backgroundColor: colour.hex }}
+                  className={`flex aspect-square w-full cursor-pointer items-center justify-center rounded-full text-white transition hover:scale-110 ${selected ? 'ring-2 ring-neutral-900 ring-offset-2 admin-dark:ring-white admin-dark:ring-offset-neutral-800' : ''}`}
+                >
+                  {selected && <Check className="size-4" strokeWidth={3} />}
+                </button>
+              );
+            })}
+            {/* A colour of their own (not a grey) */}
+            <label
+              title={t('users.colourCustom')}
+              style={custom ? { backgroundColor: values.calendarColour } : undefined}
+              className={`relative flex aspect-square w-full cursor-pointer items-center justify-center rounded-full transition hover:scale-110 ${custom ? 'text-white ring-2 ring-neutral-900 ring-offset-2 admin-dark:ring-white admin-dark:ring-offset-neutral-800' : 'bg-neutral-200 text-neutral-600 admin-dark:bg-neutral-700 admin-dark:text-neutral-200'}`}
+            >
+              {custom ? <Check className="size-4" strokeWidth={3} /> : <Plus className="size-4" />}
+              <input
+                type="color"
+                aria-label={t('users.colourCustom')}
+                value={values.calendarColour ?? '#039be5'}
+                onChange={(e) => {
+                  const hex = e.target.value.toLowerCase();
+                  setGreyish(isGreyish(hex));
+                  if (!isGreyish(hex)) setValues((v) => ({ ...v, calendarColour: hex }));
+                }}
+                className="absolute inset-0 size-full cursor-pointer opacity-0"
+              />
+            </label>
+          </div>
+          {greyish && <p className="mt-1.5 text-xs text-red-600 admin-dark:text-red-400">{t('users.colourTooGrey')}</p>}
         </Field>
-        <Field id="user-km" label={t('users.kmRate')} hint={t('users.kmRateHint')} error={errors.kmRate}>
-          <input id="user-km" {...invalidProps('user-km', errors.kmRate)} type="number" min="0" step="0.01" value={values.kmRate} onChange={set('kmRate')} className={inputClass} />
-        </Field>
-      </div>
+      )}
       {creating ? (
         <Field id="user-password" label={t('users.password')} hint={t('users.passwordHint', { count: MIN_PASSWORD })} error={errors.password}>
           <input id="user-password" {...invalidProps('user-password', errors.password)} type="password" value={values.password} onChange={set('password')} autoComplete="new-password" className={inputClass} />
@@ -268,7 +324,7 @@ export default function UsersPage() {
   const [dialog, setDialog] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [deleting, setDeleting] = useState(null);
-  const { items: pageUsers, setPageSize, ...pager } = usePagedItems(users);
+  const { items: pageUsers, setPageSize, fitting, fitRef, ...pager } = usePagedItems(users);
 
   const remove = async (user) => {
     if (!(await confirm({ message: t('users.deleteConfirm', { name: `${user.name} ${user.lastname}` }), confirmLabel: t('common.delete') }))) return;
@@ -307,7 +363,7 @@ export default function UsersPage() {
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         <h1 className="text-2xl font-bold">{t('users.title')}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <PageSizeSelect pageSize={pager.pageSize} setPageSize={setPageSize} />
+          <PageSizeSelect pageSize={pager.pageSize} setPageSize={setPageSize} fitting={fitting} />
           <button type="button" onClick={() => setDialog({ type: 'create' })} className={addClass}>
             <Plus className="size-4" />
             {t('users.add')}
@@ -321,7 +377,7 @@ export default function UsersPage() {
         <Loader />
       ) : (
         <div className="flex flex-col gap-2 rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm">
-          <ul className="flex flex-col gap-2">
+          <ul ref={fitRef} className="flex flex-col gap-2">
             {pageUsers.map((user) => {
               const self = user.id === me?.id;
               // What a manager can't do to this account
@@ -336,12 +392,13 @@ export default function UsersPage() {
                       {self && <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('users.you')}</span>}
                     </p>
                     <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{user.email}</p>
-                    {(user.address || user.hourlyRate !== null || user.kmRate !== null) && (
+                    {(user.address || user.unpaid || user.hourlyRate !== null || user.kmRate !== null) && (
                       <p className="truncate text-xs text-neutral-500 admin-dark:text-neutral-400">
                         {[
                           user.address,
-                          user.hourlyRate !== null && t('users.perHour', { amount: formatMoney(user.hourlyRate, i18n.language) }),
-                          user.kmRate !== null && t('users.perKm', { amount: formatMoney(user.kmRate, i18n.language) }),
+                          user.unpaid && t('users.unpaid'),
+                          !user.unpaid && user.hourlyRate !== null && t('users.perHour', { amount: formatMoney(user.hourlyRate, i18n.language) }),
+                          !user.unpaid && user.kmRate !== null && t('users.perKm', { amount: formatMoney(user.kmRate, i18n.language) }),
                         ]
                           .filter(Boolean)
                           .join(' · ')}

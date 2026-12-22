@@ -82,7 +82,6 @@ function ProfileForm({ user }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-      <h3 className="font-semibold">{t('settings.account.profile')}</h3>
       {error && <ErrorMessage error={error} />}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -151,7 +150,6 @@ function PasswordForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-      <h3 className="font-semibold">{t('settings.account.password')}</h3>
       {error && <ErrorMessage error={error} />}
 
       <Field
@@ -281,8 +279,8 @@ function AvatarForm({ user }) {
 
 /** Account card on the settings screen: picture, name and email, and a new password. */
 /**
- * Where you leave from for a job, for its route and travel costs. Saved as
- * soon as it's picked or cleared.
+ * Where you leave from for a job, for its route and travel costs. Saved
+ * with its button, like the other forms.
  */
 function HomeAddressForm({ user }) {
   const { t } = useTranslation(ADMIN_NS);
@@ -290,9 +288,12 @@ function HomeAddressForm({ user }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
-  const value = { address: user.address ?? null, latitude: user.latitude ?? null, longitude: user.longitude ?? null };
+  const stored = { address: user.address ?? null, latitude: user.latitude ?? null, longitude: user.longitude ?? null };
+  const [home, setHome] = useState(stored);
+  const changed = home.address !== stored.address;
 
-  const save = async (home) => {
+  const save = async (e) => {
+    e.preventDefault();
     setBusy(true);
     setError(null);
     setSaved(false);
@@ -308,11 +309,24 @@ function HomeAddressForm({ user }) {
   };
 
   return (
-    <div className="flex flex-col gap-3 border-t border-neutral-200 pt-6 admin-dark:border-neutral-700">
+    <form onSubmit={save} noValidate className="flex flex-col gap-4 border-t border-neutral-200 pt-6 admin-dark:border-neutral-700 2xl:border-t-0 2xl:border-l 2xl:pt-0 2xl:pl-10">
       {error && <ErrorMessage error={error} />}
-      <HomeAddressField id="account-address" value={value} onChange={save} disabled={busy} />
-      {saved && !busy && <Saved>{t('settings.account.addressSaved')}</Saved>}
-    </div>
+      <HomeAddressField
+        id="account-address"
+        value={home}
+        onChange={(next) => {
+          setHome(next);
+          setSaved(false);
+        }}
+        disabled={busy}
+      />
+      <div className="flex flex-wrap items-center gap-4">
+        <button type="submit" disabled={busy || !changed} className={`${buttonClass} disabled:cursor-not-allowed disabled:opacity-50`}>
+          {busy ? t('settings.saving') : t('settings.account.saveAddress')}
+        </button>
+        {saved && !busy && !changed && <Saved>{t('settings.account.addressSaved')}</Saved>}
+      </div>
+    </form>
   );
 }
 
@@ -328,8 +342,9 @@ export default function AccountSettings({ user }) {
 
       <AvatarForm user={user} />
 
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
-        <div className="flex flex-col gap-6">
+      {/* Details and address, beside the password; on a large screen all three side by side */}
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-10 2xl:grid-cols-3">
+        <div className="flex flex-col gap-6 2xl:contents">
           <ProfileForm user={user} />
           <HomeAddressForm user={user} />
         </div>

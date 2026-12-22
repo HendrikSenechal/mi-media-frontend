@@ -11,6 +11,7 @@ import { dangerClass } from '../buttons.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
 import { PLATFORMS, PLATFORM_ICONS } from '../social.js';
 import { NICHES, isContextKey, relevanceBand, relevanceClass } from '../context.js';
+import DateInput from './date-input.jsx';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
@@ -140,7 +141,7 @@ export default function ContextItemDialog({ item, onClose }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Field id="context-date" label={t('context.fields.eventDate')} error={errors.eventDate}>
-              <input id="context-date" {...invalidProps('context-date', errors.eventDate)} type="date" value={values.eventDate} onChange={set('eventDate')} className={inputClass} />
+              <DateInput id="context-date" {...invalidProps('context-date', errors.eventDate)} value={values.eventDate} onChange={set('eventDate')} className={inputClass} />
             </Field>
             <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" checked={values.yearly} onChange={set('yearly')} className="size-4 cursor-pointer accent-neutral-900 admin-dark:accent-white" />
@@ -149,7 +150,7 @@ export default function ContextItemDialog({ item, onClose }) {
           </div>
           {!values.yearly && (
             <Field id="context-until" label={t('context.fields.relevantUntil')} hint={t('context.fields.relevantUntilHint')} error={errors.relevantUntil}>
-              <input id="context-until" {...invalidProps('context-until', errors.relevantUntil)} type="date" value={values.relevantUntil} onChange={set('relevantUntil')} className={inputClass} />
+              <DateInput id="context-until" {...invalidProps('context-until', errors.relevantUntil)} value={values.relevantUntil} onChange={set('relevantUntil')} className={inputClass} />
             </Field>
           )}
         </div>

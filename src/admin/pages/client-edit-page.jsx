@@ -14,6 +14,7 @@ import { useAdminPath } from '../paths.js';
 import { clientErrors, clientFieldError, formatEnterpriseNumber, formatTelephone } from '../clients.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
 import { clientFromRequest, requestName } from '../requests.js';
+import Select from '../components/select.jsx';
 
 const COUNTRIES = ['BE', 'NL', 'FR', 'DE', 'LU'];
 
@@ -38,8 +39,6 @@ const EMPTY = {
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
-const selectClass =
-  'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300';
 
 // The saved client as form values (empty strings instead of null)
 const toValues = (client) =>
@@ -220,11 +219,7 @@ function ClientForm({ client, fromRequest }) {
               <input id="client-city" value={values.city} onChange={setAddress('city')} maxLength={255} className={inputClass} />
             </Field>
             <Field id="client-country" label={t('clients.fields.country')}>
-              <select id="client-country" value={values.country} onChange={setAddress('country')} className={selectClass}>
-                {[...new Set([...COUNTRIES, values.country])].map((code) => (
-                  <option key={code} value={code}>{t(`clients.countries.${code}`, { defaultValue: code })}</option>
-                ))}
-              </select>
+              <Select id="client-country" value={values.country} onChange={(value) => setAddress('country')({ target: { value } })} options={[...new Set([...COUNTRIES, values.country])].map((code) => ({ value: code, label: t(`clients.countries.${code}`, { defaultValue: code }) }))} />
             </Field>
           </div>
           <p className={`flex items-center gap-1.5 text-xs ${hasLocation ? 'text-green-700 admin-dark:text-green-400' : 'text-neutral-500 admin-dark:text-neutral-400'}`}>

@@ -108,6 +108,68 @@ export function useRoute(from, to) {
   return state.key === key && key ? { route: state.route, failed: state.failed } : { route: null, failed: false };
 }
 
+// ---- Places ----
+
+// Where places are looked for: Belgium and its neighbours
+const PLACE_REGIONS = ['be', 'nl', 'fr', 'lu', 'de'];
+// Places in Belgium come first
+const BELGIUM = { north: 51.51, south: 49.49, east: 6.41, west: 2.54 };
+// One session per search until a place is picked (Google bills it as one)
+let placeSession = null;
+
+/**
+ * Google Maps places matching `input` (venues and addresses):
+ * [{ placeId, name, detail }], best first.
+ */
+export async function searchPlaces(input, language) {
+  const { AutocompleteSuggestion, AutocompleteSessionToken } = await mapsLibrary('places');
+  placeSession ??= new AutocompleteSessionToken();
+  const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+    input,
+    sessionToken: placeSession,
+    includedRegionCodes: PLACE_REGIONS,
+    locationBias: BELGIUM,
+    language,
+  });
+  return (suggestions ?? [])
+    .map((suggestion) => suggestion.placePrediction)
+    .filter(Boolean)
+    .map((prediction) => ({
+      placeId: prediction.placeId,
+      name: prediction.mainText?.text ?? prediction.text?.text ?? '',
+      detail: prediction.secondaryText?.text ?? '',
+    }));
+}
+
+/**
+ * A place as a new location (name, address parts, coordinates and its
+ * place id), ready to save. Ends the search's session.
+ */
+export async function placeAsLocation(placeId, language) {
+  const { Place } = await mapsLibrary('places');
+  const place = new Place({ id: placeId, requestedLanguage: language });
+  await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'addressComponents', 'location'], sessionToken: placeSession ?? undefined });
+  placeSession = null;
+  const part = (type, short = false) => {
+    const found = place.addressComponents?.find((component) => component.types.includes(type));
+    return found ? (short ? found.shortText : found.longText) : null;
+  };
+  return {
+    name: place.displayName || place.formattedAddress?.split(',')[0] || '',
+    street: part('route'),
+    houseNumber: part('street_number'),
+    postalCode: part('postal_code'),
+    city: part('locality') ?? part('postal_town') ?? part('administrative_area_level_2'),
+    country: part('country', true) ?? 'BE',
+    latitude: place.location ? Number(place.location.lat().toFixed(6)) : null,
+    longitude: place.location ? Number(place.location.lng().toFixed(6)) : null,
+    googlePlaceId: placeId,
+  };
+}
+
+/** Whether Google Maps can be used here (a key is set). */
+export const mapsAvailable = () => Boolean(API_KEY);
+
 // ---- Status ----
 
 // Two fixed points in Gent (Korenmarkt, Sint-Pieters station) for the test

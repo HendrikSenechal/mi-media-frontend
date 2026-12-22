@@ -9,7 +9,9 @@ import Loader from '../components/loader.jsx';
 import SocialPostDialog from '../components/social-post-dialog.jsx';
 import { PostChip, SocialLegend } from '../components/social-parts.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
+import { dayLook, listDayLook } from '../calendar.js';
 import { PLATFORMS } from '../social.js';
+import Select from '../components/select.jsx';
 
 // A cell's padding and day number, and each line in it (post or "+2 more")
 // with the gap above it, in pixels; a day before "+2 more" when the weeks'
@@ -57,9 +59,6 @@ function weeksOf(month) {
 
 const buttonClass =
   'flex size-8.5 cursor-pointer items-center justify-center rounded-full border border-neutral-200 admin-dark:border-neutral-700 transition hover:bg-neutral-100 admin-dark:hover:bg-white/10';
-const selectClass =
-  'h-8.5 cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-1.5 text-sm outline-none transition focus:border-gold-300';
-const optionClass = 'bg-white text-neutral-900 admin-dark:bg-neutral-800 admin-dark:text-white';
 
 /**
  * Sociale media > Kalender: the posts of a month on their days, in their
@@ -119,12 +118,7 @@ export default function SocialCalendarPage() {
             >
               {t('commissions.thisMonth')}
             </button>
-            <select value={platform} onChange={(e) => setPlatform(e.target.value)} aria-label={t('social.allPlatforms')} className={selectClass}>
-              <option value="" className={optionClass}>{t('social.allPlatforms')}</option>
-              {PLATFORMS.map((value) => (
-                <option key={value} value={value} className={optionClass}>{t(`social.platforms.${value}`)}</option>
-              ))}
-            </select>
+            <Select look="pill" value={platform} onChange={setPlatform} aria-label={t('social.allPlatforms')} options={[{ value: '', label: t('social.allPlatforms') }, ...PLATFORMS.map((value) => ({ value, label: t(`social.platforms.${value}`) }))]} />
             <button
               type="button"
               onClick={() => setDialog({ day: today })}
@@ -165,7 +159,7 @@ export default function SocialCalendarPage() {
                       onClick={(e) => {
                         if (!e.target.closest('button')) setDialog({ day: key });
                       }}
-                      className={`group flex min-w-0 cursor-pointer flex-col gap-1 overflow-hidden border-r border-neutral-100 p-1.5 transition-colors last:border-r-0 hover:bg-gold-300/5 admin-dark:border-neutral-700/60 ${inMonth(date) ? '' : 'bg-neutral-50 admin-dark:bg-black/10'}`}
+                      className={`group flex min-w-0 cursor-pointer flex-col gap-1 overflow-hidden border-r border-neutral-100 p-1.5 transition-colors last:border-r-0 hover:bg-neutral-50 admin-dark:border-neutral-700/60 admin-dark:hover:bg-white/5 ${dayLook(key, today, inMonth(date)).cell}`}
                     >
                       <div className="flex items-center justify-between">
                         <button
@@ -179,7 +173,7 @@ export default function SocialCalendarPage() {
                         </button>
                         <span
                           className={`flex size-6 items-center justify-center rounded-full text-xs tabular-nums ${
-                            key === today ? 'bg-gold-gradient font-bold text-(color:--admin-on-accent)' : inMonth(date) ? 'text-neutral-700 admin-dark:text-neutral-200' : 'text-neutral-400 admin-dark:text-neutral-500'
+                            dayLook(key, today, inMonth(date)).number
                           }`}
                         >
                           {date.getDate()}
@@ -208,9 +202,9 @@ export default function SocialCalendarPage() {
               monthDays.map((date) => {
                 const key = dayKey(date);
                 return (
-                  <div key={key} className="flex flex-col gap-1.5">
+                  <div key={key} className={`flex flex-col gap-1.5 ${listDayLook(key, today).items}`}>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className={`text-sm font-semibold capitalize ${key === today ? 'text-gold-300' : ''}`}>
+                      <h3 className={`text-sm font-semibold capitalize ${listDayLook(key, today).heading}`}>
                         {date.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}
                       </h3>
                       <button

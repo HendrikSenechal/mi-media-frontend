@@ -61,10 +61,10 @@ function AppSection() {
     return () => clearTimeout(later);
   }, []);
   return (
-    <div id="app" ref={ref} className="flex scroll-mt-6 flex-col gap-6">
+    <section id="app" ref={ref} className="flex scroll-mt-6 flex-col gap-6 divide-y divide-neutral-200 rounded-card bg-white p-6 shadow-sm admin-dark:divide-neutral-700 admin-dark:bg-neutral-800 [&>*:not(:first-child)]:pt-6">
       <InstallCard />
       <PushCard />
-    </div>
+    </section>
   );
 }
 
@@ -99,11 +99,6 @@ export default function AccountPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <h1 className="text-2xl font-bold">{t('accountPage.title')}</h1>
-        <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('accountPage.subtitle')}</p>
-      </div>
-
       <AccountSettings user={user} />
 
       {/* Clients have no jobs */}
@@ -114,69 +109,72 @@ export default function AccountPage() {
 
       {error && <ErrorMessage error={error} />}
 
-      <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <h2 className="text-lg font-bold">{t('settings.theme')}</h2>
-        <p className="mb-5 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('settings.themeHelp')}</p>
+      {/* How the webapp looks for you: the theme, then light or dark */}
+      <section className="flex flex-col gap-6 divide-y divide-neutral-200 rounded-card bg-white p-6 shadow-sm admin-dark:divide-neutral-700 admin-dark:bg-neutral-800">
+        <div>
+          <h2 className="text-lg font-bold">{t('settings.theme')}</h2>
+          <p className="mb-5 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('settings.themeHelp')}</p>
 
-        <div role="radiogroup" aria-label={t('settings.theme')} className="grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]">
-          {THEMES.map((theme) => {
-            const active = theme.id === currentTheme;
+          <div role="radiogroup" aria-label={t('settings.theme')} className="grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]">
+            {THEMES.map((theme) => {
+              const active = theme.id === currentTheme;
 
-            return (
-              <button
-                key={theme.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => save('theme', theme.id, currentTheme, applyTheme)}
-                disabled={Boolean(saving)}
-                className={`flex flex-col gap-3 p-3 ${optionClass(active)}`}
-              >
-                <ThemePreview theme={theme} />
-                <span className="flex items-center justify-between gap-2">
-                  <span>
-                    <span className="block font-semibold">{t(`settings.themes.${theme.id}.name`)}</span>
-                    <span className="block text-sm text-neutral-500 admin-dark:text-neutral-400">{t(`settings.themes.${theme.id}.description`)}</span>
+              return (
+                <button
+                  key={theme.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => save('theme', theme.id, currentTheme, applyTheme)}
+                  disabled={Boolean(saving)}
+                  className={`flex flex-col gap-3 p-3 ${optionClass(active)}`}
+                >
+                  <ThemePreview theme={theme} />
+                  <span className="flex items-center justify-between gap-2">
+                    <span>
+                      <span className="block font-semibold">{t(`settings.themes.${theme.id}.name`)}</span>
+                      <span className="block text-sm text-neutral-500 admin-dark:text-neutral-400">{t(`settings.themes.${theme.id}.description`)}</span>
+                    </span>
+                    {active && <CheckBadge />}
+                  </span>
+                  {saving === `theme:${theme.id}` && <span className="text-xs text-neutral-500 admin-dark:text-neutral-400">{t('settings.saving')}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="pt-6">
+          <h2 className="text-lg font-bold">{t('settings.mode')}</h2>
+          <p className="mb-5 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('settings.modeHelp')}</p>
+
+          <div role="radiogroup" aria-label={t('settings.mode')} className="grid gap-4 sm:grid-cols-3">
+            {MODES.map((mode) => {
+              const active = mode === currentMode;
+              const Icon = MODE_ICONS[mode];
+
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => save('colorMode', mode, currentMode, applyMode)}
+                  disabled={Boolean(saving)}
+                  className={`flex items-center justify-between gap-3 px-4 py-3 ${optionClass(active)}`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon className="size-5 text-neutral-500 admin-dark:text-neutral-400" />
+                    <span>
+                      <span className="block font-semibold">{t(`settings.modes.${mode}.name`)}</span>
+                      <span className="block text-sm text-neutral-500 admin-dark:text-neutral-400">{t(`settings.modes.${mode}.description`)}</span>
+                    </span>
                   </span>
                   {active && <CheckBadge />}
-                </span>
-                {saving === `theme:${theme.id}` && <span className="text-xs text-neutral-500 admin-dark:text-neutral-400">{t('settings.saving')}</span>}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-        <h2 className="text-lg font-bold">{t('settings.mode')}</h2>
-        <p className="mb-5 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('settings.modeHelp')}</p>
-
-        <div role="radiogroup" aria-label={t('settings.mode')} className="grid gap-4 sm:grid-cols-3">
-          {MODES.map((mode) => {
-            const active = mode === currentMode;
-            const Icon = MODE_ICONS[mode];
-
-            return (
-              <button
-                key={mode}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => save('colorMode', mode, currentMode, applyMode)}
-                disabled={Boolean(saving)}
-                className={`flex items-center justify-between gap-3 px-4 py-3 ${optionClass(active)}`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className="size-5 text-neutral-500 admin-dark:text-neutral-400" />
-                  <span>
-                    <span className="block font-semibold">{t(`settings.modes.${mode}.name`)}</span>
-                    <span className="block text-sm text-neutral-500 admin-dark:text-neutral-400">{t(`settings.modes.${mode}.description`)}</span>
-                  </span>
-                </span>
-                {active && <CheckBadge />}
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
     </div>

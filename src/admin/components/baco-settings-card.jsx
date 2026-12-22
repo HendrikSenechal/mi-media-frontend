@@ -8,11 +8,10 @@ import { invalidProps, isAmount, useFieldErrors } from '../validation.js';
 import ErrorMessage from './error-message.jsx';
 import Field from './field.jsx';
 import Loader from './loader.jsx';
+import Select from './select.jsx';
 
 const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
-const selectClass =
-  'w-full cursor-pointer rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-white admin-dark:bg-neutral-800 px-3 py-2 outline-none transition focus:border-gold-300';
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
@@ -57,11 +56,7 @@ function SettingsForm({ settings }) {
     <form onSubmit={save} noValidate className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="baco-reset-hour" label={t('baco.resetHour')} hint={t('baco.resetHourHint')}>
-          <select id="baco-reset-hour" value={values.resetHour} onChange={set('resetHour')} disabled={busy} className={selectClass}>
-            {HOURS.map((hour) => (
-              <option key={hour} value={hour}>{`${String(hour).padStart(2, '0')}:00`}</option>
-            ))}
-          </select>
+          <Select id="baco-reset-hour" value={values.resetHour} onChange={(value) => set('resetHour')({ target: { value } })} disabled={busy} options={HOURS.map((hour) => ({ value: hour, label: `${String(hour).padStart(2, '0')}:00` }))} />
         </Field>
         <Field id="baco-price" label={t('baco.price')} hint={t('baco.priceHint')} error={errors.price}>
           <div className="relative">
