@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Car, LoaderCircle, MapPinOff } from 'lucide-react';
+import { MapPinOff } from 'lucide-react';
 import GoogleMap, { Marker } from './google-map.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { pointOf, themeColour, useRoute } from '../google-maps.js';
-import { formatDrive, formatKm, formatMoney, travelCost } from '../commissions.js';
 
 // A round marker with the person's first letter, in their colour
 function initialPin(name, colour) {
@@ -14,10 +13,21 @@ function initialPin(name, colour) {
   return pin;
 }
 
-// One person's way there: their line on the map and their start, and a row
-// below the map. `onPath` hands the line up, to fit the map around them all.
+// Someone without a way there on the map, and why
+function NoRoute({ name, children }) {
+  return (
+    <li className="flex items-center gap-2 text-sm text-neutral-500 admin-dark:text-neutral-400">
+      <MapPinOff className="size-3.5 shrink-0" />
+      <span className="min-w-0 flex-1 truncate">{name}</span>
+      <span className="shrink-0">{children}</span>
+    </li>
+  );
+}
+
+// One person's way there: their line on the map and their start; below the
+// map only when no route was found. `onPath` hands the line up, to fit the map around them all.
 function Traveller({ map, traveller, destination, onPath }) {
-  const { t, i18n } = useTranslation(ADMIN_NS);
+  const { t } = useTranslation(ADMIN_NS);
   const { route, failed } = useRoute(traveller.from, destination);
   const [pin] = useState(() => initialPin(traveller.name, traveller.colour));
 
@@ -31,34 +41,18 @@ function Traveller({ map, traveller, destination, onPath }) {
     };
   }, [map, route, traveller.colour, traveller.id, onPath]);
 
-  const km = route ? Math.round(route.meters / 100) / 10 : null;
   return (
-    <li className="flex items-center gap-2 text-sm">
-      <span className="size-2.5 shrink-0 rounded-full" style={{ background: traveller.colour }} />
-      <span className="min-w-0 flex-1 truncate font-medium">{traveller.name}</span>
+    <>
       <Marker map={map} position={pointOf(traveller.from)} content={pin} title={traveller.name} zIndex={500} />
-      {route ? (
-        <span className="shrink-0 text-neutral-500 admin-dark:text-neutral-400">
-          {formatKm(km, i18n.language)} · {formatDrive(route.seconds)}
-          {traveller.kmRate !== null && traveller.kmRate !== undefined && (
-            <span className="ml-1 font-medium text-neutral-700 admin-dark:text-neutral-200">
-              · {t('maps.travelCost', { amount: formatMoney(travelCost(km, traveller.kmRate, traveller.trips ?? 1), i18n.language) })}
-            </span>
-          )}
-        </span>
-      ) : failed ? (
-        <span className="shrink-0 text-neutral-500 admin-dark:text-neutral-400">{t('maps.noRoute')}</span>
-      ) : (
-        <LoaderCircle className="size-4 shrink-0 animate-spin text-neutral-400" />
-      )}
-    </li>
+      {failed && <NoRoute name={traveller.name}>{t('maps.noRoute')}</NoRoute>}
+    </>
   );
 }
 
 /**
  * The place of a commission on a Google map, with the way there of each
  * person on it from their own address. `travellers`: { id, name, colour,
- * from, kmRate, trips (days they drive there) }; `missing`: names of those without an address.
+ * from }; `missing`: names of those without an address.
  */
 export default function RouteMap({ destination, travellers = [], missing = [], className = '' }) {
   const { t } = useTranslation(ADMIN_NS);
@@ -83,26 +77,14 @@ export default function RouteMap({ destination, travellers = [], missing = [], c
         <GoogleMap center={at} zoom={14} options={{ gestureHandling: 'cooperative' }} onReady={setMap} className="absolute inset-0" />
         <Marker map={map} position={at} title={destination.name} zIndex={1000} pin={{ background: themeColour('gold-300', '#c9a24a'), borderColor: '#ffffff', glyphColor: '#ffffff' }} />
       </div>
-      {(travellers.length > 0 || missing.length > 0) && (
-        <div>
-          <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-neutral-500 admin-dark:text-neutral-400">
-            <Car className="size-3.5" />
-            {t('maps.routesTitle')}
-          </p>
-          <ul className="space-y-1">
-            {travellers.map((traveller) => (
-              <Traveller key={traveller.id} map={map} traveller={traveller} destination={destination} onPath={onPath} />
-            ))}
-            {missing.map((name) => (
-              <li key={name} className="flex items-center gap-2 text-sm text-neutral-500 admin-dark:text-neutral-400">
-                <MapPinOff className="size-3.5 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">{name}</span>
-                <span className="shrink-0">{t('maps.noAddress')}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <ul className="space-y-1 empty:hidden">
+        {travellers.map((traveller) => (
+          <Traveller key={traveller.id} map={map} traveller={traveller} destination={destination} onPath={onPath} />
+        ))}
+        {missing.map((name) => (
+          <NoRoute key={name} name={name}>{t('maps.noAddress')}</NoRoute>
+        ))}
+      </ul>
     </div>
   );
 }

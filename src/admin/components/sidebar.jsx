@@ -19,8 +19,8 @@ import SnapLogo from './snap-logo.jsx';
 // 'commissions' and 'social' their list and calendar, 'followUp' its pages.
 // `allow`: only shown to the roles it lets in (admin/roles.js).
 // `badge`: shows a count: 'requests' the new website requests, 'jobs' your
-// jobs waiting for your answer, 'followUp' the late deliveries and double
-// bookings, 'notifications' the unread notifications.
+// jobs waiting for your answer, 'followUp' the fees to pay, late
+// deliveries and double bookings, 'notifications' the unread notifications.
 const groups = [
   {
     key: 'start',
@@ -251,7 +251,7 @@ function FollowUpNavItem(props) {
   const { counts } = props.badge;
   const items = [
     // What people are paid: administrators and managers
-    canAssign(user?.role) && { page: 'vergoedingen', label: t('nav.fees') },
+    canAssign(user?.role) && { page: 'vergoedingen', label: t('nav.fees'), count: counts.fees },
     { page: 'dubbele-boekingen', label: t('doubleBookings.title'), count: counts.doubleBookings },
     { page: 'leveringen', label: t('deliveries.title'), count: counts.deliveries },
     { page: 'facturen', label: t('overdueInvoices.title') },
@@ -275,15 +275,17 @@ export function NavItems({ collapsed = false, onNavigate }) {
   // Your jobs waiting for your answer
   const { data: myJobs } = useSWR(isTeam(user?.role) ? 'my-assignments' : null, api.getAll, { refreshInterval: 60_000 });
   const waitingJobs = myJobs?.filter((job) => job.response === 'pending').length ?? 0;
-  // What needs attention: late deliveries and double bookings
+  // What needs attention: fees to pay, late deliveries and double bookings
   const followsUp = canEditSite(user?.role);
   const { data: lateDeliveries } = useSWR(followsUp ? 'commissions/deliveries?within=0' : null, api.getAll, { refreshInterval: 60_000 });
   const { data: doubleBookings } = useSWR(followsUp ? 'commissions/double-bookings' : null, api.getAll, { refreshInterval: 60_000 });
+  const { data: owed } = useSWR(canAssign(user?.role) ? 'commissions/fees' : null, api.getById, { refreshInterval: 60_000 });
   const followUps = {
+    fees: owed?.items.flatMap((person) => person.jobs).filter((job) => job.due).length ?? 0,
     deliveries: lateDeliveries?.filter((item) => item.daysLeft < 0).length ?? 0,
     doubleBookings: doubleBookings?.length ?? 0,
   };
-  const attention = followUps.deliveries + followUps.doubleBookings;
+  const attention = followUps.fees + followUps.deliveries + followUps.doubleBookings;
   const badges = {
     jobs: { count: waitingJobs, label: t('myJobs.waitingCount', { count: waitingJobs }) },
     requests: { count: newRequests, label: t('requests.newCount', { count: newRequests }) },

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { AlertTriangle, Ban, Building2, Check, ChevronsRight, Inbox, Lock, MapPin, Package, Pencil, Plus, UserX } from 'lucide-react';
+import { AlertTriangle, Ban, Building2, ChevronsRight, Inbox, Lock, MapPin, Package, Pencil, Plus, User, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
@@ -32,16 +32,17 @@ import {
   stepsOf,
   URGENCY_CLASSES,
   resultOf,
-  tripsOf,
 } from '../commissions.js';
 import { useFieldErrors } from '../validation.js';
-import { BLUE, GREEN_TEXT } from '../tones.js';
+import { GREEN_TEXT } from '../tones.js';
 
 // Leaflet only loads with this screen
 const RouteMap = lazy(() => import('../components/route-map.jsx'));
 
 const secondaryClass =
   'flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10 disabled:opacity-60';
+// The same, round with only an icon
+const iconClass = `${secondaryClass} size-8.5 shrink-0 justify-center p-0!`;
 const linkClass = 'text-gold-200 underline-offset-2 hover:underline';
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients', 'fiscal-years'].some((prefix) => key.startsWith(prefix));
 
@@ -51,12 +52,10 @@ function Badge({ status, children }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(status)}`}>{children}</span>;
 }
 
-// An assignment's employee and price: the theme's colour and teal when set, amber while missing
-const PILL_PRICE = BLUE;
 // The kind of work: outlined, so it doesn't read as a status
 const PILL_CATEGORY = 'border border-neutral-200 text-neutral-700 admin-dark:border-neutral-600 admin-dark:text-neutral-200';
+// Something that still has to be filled in
 const PILL_MISSING = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
-// What the one doing it gets: outlined while open, green once paid
 
 function Pill({ className, children }) {
   return <span className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
@@ -65,9 +64,25 @@ function Pill({ className, children }) {
 function Row({ label, children }) {
   if (!children) return null;
   return (
-    <div className="grid gap-1 py-2.5 sm:grid-cols-[9rem_minmax(0,1fr)]">
+    <div className="py-2.5">
       <dt className="text-sm text-neutral-500 admin-dark:text-neutral-400">{label}</dt>
-      <dd className="min-w-0 break-words">{children}</dd>
+      <dd className="mt-0.5 min-w-0 break-words">{children}</dd>
+    </div>
+  );
+}
+
+// An amount or its payment: the label left, what it is right; below it how
+// it adds up (`sum`) and a note
+function MoneyRow({ label, sum, note, children }) {
+  if (!children) return null;
+  return (
+    <div className="py-2.5">
+      <div className="flex items-center justify-between gap-3">
+        <dt className="text-sm text-neutral-500 admin-dark:text-neutral-400">{label}</dt>
+        <dd className="min-w-0 text-right break-words tabular-nums">{children}</dd>
+      </div>
+      {sum && <p className="text-right text-xs whitespace-nowrap text-neutral-500 tabular-nums admin-dark:text-neutral-400">{sum}</p>}
+      {note && <p className="text-xs text-amber-700 admin-dark:text-amber-300">{note}</p>}
     </div>
   );
 }
@@ -92,21 +107,43 @@ function gradientAt(point) {
 }
 
 /**
+ * When each step up to the current one was reached. One that was skipped
+ * (from planned straight to edited) was behind it when the next one was
+ * reached; being shot is over with its last day at the latest.
+ */
+function stepDates(assignment, steps, current) {
+  // The last time each was reached (a step can come back after a correction)
+  const reached = Object.fromEntries(assignment.steps.map((s) => [s.step, s.reachedAt]));
+  const dates = {};
+  let next = null;
+  for (let i = current; i >= 0; i--) {
+    let date = reached[steps[i]] ?? next;
+    if (steps[i] === 'shot' && !reached.shot) {
+      const end = assignment.periods.map((p) => p.endAt).sort((a, b) => new Date(a) - new Date(b)).at(-1);
+      if (end && date && new Date(end) < new Date(date)) date = end;
+    }
+    dates[steps[i]] = date;
+    next = date;
+  }
+  return dates;
+}
+
+/**
  * The assignment's track and trace: its production steps in a row, those
- * behind it filled, with when each was reached.
+ * behind it filled, each with when it was reached. In a narrow card (a phone)
+ * below each other, as their names don't fit side by side.
  */
 function Tracking({ assignment }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const steps = stepsOf(assignment.type);
   const current = steps.indexOf(assignment.status);
-  // The last time each step was reached (a step can come back after a correction)
-  const reached = Object.fromEntries(assignment.steps.map((s) => [s.step, s.reachedAt]));
 
   if (assignment.status === 'cancelled') {
+    const cancelledAt = assignment.steps.findLast((s) => s.step === 'cancelled')?.reachedAt;
     return (
       <p className="flex items-center gap-2 text-sm text-red-700 admin-dark:text-red-300">
         <Ban className="size-4" />
-        {reached.cancelled ? t('commissions.cancelledOn', { date: reachedLabel(reached.cancelled, i18n.language) }) : t('commissions.assignmentStatuses.cancelled')}
+        {cancelledAt ? t('commissions.cancelledOn', { date: reachedLabel(cancelledAt, i18n.language) }) : t('commissions.assignmentStatuses.cancelled')}
       </p>
     );
   }
@@ -114,28 +151,35 @@ function Tracking({ assignment }) {
   // The line runs from the first step's centre to the last; its reached part
   // is the theme's gradient, from the first step to the current one
   const column = 100 / steps.length;
+  const dates = stepDates(assignment, steps, current);
+  const colourOf = (i) => gradientAt(current ? i / current : 0);
 
   return (
-    <ol className="relative grid gap-y-3" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label={t('commissions.tracking')}>
-      <span className="absolute top-3 h-0.5 -translate-y-1/2 bg-neutral-200 admin-dark:bg-neutral-700" style={{ left: `${column / 2}%`, right: `${column / 2}%` }} />
-      {current > 0 && <span className="absolute top-3 h-0.5 -translate-y-1/2 bg-gold-gradient" style={{ left: `${column / 2}%`, width: `${current * column}%` }} />}
+    <ol className="relative grid gap-y-2 @[26rem]:grid-cols-(--steps)" style={{ '--steps': `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label={t('commissions.tracking')}>
+      <span className="absolute top-1.5 hidden h-0.5 -translate-y-1/2 bg-neutral-200 @[26rem]:block admin-dark:bg-neutral-700" style={{ left: `${column / 2}%`, right: `${column / 2}%` }} />
+      {current > 0 && <span className="absolute top-1.5 hidden h-0.5 -translate-y-1/2 bg-gold-gradient @[26rem]:block" style={{ left: `${column / 2}%`, width: `${current * column}%` }} />}
       {steps.map((step, i) => {
         const done = i <= current;
         return (
-          <li key={step} className="relative flex flex-col items-center gap-1.5 text-center" aria-current={i === current ? 'step' : undefined}>
+          <li key={step} className="relative flex items-center gap-2.5 @[26rem]:flex-col @[26rem]:gap-1 @[26rem]:text-center" aria-current={i === current ? 'step' : undefined}>
+            {/* Below each other: the line down to the next step */}
+            {i < steps.length - 1 && (
+              <span
+                className="absolute top-1/2 left-1.5 h-[calc(100%+0.5rem)] w-0.5 -translate-x-1/2 bg-neutral-200 @[26rem]:hidden admin-dark:bg-neutral-700"
+                style={i < current ? { background: `linear-gradient(${colourOf(i)}, ${colourOf(i + 1)})` } : undefined}
+              />
+            )}
             <span
               // Above the line; a reached step in the gradient's colour at its place
-              className={`relative z-10 flex size-6 items-center justify-center rounded-full ${
-                done ? 'text-(color:--admin-on-accent)' : 'border-2 border-neutral-200 bg-white admin-dark:border-neutral-700 admin-dark:bg-neutral-800'
-              } ${i === current ? 'ring-4 ring-gold-300/25' : ''}`}
-              style={done ? { backgroundColor: gradientAt(current ? i / current : 0) } : undefined}
-            >
-              {done && <Check className="size-3.5" strokeWidth={3} />}
-            </span>
-            <span className={`text-xs ${i === current ? 'font-bold' : done ? 'font-medium' : 'text-neutral-500 admin-dark:text-neutral-400'}`}>
+              className={`relative z-10 size-3 shrink-0 rounded-full ${
+                done ? '' : 'border-2 border-neutral-200 bg-white admin-dark:border-neutral-700 admin-dark:bg-neutral-800'
+              } ${i === current ? 'ring-3 ring-gold-300/25' : ''}`}
+              style={done ? { backgroundColor: colourOf(i) } : undefined}
+            />
+            <span className={`text-xs @[26rem]:text-[11px] @[26rem]:tracking-tight @lg:text-xs @lg:tracking-normal ${i === current ? 'font-bold' : done ? 'font-medium' : 'text-neutral-500 admin-dark:text-neutral-400'}`}>
               {t(`commissions.assignmentStatuses.${step}`)}
             </span>
-            {done && reached[step] && <span className="text-[11px] text-neutral-500 admin-dark:text-neutral-400">{reachedLabel(reached[step], i18n.language)}</span>}
+            {dates[step] && <span className="ml-auto text-[11px] text-neutral-500 @[26rem]:-mt-1 whitespace-nowrap @[26rem]:ml-0 @[26rem]:text-[10.5px] @[26rem]:leading-4 @[26rem]:tracking-tight @lg:text-[11px] @lg:tracking-normal admin-dark:text-neutral-400">{reachedLabel(dates[step], i18n.language)}</span>}
           </li>
         );
       })}
@@ -177,13 +221,17 @@ function Conflicts({ assignment }) {
 function Delivery({ assignment }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   if (!assignment.deliveryDue) return null;
+  const date = formatDate(assignment.deliveryDue, i18n.language);
   const daysLeft = assignment.deliveryDue ? daysUntil(assignment.deliveryDue) : null;
   const urgency = assignment.deliveryDue ? deliveryUrgency(daysLeft, assignment.status) : 'planned';
 
   return (
     <p className="flex flex-wrap items-center gap-2 text-sm">
-      <Package className="size-4 shrink-0 text-neutral-500 admin-dark:text-neutral-400" />
-      {assignment.deliveryDue && <span className="font-medium">{t('commissions.deliverBy', { date: formatDate(assignment.deliveryDue, i18n.language) })}</span>}
+      {/* The icon says it's the delivery; in words on hover and for screen readers */}
+      <span className="flex items-center gap-2 font-medium" title={t('commissions.deliverBy', { date })}>
+        <Package className="size-4 shrink-0 text-neutral-500 admin-dark:text-neutral-400" role="img" aria-label={t('commissions.fields.deliveryDue')} />
+        {date}
+      </span>
       {assignment.deliveryDue && urgency !== 'done' && (
         <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${URGENCY_CLASSES[urgency]}`}>{t(`deliveries.daysLeft.${daysLeft < 0 ? 'late' : daysLeft === 0 ? 'today' : 'left'}`, { count: Math.abs(daysLeft) })}</span>
       )}
@@ -191,74 +239,133 @@ function Delivery({ assignment }) {
   );
 }
 
+/**
+ * What a job costs the client, what goes to the employee (mileage included)
+ * and what's left, counted as in the commission's own totals: of what's
+ * cancelled or declined a fee counts only when it was paid. Without one, a
+ * lost commission's job shows just its price. What's missing says so.
+ */
+function JobMoney({ assignment, commission, unpaid }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  // In one piece: the column is narrow
+  const money = (amount) => <span className="whitespace-nowrap">{formatMoney(amount, i18n.language)}</span>;
+  const { fee, travelFee, employee, feePaidAt } = assignment;
+  const off = ['cancelled', 'declined'].includes(commission.status);
+  const counts = (assignment.status !== 'cancelled' && !off) || Boolean(feePaidAt);
+  const lost = off && !commission.paidAt;
+  const amount = lost && counts ? 0 : assignment.amount;
+  const fees = counts ? (fee ?? 0) + (travelFee ?? 0) : 0;
+  const noFee = counts && Boolean(employee) && fee === null && !unpaid;
+  const profit = amount === null ? null : Math.round((amount - fees) * 100) / 100;
+  const missing = (text) => <span className="whitespace-nowrap text-amber-700 admin-dark:text-amber-300">{text}</span>;
+
+  return (
+    <dl className="divide-y divide-neutral-100 text-sm admin-dark:divide-neutral-700 [&>*]:py-1.5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0 [&_dt]:whitespace-nowrap">
+      <MoneyRow label={t('commissions.fields.revenue')}>{amount === null ? missing(t('commissions.notSet')) : money(amount)}</MoneyRow>
+      {(!lost || counts) && (
+        <>
+          <MoneyRow label={t('commissions.fields.totalFee')} sum={counts && fee > 0 && travelFee > 0 && <>{money(fee)} + {money(travelFee)}</>}>
+            {noFee && !fees ? missing(t('commissions.notSet')) : money(fees)}
+          </MoneyRow>
+          <MoneyRow label={t('commissions.fields.jobProfit')}>
+            {profit === null ? '—' : <span className={`font-semibold ${profit < 0 ? 'text-red-700 admin-dark:text-red-300' : GREEN_TEXT}`}>{money(profit)}</span>}
+          </MoneyRow>
+        </>
+      )}
+    </dl>
+  );
+}
+
 // One assignment: what, who, price, its track and trace (its step) and its days
-function AssignmentCard({ assignment, commission, onStep, busy }) {
+function AssignmentCard({ assignment, commission, employees, onStep, busy }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const TypeIcon = ASSIGNMENT_TYPE_ICONS[assignment.type];
   const steps = stepsOf(assignment.type);
+  // Until it's shot: whether they can come; from then on: how far it is (a
+  // job goes to 'shot' by itself once its last day is over)
+  const planned = assignment.status === 'planned';
   const next = assignment.status === 'cancelled' ? null : steps[steps.indexOf(assignment.status) + 1];
 
   return (
     <article className="@container rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+      {/* The buttons stay beside the title */}
+      <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-h-8.5 flex-wrap items-center gap-2">
             <h3 className="flex min-w-0 items-center gap-2 text-lg font-bold">
               <TypeIcon className="size-5 shrink-0" aria-label={t(`commissions.assignmentTypes.${assignment.type}`)} role="img" />
               <span className="break-words">{assignment.title}</span>
             </h3>
-            {/* Who it is and their answer: in the card above the tracker */}
             {!assignment.employee && (
               <Pill className={PILL_MISSING}>
                 <UserX className="size-3" />
                 {t('commissions.noEmployee')}
               </Pill>
             )}
-            {assignment.amount !== null ? (
-              <Pill className={PILL_PRICE}>{formatMoney(assignment.amount, i18n.language)}</Pill>
-            ) : (
-              <Pill className={PILL_MISSING}>{t('commissions.noPrice')}</Pill>
-            )}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 gap-2">
           {next && (
-            <button type="button" onClick={() => onStep(assignment, next)} disabled={busy} className={secondaryClass}>
+            <button
+              type="button"
+              onClick={() => onStep(assignment, next)}
+              disabled={busy}
+              aria-label={t('commissions.nextStep', { step: t(`commissions.assignmentStatuses.${next}`) })}
+              title={t('commissions.nextStep', { step: t(`commissions.assignmentStatuses.${next}`) })}
+              className={iconClass}
+            >
               <ChevronsRight className="size-4" />
-              {t('commissions.nextStep', { step: t(`commissions.assignmentStatuses.${next}`) })}
             </button>
           )}
-          <Link to={adminPath(`/commissies/${commission.id}/opdrachten/${assignment.id}/bewerken`)} className={secondaryClass}>
+          <Link
+            to={adminPath(`/commissies/${commission.id}/opdrachten/${assignment.id}/bewerken`)}
+            aria-label={t('clients.edit')}
+            title={t('clients.edit')}
+            className={iconClass}
+          >
             <Pencil className="size-4" />
-            {t('clients.edit')}
           </Link>
         </div>
       </div>
 
       <Conflicts assignment={assignment} />
 
-      {/* What it is and when, beside how far it is (stacked when the card is narrow) */}
+      {/* What it is and when, beside the answer or how far it is (stacked when the card is narrow) */}
       <div className="grid gap-5 @3xl:grid-cols-2 @3xl:items-start">
         {/* When, delivery and description, split by lines as in the details above */}
         <div className="divide-y divide-neutral-100 admin-dark:divide-neutral-700 [&>*]:py-2.5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
-          <ul className="flex flex-col gap-1">
-            {assignment.periods.map((period) => (
-              <li key={period.id} className="text-sm font-medium">
-                {formatPeriod(period, i18n.language)}
-              </li>
-            ))}
-          </ul>
-          {assignment.deliveryDue && <Delivery assignment={assignment} />}
+          {/* When and who, beside its money when there's room */}
+          <div className="grid gap-x-6 gap-y-2.5 @[25rem]:grid-cols-[minmax(0,1fr)_12.5rem] @lg:grid-cols-[minmax(0,1fr)_13rem]">
+            <div className="divide-y divide-neutral-100 admin-dark:divide-neutral-700 [&>*]:py-2.5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+              <ul className="flex flex-col gap-1">
+                {assignment.periods.map((period) => (
+                  <li key={period.id} className="text-sm font-medium">
+                    {formatPeriod(period, i18n.language)}
+                  </li>
+                ))}
+              </ul>
+              {assignment.deliveryDue && <Delivery assignment={assignment} />}
+              {assignment.employee && (
+                <p className="flex items-center gap-2 text-sm font-medium">
+                  <User className="size-4 shrink-0 text-neutral-500 admin-dark:text-neutral-400" />
+                  {`${assignment.employee.name} ${assignment.employee.lastname ?? ''}`.trim()}
+                </p>
+              )}
+            </div>
+            <div className="border-t border-neutral-100 pt-2.5 @[25rem]:border-0 @[25rem]:pt-0 admin-dark:border-neutral-700">
+              <JobMoney assignment={assignment} commission={commission} unpaid={employees?.find((e) => e.id === assignment.employee?.id)?.unpaid} />
+            </div>
+          </div>
           {assignment.description && <p className="whitespace-pre-line text-sm leading-relaxed text-neutral-600 admin-dark:text-neutral-300">{assignment.description}</p>}
         </div>
-        <div className="flex flex-col gap-3">
-          {/* Whether the one on it said yes, no or nothing yet, above how far it is */}
+        {planned ? (
           <AnswerCard saved={assignment} employeeId={assignment.employee?.id ?? ''} employees={assignment.employee ? [assignment.employee] : []} />
-          <div className="rounded-item bg-neutral-50 px-4 py-4 admin-dark:bg-neutral-900/50">
+        ) : (
+          <div className="rounded-item bg-neutral-50 px-3 py-2.5 @[26rem]:px-1 @lg:px-3 admin-dark:bg-neutral-900/50">
             <Tracking assignment={assignment} />
           </div>
-        </div>
+        )}
       </div>
     </article>
   );
@@ -342,9 +449,7 @@ function travellersOf(commission, employees) {
     if (!option?.travel) continue;
     const name = `${employee.name} ${employee.lastname}`;
     if (hasPoint(option.travel)) {
-      // All their jobs here together: two on one day is one trip
-      const trips = tripsOf(commission.assignments.filter((a) => a.employee?.id === employee.id && a.status !== 'cancelled'));
-      travellers.push({ id: employee.id, name, colour: photographerHex(employees, employee.id), from: option.travel, kmRate: option.unpaid ? null : option.travel.kmRate, trips });
+      travellers.push({ id: employee.id, name, colour: photographerHex(employees, employee.id), from: option.travel });
     } else {
       missing.push(name);
     }
@@ -387,6 +492,8 @@ export default function CommissionPage() {
   const date = (value) => new Date(value).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long', year: 'numeric' });
   const money = (amount) => formatMoney(amount, i18n.language);
   const result = resultOf(commission, employees);
+  // Without any of these only its money is shown (a map comes with a location)
+  const hasInfo = Boolean(commission.description || commission.location || commission.requestId);
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -420,54 +527,57 @@ export default function CommissionPage() {
           </div>
         </div>
 
-        {/* The details beside the map of the place (when it has one) */}
-        <div className={`grid gap-6 ${hasPoint(commission.location) ? 'lg:grid-cols-2' : ''}`}>
-          <div className="min-w-0">
-            <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">
-              <Row label={t('commissions.fields.description')}>{commission.description && <span className="whitespace-pre-line">{commission.description}</span>}</Row>
-              <Row label={t('commissions.fields.location')}>
-                {commission.location && (
-                  <span className="flex items-start gap-1.5"><MapPin className="mt-1 size-3.5 shrink-0 text-neutral-400" />{formatLocation(commission.location)}</span>
-                )}
-              </Row>
-              {!result.none && (
-                <>
-                  <Row label={t('commissions.fields.revenue')}>{money(result.revenue)}</Row>
-                  <Row label={t('commissions.fields.totalFees')}>
-                    {money(result.fees)}
-                    {result.travel > 0 && <span className="ml-2 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('commissions.feesTravel', { amount: money(result.travel) })}</span>}
-                    {result.open > 0 && <span className="block text-xs text-amber-700 admin-dark:text-amber-300">{t('commissions.feesOpen', { count: result.open })}</span>}
-                  </Row>
-                  <Row label={t('commissions.fields.profit')}>
-                    <span className={`font-semibold ${result.profit < 0 ? 'text-red-700 admin-dark:text-red-300' : GREEN_TEXT}`}>{money(result.profit)}</span>
-                  </Row>
-                </>
-              )}
-              <Row label={t('commissions.fields.invoiceNumber')}>{commission.invoiceNumber}</Row>
-              <Row label={t('commissions.fields.payment')}>
-                <Badge status={{ open: 'offer', invoiced: 'shot', paid: 'done' }[paymentOf(commission)]}>
-                  {t(`commissions.payments.${paymentOf(commission)}`, { date: date(commission.paidAt ?? commission.invoicedAt ?? Date.now()) })}
-                </Badge>
-              </Row>
-              <Row label={t('commissions.request')}>
-                {commission.requestId && (
-                  <Link to={adminPath(`/aanvragen/${commission.requestId}`)} className={`inline-flex items-center gap-1.5 ${linkClass}`}>
-                    <Inbox className="size-3.5" />
-                    {t('commissions.viewRequest')}
-                  </Link>
-                )}
-              </Row>
-            </dl>
-            {commission.createdBy && (
-              <p className="mt-4 text-xs text-neutral-500 admin-dark:text-neutral-400">
-                {t('clients.createdBy', { name: commission.createdBy.name, date: date(commission.createdAt.replace(' ', 'T') + 'Z') })}
-              </p>
+        {/* What and where, its money (narrower) and the map of the place (when it
+            has one); the map goes below when there's no room for three */}
+        <div className={`grid gap-x-8 gap-y-6 ${hasInfo ? 'md:grid-cols-[minmax(0,1fr)_17rem]' : 'md:max-w-68'} ${hasPoint(commission.location) ? 'xl:grid-cols-[minmax(0,1fr)_17rem_minmax(0,1fr)]' : ''}`}>
+          {hasInfo && (
+            <div className="min-w-0">
+              <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700 [&>*:first-child]:pt-0">
+                <Row label={t('commissions.fields.description')}>{commission.description && <span className="whitespace-pre-line">{commission.description}</span>}</Row>
+                <Row label={t('commissions.fields.location')}>
+                  {commission.location && (
+                    <span className="flex items-start gap-1.5"><MapPin className="mt-1 size-3.5 shrink-0 text-neutral-400" />{formatLocation(commission.location)}</span>
+                  )}
+                </Row>
+                <Row label={t('commissions.request')}>
+                  {commission.requestId && (
+                    <Link to={adminPath(`/aanvragen/${commission.requestId}`)} className={`inline-flex items-center gap-1.5 ${linkClass}`}>
+                      <Inbox className="size-3.5" />
+                      {t('commissions.viewRequest')}
+                    </Link>
+                  )}
+                </Row>
+              </dl>
+              {/* Left out for now: who added it and when (clients.createdBy, from
+                commission.createdBy and createdAt) */}
+            </div>
+          )}
+          <dl className="divide-y divide-neutral-100 self-start admin-dark:divide-neutral-700 [&>*:first-child]:pt-0">
+            {!result.none && (
+              <>
+                <MoneyRow label={t('commissions.fields.revenue')}>{money(result.revenue)}</MoneyRow>
+                <MoneyRow label={t('commissions.fields.fee')} note={result.open > 0 && t('commissions.feesOpen', { count: result.open })}>
+                  {money(result.fees - result.travel)}
+                </MoneyRow>
+                <MoneyRow label={t('commissions.fields.travelFee')}>{money(result.travel)}</MoneyRow>
+                <MoneyRow label={t('commissions.fields.profit')}>
+                  <span className={`font-semibold ${result.profit < 0 ? 'text-red-700 admin-dark:text-red-300' : GREEN_TEXT}`}>{money(result.profit)}</span>
+                </MoneyRow>
+              </>
             )}
-          </div>
+            <MoneyRow label={t('commissions.fields.invoiceNumber')}>{commission.invoiceNumber}</MoneyRow>
+            <MoneyRow label={t('commissions.fields.payment')}>
+              <Badge status={{ open: 'offer', invoiced: 'shot', paid: 'done' }[paymentOf(commission)]}>
+                {t(`commissions.payments.${paymentOf(commission)}`, { date: date(commission.paidAt ?? commission.invoicedAt ?? Date.now()) })}
+              </Badge>
+            </MoneyRow>
+          </dl>
           {hasPoint(commission.location) && (
-            <Suspense fallback={<div className="h-64 animate-pulse rounded-item bg-neutral-100 admin-dark:bg-neutral-900 lg:h-full" />}>
-              <RouteMap destination={commission.location} {...travellersOf(commission, employees)} className="h-full min-h-72 w-full" />
-            </Suspense>
+            <div className="min-w-0 md:col-span-2 xl:col-span-1">
+              <Suspense fallback={<div className="h-64 animate-pulse rounded-item bg-neutral-100 admin-dark:bg-neutral-900 xl:h-full" />}>
+                <RouteMap destination={commission.location} {...travellersOf(commission, employees)} className="h-full min-h-64 w-full" />
+              </Suspense>
+            </div>
           )}
         </div>
       </section>
@@ -485,7 +595,7 @@ export default function CommissionPage() {
       {commission.assignments.length > 0 && (
         <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
           {commission.assignments.map((assignment) => (
-            <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} onStep={toStep} busy={busy} />
+            <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} employees={employees} onStep={toStep} busy={busy} />
           ))}
         </div>
       )}

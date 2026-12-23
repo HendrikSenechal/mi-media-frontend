@@ -27,7 +27,7 @@ export default function DeliveriesPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white p-6 shadow-sm admin-dark:bg-neutral-800">
+      <section className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white px-6 py-3 shadow-sm admin-dark:bg-neutral-800">
         <h1 className="text-2xl font-bold">{t('deliveries.title')}</h1>
         <div className="flex rounded-full border border-neutral-200 p-0.5 admin-dark:border-neutral-700" role="radiogroup" aria-label={t('deliveries.window')}>
           {WINDOWS.map((days) => (

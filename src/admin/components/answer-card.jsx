@@ -20,7 +20,8 @@ const ANSWER_LOOKS = {
 
 /**
  * Whether the one on the job said yes, no or nothing yet (from what's saved),
- * or what happens on saving when someone new is picked.
+ * or what happens on saving when someone new is picked. The
+ * line below the title is kept to one: cut off when it doesn't fit.
  */
 export default function AnswerCard({ saved, employeeId, employees, me, className = '' }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
@@ -50,15 +51,15 @@ export default function AnswerCard({ saved, employeeId, employees, me, className
   } else if (picked) {
     look = 'asked';
     title = t('commissions.answer.askedTitle');
-    text = t('commissions.answer.asked', { name: full(picked) });
+    text = t('commissions.answer.asked');
   } else return null;
   const { Icon } = ANSWER_LOOKS[look];
   return (
     <div role="status" className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-sm ${ANSWER_LOOKS[look].className} ${className}`}>
       <Icon className="mt-0.5 size-4 shrink-0" />
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="font-semibold">{title}</p>
-        {text && <p className="opacity-80">{text}</p>}
+        {text && <p className="w-0 min-w-full truncate text-xs leading-5 opacity-80 sm:text-sm" title={text}>{text}</p>}
       </div>
     </div>
   );

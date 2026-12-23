@@ -10,7 +10,7 @@ export default function OverdueInvoicesPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="rounded-card bg-white p-6 shadow-sm admin-dark:bg-neutral-800">
+      <section className="flex min-h-18 items-center rounded-card bg-white px-6 py-3 shadow-sm admin-dark:bg-neutral-800">
         <h1 className="text-2xl font-bold">{t('overdueInvoices.title')}</h1>
       </section>
       <p className="rounded-card bg-white px-5 py-6 text-center text-sm text-neutral-500 shadow-sm admin-dark:bg-neutral-800 admin-dark:text-neutral-400">{t('overdueInvoices.empty')}</p>

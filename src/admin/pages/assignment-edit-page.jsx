@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import Loader from '../components/loader.jsx';
 import RequestPanel from '../components/request-panel.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
+import { useLeave } from '../trail.js';
 import { useFieldErrors } from '../validation.js';
 import { dangerFilledClass } from '../buttons.js';
 import { useConfirm } from '../contexts/confirm.js';
@@ -21,7 +22,7 @@ const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'clien
 function AssignmentForm({ commission, assignment, request }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
-  const navigate = useNavigate();
+  const leave = useLeave();
   const { mutate } = useSWRConfig();
   const creating = !assignment;
   // The commission's first assignment, made from a request: its requested days
@@ -44,7 +45,7 @@ function AssignmentForm({ commission, assignment, request }) {
     try {
       await api.deleteById('commissions/assignments', { arg: assignment.id });
       allowLeave();
-      navigate(backTo, { replace: true });
+      leave.finish(backTo);
       await mutate(isAffectedKey, undefined, { revalidate: true });
     } catch (err) {
       setError(err);
@@ -63,7 +64,7 @@ function AssignmentForm({ commission, assignment, request }) {
       else await api.patch('commissions/assignments', { arg: { id: assignment.id, ...body } });
       await mutate(isAffectedKey, undefined, { revalidate: true });
       allowLeave();
-      navigate(backTo, { replace: true });
+      leave.finish(backTo);
     } catch (err) {
       setError(err);
       setSaving(false);
@@ -80,7 +81,7 @@ function AssignmentForm({ commission, assignment, request }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link to={backTo} className="rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-5 py-2 font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
+          <Link {...leave.backLink(backTo)} className="rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-5 py-2 font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10">
             {t('clients.cancel')}
           </Link>
           <button type="submit" disabled={saving} className="cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70">

@@ -918,8 +918,9 @@
       "invoiceNumber": "Invoice number",
       "travelFee": "Mileage allowance",
       "feeRate": "Hourly rate",
-      "revenue": "Revenue",
-      "totalFees": "Total fees",
+      "revenue": "Price",
+      "totalFee": "Total fee",
+      "jobProfit": "Proceeds",
       "profit": "Total proceeds"
     },
     "assignments": "Assignments",
@@ -968,7 +969,7 @@
     "noAssignmentsFromRequest": "No assignments yet. The first one starts with the days from the request.",
     "lookingUpAddress": "Looking up the address…",
     "assignmentTitleHint": "e.g. Wedding day, Congress day 1, January club night",
-    "noPrice": "No price yet",
+    "notSet": "None yet",
     "columns": {
       "dates": "Dates",
       "assignments": "Assignments"
@@ -1085,20 +1086,19 @@
       "acceptedTitle": "{{name}} is available",
       "accepted": "Confirmed on {{day}} at {{time}}.",
       "pendingTitle": "No answer yet",
-      "pending": "{{name}} got a notification and still has to confirm they are available.",
+      "pending": "{{name}} got a notification.",
       "declinedTitle": "{{name}} is not available",
-      "declined": "Said on {{day}} at {{time}} they can't make it. Pick someone else.",
-      "askedTitle": "Will be notified",
-      "asked": "{{name}} gets a notification after saving and then confirms whether they are available.",
+      "declined": "Declined on {{day}} at {{time}}.",
+      "askedTitle": "Will be notified after saving",
+      "asked": "Still has to confirm after that.",
       "selfTitle": "You are doing this job",
-      "self": "Confirmed right away: no need to wait for an answer."
+      "self": "Confirmed right away."
     },
     "feeBy": {
       "fixed": "Fixed amount",
       "hour": "By the hour"
     },
     "feeByHourTotal": "{{hours}} h = {{amount}}",
-    "feesTravel": "of which {{amount}} mileage",
     "feesOpen_one": "{{count}} job has no fee yet",
     "feesOpen_other": "{{count}} jobs have no fee yet"
   },
@@ -1311,26 +1311,20 @@
   },
   "fees": {
     "title": "Fees",
-    "help": "What we still owe the ones doing the jobs. A fee is due once the job is over or delivered. Pay through the bank and mark them as paid here.",
-    "paidAt": "Paid on",
     "due": "Due",
     "dueHint": "For jobs done or delivered",
     "open": "Open in total",
     "openHint": "Including jobs still to come",
     "empty": "No fees are open.",
-    "personTotals": "{{open}} open, {{due}} of it due",
-    "payAllDue": "Mark everything due as paid ({{amount}})",
+    "personTotals": "{{open}} open, {{due}} due",
     "lastDay": "Last day {{date}}",
     "notYet": "Not done yet",
     "markPaid": "Paid",
-    "payConfirm_one": "Mark the fee of {{amount}} to {{name}} as paid on {{date}}?",
-    "payConfirm_other": "Mark {{count}} fees, {{amount}} together, to {{name}} as paid on {{date}}?",
+    "payConfirm": "Mark the fee of {{amount}} to {{name}} as paid on {{date}}?",
     "split": "{{fee}} + {{travel}} mileage"
   },
   "maps": {
     "unavailable": "The map can't load right now.",
-    "routesTitle": "Route from their address",
-    "travelCost": "{{amount}} travel costs",
     "noRoute": "No route found",
     "noAddress": "No address yet"
   },

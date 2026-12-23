@@ -135,10 +135,10 @@ function FeeSuggestion({ values, employee, destination, onUse }) {
             </div>
           ))}
         </dl>
-        {/* The total, with filling it in right below */}
+        {/* The total, with filling it in at the far right (below it when narrow) */}
         {suggestion && (
-          <div className="flex shrink-0 flex-col gap-2 border-t border-neutral-200 pt-1.5 @md:border-t-0 @md:pt-0 admin-dark:border-neutral-700">
-            <p className="flex justify-between gap-x-4 font-semibold @md:flex-col">
+          <div className="flex shrink-0 flex-col gap-2 border-t border-neutral-200 pt-1.5 @md:grow @lg:flex-row @lg:justify-between @lg:gap-4 @md:border-t-0 @md:pt-0 admin-dark:border-neutral-700">
+            <p className="flex justify-between gap-x-4 font-semibold @md:flex-col @md:justify-start">
               <span>{t('commissions.feeSuggestion.total')}</span>
               <span className="tabular-nums">{formatMoney(suggestion.fee, lang)}</span>
             </p>
@@ -146,7 +146,7 @@ function FeeSuggestion({ values, employee, destination, onUse }) {
               type="button"
               disabled={same || routing}
               onClick={() => onUse(fees)}
-              className="cursor-pointer self-end rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold transition hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 @md:self-start admin-dark:border-neutral-600 admin-dark:hover:bg-white/10"
+              className="cursor-pointer self-end rounded-full border border-neutral-300 px-3 py-1 text-xs font-semibold transition hover:bg-neutral-100 disabled:cursor-default disabled:opacity-50 @lg:self-center admin-dark:border-neutral-600 admin-dark:hover:bg-white/10"
             >
               {same ? t('commissions.feeSuggestion.used') : t('commissions.feeSuggestion.use')}
             </button>

@@ -5,9 +5,11 @@ import MobileNav from './components/mobile-nav.jsx';
 import Topbar from './components/topbar.jsx';
 import AppStatus from './components/app-status.jsx';
 import { ConfirmProvider } from './contexts/confirm-context.jsx';
+import { useTrail } from './trail.js';
 import { UnsavedProvider } from './contexts/unsaved-context.jsx';
 
 export default function AdminLayout() {
+  useTrail();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
 

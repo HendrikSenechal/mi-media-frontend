@@ -366,12 +366,5 @@ export function resultOf(commission, employees = []) {
 /** "23,4 km" */
 export const formatKm = (km, lang) => `${new Intl.NumberFormat(lang === 'en' ? 'en-BE' : 'nl-BE', { maximumFractionDigits: 1 }).format(km)} km`;
 
-/** "1 u 05" / "35 min" */
-export function formatDrive(seconds) {
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} u ${String(minutes % 60).padStart(2, '0')}`;
-}
-
 // A photographer's colour in the calendars, for their route on a map
 export const photographerHex = (employees, employeeId) => photographerColours(employees ?? [])(employeeId);

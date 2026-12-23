@@ -14,6 +14,7 @@ import { canEditSite, isAdministrator } from '../roles.js';
 import FiscalYearPicker from './fiscal-year-picker.jsx';
 import { barButtonClass } from '../buttons.js';
 import { useNotifications } from '../notifications.js';
+import { commissionOrigin } from '../trail.js';
 import { applyMode, readCachedMode } from '../theme.js';
 
 // Breadcrumb labels for the admin's URL segments
@@ -74,41 +75,62 @@ export default function Topbar({ onOpenMenu }) {
 
   // The first URL segment is the language (/nl/paginas): not a breadcrumb
   const [lang, ...pathParts] = pathname.split('/').filter(Boolean);
+  // A commission opened from elsewhere (the calendar, the fees...): that page
+  // comes before it, instead of the list
+  const origin = commissionOrigin(pathname);
+  const originParts = origin?.path.split('?')[0].split('/').filter(Boolean).slice(1) ?? [];
+  const parents = origin ? originParts : pathParts;
   // /klanten/<id>: the client's name (already loaded by its screen)
-  const clientId = pathParts[0] === 'klanten' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
+  const clientId = parents[0] === 'klanten' && /^\d+$/.test(parents[1] ?? '') ? parents[1] : null;
   const { data: client } = useSWR(clientId ? `clients/${clientId}` : null, api.getById);
   // /aanvragen/<id>: the sender's name
-  const requestId = pathParts[0] === 'aanvragen' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
+  const requestId = parents[0] === 'aanvragen' && /^\d+$/.test(parents[1] ?? '') ? parents[1] : null;
   const { data: request } = useSWR(requestId ? `requests/${requestId}` : null, api.getById);
   // /opdrachten/<id>: your job's title
-  const myJobId = pathParts[0] === 'opdrachten' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
+  const myJobId = parents[0] === 'opdrachten' && /^\d+$/.test(parents[1] ?? '') ? parents[1] : null;
   const { data: myJob } = useSWR(myJobId ? `my-assignments/${myJobId}` : null, api.getById);
   // /commissies/<id>: its title
   const commissionId = pathParts[0] === 'commissies' && /^\d+$/.test(pathParts[1] ?? '') ? pathParts[1] : null;
   const { data: commission } = useSWR(commissionId ? `commissions/${commissionId}` : null, api.getById);
-  const label = (part, index) => {
-    if (part === commissionId && index === 1) return commission?.title ?? '…';
+  // Opened from another commission (a double booking): that one's title
+  const originCommissionId = originParts[0] === 'commissies' && /^\d+$/.test(originParts[1] ?? '') ? originParts[1] : null;
+  const { data: originCommission } = useSWR(originCommissionId ? `commissions/${originCommissionId}` : null, api.getById);
+  const label = (part, index, parts) => {
+    if (parts[0] === 'commissies' && index === 1 && /^\d+$/.test(part)) return (parts === pathParts ? commission : originCommission)?.title ?? '…';
     if (part === 'opdrachten' && index === 0) return t('myJobs.title');
     if (part === myJobId && index === 1) return myJob?.title ?? '…';
     // /commissies/<id>/opdrachten/<id>: that assignment's title
-    if (pathParts[index - 1] === 'opdrachten' && /^\d+$/.test(part)) {
-      return commission?.assignments.find((a) => String(a.id) === part)?.title ?? '…';
+    if (index > 1 && parts[index - 1] === 'opdrachten' && /^\d+$/.test(part)) {
+      return (parts === pathParts ? commission : originCommission)?.assignments.find((a) => String(a.id) === part)?.title ?? '…';
     }
     if (part === clientId && index === 1) return client?.name ?? '…';
     if (part === requestId && index === 1) return request ? [request.firstName, request.surname].filter(Boolean).join(' ') : '…';
     // "nieuw" names what's being made: a client, a commission or an assignment
-    if (part === 'nieuw' && pathParts[index - 1] === 'commissies') return t('commissions.newTitle');
-    if (part === 'nieuw' && pathParts[index - 1] === 'opdrachten') return t('commissions.newAssignment');
+    if (part === 'nieuw' && parts[index - 1] === 'commissies') return t('commissions.newTitle');
+    if (part === 'nieuw' && parts[index - 1] === 'opdrachten') return t('commissions.newAssignment');
     if (PATH_LABEL_KEYS[part]) return t(PATH_LABEL_KEYS[part]);
     // /paginas/<page>: the website page's own name
-    if (pathParts[index - 1] === 'paginas') return t(`pages.pageNames.${part}`, { defaultValue: part });
+    if (parts[index - 1] === 'paginas') return t(`pages.pageNames.${part}`, { defaultValue: part });
     return part.charAt(0).toUpperCase() + part.slice(1);
   };
-  const breadcrumbItems = pathParts.map((part, index) => ({
-    label: label(part, index),
+  const crumbs = (parts) => parts.map((part, index) => ({
+    label: label(part, index, parts),
     // A commission's "opdrachten" has no page of its own: they're listed on it
-    path: `/${[lang, ...pathParts.slice(0, part === 'opdrachten' && index > 0 ? index : index + 1)].join('/')}`,
+    path: `/${[lang, ...parts.slice(0, part === 'opdrachten' && index > 0 ? index : index + 1)].join('/')}`,
   }));
+  const breadcrumbItems = origin
+    ? [
+      // The page itself: back to it as it was (its tab, its month)
+      ...crumbs(originParts).map((item, index) => (index === originParts.length - 1 ? { ...item, path: origin.path, steps: origin.steps } : item)),
+      ...crumbs(pathParts).slice(1),
+    ]
+    : crumbs(pathParts);
+  // Goes back in the history, unless it's opened in a new tab
+  const goBack = (e, steps) => {
+    if (!steps || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    navigate(steps);
+  };
 
   // The browser tab names the screen: Snap - Dashboard
   const pageLabel = breadcrumbItems.at(-1)?.label;
@@ -175,7 +197,7 @@ export default function Topbar({ onOpenMenu }) {
             <span key={`${index}-${item.path}`} className="hidden items-center gap-2 md:flex">
               {isLast
                 ? <span>{item.label}</span>
-                : <Link to={item.path} className="text-neutral-500 admin-dark:text-neutral-400 transition hover:text-neutral-900 admin-dark:hover:text-white">{item.label}</Link>}
+                : <Link to={item.path} onClick={(e) => goBack(e, item.steps)} className="text-neutral-500 admin-dark:text-neutral-400 transition hover:text-neutral-900 admin-dark:hover:text-white">{item.label}</Link>}
               {!isLast && <span className="text-neutral-400">›</span>}
             </span>
           );

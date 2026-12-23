@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Inbox, Palette, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Inbox, Palette, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -317,21 +317,44 @@ export default function CommissionCalendarPage() {
             <h1 className="text-2xl font-bold">{t('commissions.calendar')}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {/* Only some photographers: search and add them */}
+            <PhotographerFilter value={chosen} onChange={(next) => show(searchParams.get('maand'), filter, next)} employees={team ?? []} colourOf={hexOf} />
+            {/* What's shown: everything, what needs work, or one kind (with how many) */}
+            <Select look="pill" value={filter} onChange={(value) => show(searchParams.get('maand'), value)} aria-label={t('commissions.calendarFilter')} options={Object.keys(FILTERS).map((name) => ({ value: name, label: `${t(`commissions.calendarFilters.${name}`)}${name === 'all' ? '' : ` (${counts[name]})`}` }))} />
+            {/* The month: back, which, forward; together on one line */}
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => go(-1)} aria-label={t('commissions.previousMonth')} title={t('commissions.previousMonth')} className={buttonClass}>
+                <ChevronLeft className="size-4" />
+              </button>
+              <h2 className="min-w-36 text-center font-semibold capitalize" aria-live="polite">
+                {month.toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' })}
+              </h2>
+              <button type="button" onClick={() => go(1)} aria-label={t('commissions.nextMonth')} title={t('commissions.nextMonth')} className={buttonClass}>
+                <ChevronRight className="size-4" />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => show(null)}
+              className="cursor-pointer rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+            >
+              {t('commissions.thisMonth')}
+            </button>
             {/* Which colour is who and what the looks mean: behind a button */}
-            <div ref={legendRef} className="relative">
+            <div ref={legendRef} className="relative ml-auto">
               <button
                 type="button"
                 onClick={() => setLegendOpen((open) => !open)}
                 aria-expanded={legendOpen}
                 aria-controls="calendar-legend"
-                className="flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
+                aria-label={t('commissions.showLegend')}
+                title={t('commissions.showLegend')}
+                className={buttonClass}
               >
                 <Palette className="size-4" />
-                {t('commissions.showLegend')}
-                <ChevronDown className={`size-4 transition-transform ${legendOpen ? 'rotate-180' : ''}`} />
               </button>
               {legendOpen && (
-                <ul id="calendar-legend" className="absolute left-0 top-full z-30 mt-2 flex w-72 flex-col gap-2 rounded-card border border-neutral-200 bg-white p-4 text-sm shadow-lg admin-dark:border-neutral-700 admin-dark:bg-neutral-800" aria-label={t('commissions.calendarLegend')}>
+                <ul id="calendar-legend" className="absolute right-0 top-full z-30 mt-2 flex w-72 flex-col gap-2 rounded-card border border-neutral-200 bg-white p-4 text-sm shadow-lg admin-dark:border-neutral-700 admin-dark:bg-neutral-800" aria-label={t('commissions.calendarLegend')}>
                   {/* How far each commission is, in grey: confirmed, not settled
                       yet (nobody on it, or new or an offer: the same stripes),
                       declined or cancelled */}
@@ -371,29 +394,6 @@ export default function CommissionCalendarPage() {
                   {!photographers.length && !hasNobody && !hasRequests && <li className="text-neutral-500 admin-dark:text-neutral-400">{t('commissions.nothingThisMonth')}</li>}
                 </ul>
               )}
-            </div>
-            {/* What's shown: everything, what needs work, or one kind (with how many) */}
-            <Select look="pill" value={filter} onChange={(value) => show(searchParams.get('maand'), value)} aria-label={t('commissions.calendarFilter')} options={Object.keys(FILTERS).map((name) => ({ value: name, label: `${t(`commissions.calendarFilters.${name}`)}${name === 'all' ? '' : ` (${counts[name]})`}` }))} />
-            {/* Only some photographers: search and add them */}
-            <PhotographerFilter value={chosen} onChange={(next) => show(searchParams.get('maand'), filter, next)} employees={team ?? []} colourOf={hexOf} />
-            {/* The month: back, which, forward, this month; together on one line */}
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => go(-1)} aria-label={t('commissions.previousMonth')} title={t('commissions.previousMonth')} className={buttonClass}>
-                <ChevronLeft className="size-4" />
-              </button>
-              <h2 className="min-w-36 text-center font-semibold capitalize" aria-live="polite">
-                {month.toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' })}
-              </h2>
-              <button type="button" onClick={() => go(1)} aria-label={t('commissions.nextMonth')} title={t('commissions.nextMonth')} className={buttonClass}>
-                <ChevronRight className="size-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => show(null)}
-                className="ml-1 cursor-pointer rounded-full border border-neutral-200 admin-dark:border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:bg-neutral-100 admin-dark:hover:bg-white/10"
-              >
-                {t('commissions.thisMonth')}
-              </button>
             </div>
           </div>
         </div>

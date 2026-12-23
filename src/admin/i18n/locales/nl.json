@@ -892,7 +892,7 @@
       "shot": "Opgenomen",
       "selected": "Geselecteerd",
       "edited": "Bewerkt",
-      "graded": "Kleur afgewerkt",
+      "graded": "Color grade",
       "delivered": "Afgeleverd",
       "cancelled": "Geannuleerd"
     },
@@ -918,8 +918,9 @@
       "invoiceNumber": "Factuurnummer",
       "travelFee": "Kilometervergoeding",
       "feeRate": "Uurtarief",
-      "revenue": "Omzet",
-      "totalFees": "Totale vergoeding",
+      "revenue": "Kostprijs",
+      "totalFee": "Totale vergoeding",
+      "jobProfit": "Opbrengst",
       "profit": "Totale opbrengst"
     },
     "assignments": "Opdrachten",
@@ -968,7 +969,7 @@
     "noAssignmentsFromRequest": "Nog geen opdrachten. De eerste opdracht krijgt de gevraagde dagen van de aanvraag mee.",
     "lookingUpAddress": "Adres opzoeken…",
     "assignmentTitleHint": "bv. Trouwdag, Congres dag 1, Clubnacht januari",
-    "noPrice": "Nog geen prijs",
+    "notSet": "Nog geen",
     "columns": {
       "dates": "Data",
       "assignments": "Opdrachten"
@@ -1085,20 +1086,19 @@
       "acceptedTitle": "{{name}} is beschikbaar",
       "accepted": "Bevestigd op {{day}} om {{time}}.",
       "pendingTitle": "Nog geen reactie",
-      "pending": "{{name}} kreeg een melding en moet nog bevestigen of hij of zij beschikbaar is.",
+      "pending": "{{name}} kreeg een melding.",
       "declinedTitle": "{{name}} is niet beschikbaar",
-      "declined": "Liet op {{day}} om {{time}} weten niet te kunnen. Kies iemand anders.",
-      "askedTitle": "Krijgt een melding",
-      "asked": "{{name}} krijgt na het opslaan een melding en bevestigt dan of hij of zij beschikbaar is.",
+      "declined": "Afgezegd op {{day}} om {{time}}.",
+      "askedTitle": "Krijgt een melding na het opslaan",
+      "asked": "Moet daarna nog bevestigen.",
       "selfTitle": "Jij doet deze opdracht",
-      "self": "Meteen bevestigd: je hoeft niet op een reactie te wachten."
+      "self": "Meteen bevestigd."
     },
     "feeBy": {
       "fixed": "Vast bedrag",
       "hour": "Per uur"
     },
     "feeByHourTotal": "{{hours}} u = {{amount}}",
-    "feesTravel": "waarvan {{amount}} kilometers",
     "feesOpen_one": "{{count}} opdracht heeft nog geen vergoeding",
     "feesOpen_other": "{{count}} opdrachten hebben nog geen vergoeding"
   },
@@ -1311,26 +1311,20 @@
   },
   "fees": {
     "title": "Vergoedingen",
-    "help": "Wat we nog verschuldigd zijn aan wie de opdrachten uitvoert. Een vergoeding is te betalen zodra de opdracht voorbij of geleverd is. Betaal via de bank en markeer ze hier als betaald.",
-    "paidAt": "Betaald op",
     "due": "Te betalen",
     "dueHint": "Voor uitgevoerde of geleverde opdrachten",
     "open": "Nog open in totaal",
     "openHint": "Ook voor opdrachten die nog moeten komen",
     "empty": "Er staan geen vergoedingen open.",
-    "personTotals": "{{open}} open, waarvan {{due}} te betalen",
-    "payAllDue": "Alles te betalen als betaald markeren ({{amount}})",
+    "personTotals": "{{open}} open, {{due}} te betalen",
     "lastDay": "Laatste dag {{date}}",
     "notYet": "Nog niet uitgevoerd",
     "markPaid": "Betaald",
-    "payConfirm_one": "De vergoeding van {{amount}} aan {{name}} als betaald markeren op {{date}}?",
-    "payConfirm_other": "{{count}} vergoedingen, samen {{amount}}, aan {{name}} als betaald markeren op {{date}}?",
+    "payConfirm": "De vergoeding van {{amount}} aan {{name}} als betaald markeren op {{date}}?",
     "split": "{{fee}} + {{travel}} km"
   },
   "maps": {
     "unavailable": "De kaart kan nu niet laden.",
-    "routesTitle": "Route vanaf hun adres",
-    "travelCost": "{{amount}} reiskosten",
     "noRoute": "Geen route gevonden",
     "noAddress": "Nog geen adres"
   },
