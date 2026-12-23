@@ -40,7 +40,7 @@ const inputClass =
   'w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent px-3 py-2 outline-none transition focus:border-gold-300 aria-invalid:border-red-400 aria-invalid:focus:border-red-500';
 
 // Every cached list or view that a commission shows up in
-const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients', 'fiscal-years', 'locations'].some((prefix) => key.startsWith(prefix));
+const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients', 'locations'].some((prefix) => key.startsWith(prefix));
 
 // A job in the form: its key in the list, its id once saved, and its values
 let nextJob = 0;
@@ -268,7 +268,7 @@ function CommissionForm({ commission, request, client, day }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex items-center gap-4">
           <h1 className="text-2xl font-bold">{creating ? t('commissions.newTitle') : t('clients.editTitle', { name: commission.title })}</h1>
         </div>
@@ -279,8 +279,7 @@ function CommissionForm({ commission, request, client, day }) {
           <button type="submit" disabled={saving} className="cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70">
             {saving ? t('settings.saving') : t('clients.save')}
           </button>
-          {/* Not once it's booked in a closed quarter */}
-          {!creating && !commission.locked && (
+          {!creating && (
             <button type="button" onClick={remove} disabled={saving} className={`flex cursor-pointer items-center gap-2 rounded-full px-5 py-2 font-bold transition disabled:cursor-wait disabled:opacity-70 ${dangerFilledClass}`}>
               <Trash2 className="size-4" />
               {t('clients.delete')}
@@ -342,7 +341,6 @@ function CommissionForm({ commission, request, client, day }) {
         jobs={values.jobs}
         location={values.location}
         request={request}
-        locked={Boolean(commission?.locked)}
         errors={errors}
         onChange={(jobs) => setValues((v) => ({ ...v, jobs: typeof jobs === 'function' ? jobs(v.jobs) : jobs }))}
       />
@@ -404,7 +402,7 @@ function ReadSummary({ read, request, onClose }) {
  * The commission's jobs below it, a card each with all its fields; saved with
  * the commission. Those of a request start with the days it asked for.
  */
-function Jobs({ jobs, location, request, errors, onChange, locked }) {
+function Jobs({ jobs, location, request, errors, onChange }) {
   const { t } = useTranslation(ADMIN_NS);
   const update = (key) => (values) => onChange((list) => list.map((job) => (job.key === key ? { ...job, values } : job)));
 
@@ -416,18 +414,15 @@ function Jobs({ jobs, location, request, errors, onChange, locked }) {
             <h2 className="min-w-0 truncate text-lg font-bold">
               {i + 1}. {job.values.title.trim() || t('commissions.newAssignment')}
             </h2>
-            {/* A saved job of a closed quarter stays */}
-            {!(locked && job.id) && (
-              <button
-                type="button"
-                onClick={() => onChange((list) => list.filter((other) => other.key !== job.key))}
-                aria-label={t('commissions.deleteAssignment')}
-                title={t('commissions.deleteAssignment')}
-                className="-mr-2 flex size-9 shrink-0 cursor-pointer items-center justify-center text-[#e41e3f] transition hover:text-[#c41935] admin-dark:text-[#ff5c75] admin-dark:hover:text-[#ff8a9b]"
-              >
-                <X className="size-5" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => onChange((list) => list.filter((other) => other.key !== job.key))}
+              aria-label={t('commissions.deleteAssignment')}
+              title={t('commissions.deleteAssignment')}
+              className="-mr-2 flex size-9 shrink-0 cursor-pointer items-center justify-center text-[#e41e3f] transition hover:text-[#c41935] admin-dark:text-[#ff5c75] admin-dark:hover:text-[#ff8a9b]"
+            >
+              <X className="size-5" />
+            </button>
           </div>
           <AssignmentFields values={job.values} onChange={update(job.key)} errors={jobErrors(errors, job)} idPrefix={`job${job.key}`} destination={location} saved={job.saved} />
         </article>

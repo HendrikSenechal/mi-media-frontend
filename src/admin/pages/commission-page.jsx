@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { AlertTriangle, Ban, Building2, ChevronsRight, Inbox, Lock, MapPin, Package, Pencil, Plus, User, UserX } from 'lucide-react';
+import { AlertTriangle, Ban, Building2, ChevronsRight, Inbox, MapPin, Package, Pencil, Plus, User, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
@@ -44,7 +44,7 @@ const secondaryClass =
 // The same, round with only an icon
 const iconClass = `${secondaryClass} size-8.5 shrink-0 justify-center p-0!`;
 const linkClass = 'text-gold-200 underline-offset-2 hover:underline';
-const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients', 'fiscal-years'].some((prefix) => key.startsWith(prefix));
+const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'requests', 'clients'].some((prefix) => key.startsWith(prefix));
 
 const hasPoint = (location) => location?.latitude !== null && location?.latitude !== undefined && location?.longitude !== null;
 
@@ -513,13 +513,10 @@ export default function CommissionPage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            {/* Booked in a closed quarter: no jobs added */}
-            {!commission.locked && (
-              <button type="button" onClick={() => setAdding(true)} disabled={adding} className={secondaryClass}>
-                <Plus className="size-4" />
-                {t('commissions.addAssignment')}
-              </button>
-            )}
+            <button type="button" onClick={() => setAdding(true)} disabled={adding} className={secondaryClass}>
+              <Plus className="size-4" />
+              {t('commissions.addAssignment')}
+            </button>
             <Link to={adminPath(`/commissies/${commission.id}/bewerken`)} className={secondaryClass}>
               <Pencil className="size-4" />
               {t('clients.edit')}
@@ -582,13 +579,6 @@ export default function CommissionPage() {
         </div>
       </section>
 
-      {commission.locked && (
-        // Booked in a closed quarter: its prices, days, status and invoice stay
-        <p className="flex items-start gap-2 rounded-item bg-amber-50 p-3 text-sm text-amber-800 admin-dark:bg-amber-500/10 admin-dark:text-amber-300">
-          <Lock className="mt-0.5 size-4 shrink-0" />
-          {t('fiscal.commissionLocked', { quarter: `Q${Math.ceil(Number(commission.bookedOn.slice(5, 7)) / 3)} ${commission.bookedOn.slice(0, 4)}` })}
-        </p>
-      )}
       <ErrorMessage error={actionError} />
 
       {/* The jobs, two by two on a wide screen */}

@@ -8,7 +8,6 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { canEditSite } from '../roles.js';
 import Figure from '../components/figure.jsx';
-import { useFiscalYear } from '../fiscal-year.js';
 import { ASSIGNMENT_TYPE_ICONS, formatMoney, formatPeriod, statusClass } from '../commissions.js';
 
 // Payments aren't tracked yet: this share of the revenue stands in for what's
@@ -218,11 +217,10 @@ function Upcoming({ items }) {
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const [year] = useFiscalYear();
   // The business's figures only for who runs it (the backend leaves them out
-  // for the others): of the fiscal year picked in the top bar
+  // for the others): of this year
   const withFigures = canEditSite(user?.role);
-  const { data } = useSWR(withFigures ? `commissions/dashboard?year=${year}` : 'commissions/dashboard', api.getById, { keepPreviousData: true });
+  const { data } = useSWR('commissions/dashboard', api.getById);
 
   if (!withFigures) {
     return (

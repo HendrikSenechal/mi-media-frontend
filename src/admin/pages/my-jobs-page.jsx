@@ -162,7 +162,7 @@ export default function MyJobsPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <section className="rounded-card bg-white p-6 shadow-sm admin-dark:bg-neutral-800">
+      <section className="flex min-h-18 flex-col justify-center rounded-card bg-white px-6 py-3 shadow-sm admin-dark:bg-neutral-800">
         <h1 className="text-2xl font-bold">{t('myJobs.title')}</h1>
       </section>
 

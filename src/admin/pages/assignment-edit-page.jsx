@@ -17,7 +17,7 @@ import { useConfirm } from '../contexts/confirm.js';
 import { useUnsavedValues } from '../contexts/unsaved.js';
 import { assignmentErrors, assignmentToInput, assignmentToValues, newPeriod, periodsFromRequest } from '../commissions.js';
 
-const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'clients', 'fiscal-years'].some((prefix) => key.startsWith(prefix));
+const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'clients'].some((prefix) => key.startsWith(prefix));
 
 function AssignmentForm({ commission, assignment, request }) {
   const { t } = useTranslation(ADMIN_NS);
@@ -73,7 +73,7 @@ function AssignmentForm({ commission, assignment, request }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex min-w-0 items-center gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold">{creating ? t('commissions.newAssignment') : t('clients.editTitle', { name: assignment.title })}</h1>
@@ -87,8 +87,7 @@ function AssignmentForm({ commission, assignment, request }) {
           <button type="submit" disabled={saving} className="cursor-pointer rounded-full bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-5 py-2 font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400 disabled:cursor-wait disabled:opacity-70">
             {saving ? t('settings.saving') : t('clients.save')}
           </button>
-          {/* Not once it's booked in a closed quarter */}
-          {!creating && !commission.locked && (
+          {!creating && (
             <button type="button" onClick={remove} disabled={saving} className={`flex cursor-pointer items-center gap-2 rounded-full px-5 py-2 font-bold transition disabled:cursor-wait disabled:opacity-70 ${dangerFilledClass}`}>
               <Trash2 className="size-4" />
               {t('clients.delete')}

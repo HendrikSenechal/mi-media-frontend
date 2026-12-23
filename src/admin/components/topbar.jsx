@@ -10,8 +10,7 @@ import { ADMIN_NS } from '../i18n/index.js';
 import AdminLanguageSwitch from './admin-language-switch.jsx';
 import UserAvatar from './user-avatar.jsx';
 import { useAdminPath } from '../paths.js';
-import { canEditSite, isAdministrator } from '../roles.js';
-import FiscalYearPicker from './fiscal-year-picker.jsx';
+import { isAdministrator } from '../roles.js';
 import { barButtonClass } from '../buttons.js';
 import { useNotifications } from '../notifications.js';
 import { commissionOrigin } from '../trail.js';
@@ -29,9 +28,9 @@ const PATH_LABEL_KEYS = {
   'sociale-media': 'nav.social',
   context: 'nav.context',
   referenties: 'nav.references',
-  boekjaren: 'fiscal.pageTitle',
   opdrachten: 'commissions.assignments',
   kalender: 'commissions.calendar',
+  kanban: 'commissions.board.title',
   nieuw: 'clients.newTitle',
   bewerken: 'clients.edit',
   gebruikers: 'nav.users',
@@ -167,7 +166,7 @@ export default function Topbar({ onOpenMenu }) {
   const roleLabel = user?.role ? t(`roles.${user.role}`, { defaultValue: user.role }) : '—';
 
   return (
-    <header className="relative z-30 flex shrink-0 items-center justify-between border-b border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 h-14 px-4 shadow-sm md:px-6">
+    <header className="relative z-30 flex shrink-0 items-center justify-between border-b border-neutral-200 admin-dark:border-neutral-700 bg-white admin-dark:bg-neutral-800 h-12.5 px-4 shadow-sm md:px-6">
       <div className="flex items-center gap-3 text-base font-semibold">
         {/* Small screens: the sidebar is hidden, this opens the mobile menu */}
         <button
@@ -175,7 +174,7 @@ export default function Topbar({ onOpenMenu }) {
           onClick={onOpenMenu}
           title={t('nav.openMenu')}
           aria-label={t('nav.openMenu')}
-          className={`${barButtonClass} w-10.5 md:hidden`}
+          className={`${barButtonClass} w-9 md:hidden`}
         >
           <Menu className="size-4" />
         </button>
@@ -184,9 +183,9 @@ export default function Topbar({ onOpenMenu }) {
           type="button"
           onClick={() => navigate(-1)}
           title={t('common.back')}
-          className={`${barButtonClass} w-10.5`}
+          className={`${barButtonClass} w-9 md:w-8.5`}
         >
-          <ArrowLeft className="size-5" />
+          <ArrowLeft className="size-4" />
         </button>
 
         {breadcrumbItems.map((item, index) => {
@@ -205,12 +204,11 @@ export default function Topbar({ onOpenMenu }) {
       </div>
 
       <div className="flex items-center gap-3">
-        {canEditSite(user?.role) && <FiscalYearPicker />}
         <Link
           to={adminPath('/meldingen')}
           title={t('nav.notifications')}
           aria-label={unreadNotifications ? t('notifications.unreadCount', { count: unreadNotifications }) : t('nav.notifications')}
-          className={`${barButtonClass} relative w-10.5`}
+          className={`${barButtonClass} relative w-9 md:w-8.5`}
         >
           <Bell className="size-4" />
           {unreadNotifications > 0 && (
@@ -228,14 +226,11 @@ export default function Topbar({ onOpenMenu }) {
             aria-haspopup="true"
             aria-label={fullName}
             // Small screens: just the profile picture
-            className="flex cursor-pointer items-center gap-3 rounded-full transition md:border md:border-neutral-200 md:admin-dark:border-neutral-700 md:bg-neutral-50 md:admin-dark:bg-neutral-900 md:py-0.5 md:pr-1.5 md:pl-3 md:hover:bg-neutral-100 md:admin-dark:hover:bg-white/10"
+            className="flex cursor-pointer items-center gap-2 rounded-full transition md:h-8.5 md:border md:border-neutral-200 md:admin-dark:border-neutral-700 md:bg-neutral-50 md:admin-dark:bg-neutral-900 md:pr-1 md:pl-3 md:hover:bg-neutral-100 md:admin-dark:hover:bg-white/10"
           >
             <ChevronDown className={`hidden size-4 text-neutral-500 admin-dark:text-neutral-400 transition md:block ${menuOpen ? 'rotate-180' : ''}`} />
-            <span className="hidden flex-col text-right leading-tight md:flex">
-              <span className="text-sm font-semibold">{fullName}</span>
-              <span className="text-xs text-neutral-500 admin-dark:text-neutral-400">{roleLabel}</span>
-            </span>
-            <UserAvatar user={user} className="size-8 text-xs" />
+            <span className="hidden text-sm font-semibold md:block">{fullName}</span>
+            <UserAvatar user={user} className="size-8 text-xs md:size-6" />
           </button>
 
           {menuOpen && (

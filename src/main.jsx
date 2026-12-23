@@ -133,6 +133,10 @@ const router = createBrowserRouter([
                     lazy: async () => ({ Component: (await import('./admin/pages/commission-calendar-page.jsx')).default }),
                   },
                   {
+                    path: 'commissies/kanban',
+                    lazy: async () => ({ Component: (await import('./admin/pages/commission-board-page.jsx')).default }),
+                  },
+                  {
                     path: 'commissies/nieuw',
                     lazy: async () => ({ Component: (await import('./admin/pages/commission-edit-page.jsx')).default }),
                   },
@@ -168,10 +172,6 @@ const router = createBrowserRouter([
                   {
                     path: 'opvolging/facturen',
                     lazy: async () => ({ Component: (await import('./admin/pages/overdue-invoices-page.jsx')).default }),
-                  },
-                  {
-                    path: 'boekjaren',
-                    lazy: async () => ({ Component: (await import('./admin/pages/fiscal-years-page.jsx')).default }),
                   },
                   {
                     path: 'klanten',

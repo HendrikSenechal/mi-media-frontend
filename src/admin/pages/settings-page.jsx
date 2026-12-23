@@ -10,7 +10,7 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex min-h-18 flex-col justify-center rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
         <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('settings.subtitle')}</p>
       </div>

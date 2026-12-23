@@ -157,7 +157,7 @@ export default function RequestPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex min-w-0 items-start gap-4">
           <div className="min-w-0">
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">

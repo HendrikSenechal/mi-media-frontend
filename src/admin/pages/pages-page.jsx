@@ -1004,7 +1004,7 @@ export default function PagesPage() {
           {/* As wide as a card's content (the card's 24px padding off each
             side): measures the shared tile size */}
           <div ref={tileWidthRef} aria-hidden="true" className="mx-6 -mb-4 h-0" />
-          <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+          <div className="flex min-h-18 flex-col justify-center rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500 admin-dark:text-neutral-400">{t('pages.title')}</p>
             <h1 className="text-2xl font-bold">
               {definition ? t(`pages.pageNames.${definition.page}`, { defaultValue: definition.label }) : '…'}

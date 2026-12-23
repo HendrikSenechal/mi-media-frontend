@@ -353,7 +353,7 @@ export default function UsersPage() {
   if (me && !isAdmin) {
     return (
       <div className="p-6">
-        <div className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+        <div className="flex min-h-18 flex-col justify-center rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
           <h1 className="text-2xl font-bold">{t('users.title')}</h1>
           <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('users.adminOnly')}</p>
         </div>
@@ -364,7 +364,7 @@ export default function UsersPage() {
   return (
     <div className="flex flex-col gap-4 p-6">
       {/* Like the clients' first card: the title, and the button beside it */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <h1 className="text-2xl font-bold">{t('users.title')}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <PageSizeSelect pageSize={pager.pageSize} setPageSize={setPageSize} fitting={fitting} />

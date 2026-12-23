@@ -49,6 +49,16 @@ const STATUS_CLASSES = {
 };
 export const statusClass = (status) => STATUS_CLASSES[status] ?? GREY;
 
+/**
+ * Whether a commission's status can be changed to `status` by hand, as the
+ * backend has it: done follows by itself once everyone is paid (and goes
+ * back to delivered only when that's no longer so).
+ */
+export function canMoveTo(commission, status) {
+  if (status === commission.status || status === 'done') return false;
+  return !(status === 'delivered' && commission.status === 'done');
+}
+
 /** Where the payment is: open, invoiced or paid. */
 export const paymentOf = (commission) => (commission.paidAt ? 'paid' : commission.invoicedAt ? 'invoiced' : 'open');
 

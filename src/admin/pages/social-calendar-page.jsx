@@ -95,7 +95,7 @@ export default function SocialCalendarPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6 lg:h-full">
-      <section className="flex shrink-0 flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <section className="flex min-h-18 shrink-0 flex-col justify-center gap-3 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{t('social.calendar')}</h1>

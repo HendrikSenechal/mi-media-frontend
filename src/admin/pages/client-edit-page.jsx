@@ -120,7 +120,7 @@ function ClientForm({ client, fromRequest }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+      <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex min-w-0 items-center gap-4">
           {/* The photo saves on its own, like on the client's page */}
           {!creating && <ClientPhotoEditor client={client} onError={setError} />}

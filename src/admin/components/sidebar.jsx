@@ -219,22 +219,25 @@ function PagesNavItem(props) {
   return <MenuNavItem {...props} items={items} />;
 }
 
-/** A list (with its items) and its calendar, under `labels` (list, calendar keys). */
+/** A list (with its items), its calendar and maybe a kanban board, under `labels` (list, calendar, board keys). */
 function ListCalendarNavItem({ labels, ...props }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { pathname } = useLocation();
   const calendar = `${props.to}/kalender`;
   const onCalendar = pathname.startsWith(adminPath(calendar));
+  const board = `${props.to}/kanban`;
+  const onBoard = Boolean(labels[2]) && pathname.startsWith(adminPath(board));
   const items = [
-    { to: props.to, label: t(labels[0]), active: pathname.startsWith(adminPath(props.to)) && !onCalendar },
+    { to: props.to, label: t(labels[0]), active: pathname.startsWith(adminPath(props.to)) && !onCalendar && !onBoard },
     { to: calendar, label: t(labels[1]), active: onCalendar },
+    ...(labels[2] ? [{ to: board, label: t(labels[2]), active: onBoard }] : []),
   ];
   return <MenuNavItem {...props} items={items} />;
 }
 
-/** "Commissions": the list (with each commission) and the calendar. */
-const CommissionsNavItem = (props) => <ListCalendarNavItem {...props} labels={['commissions.list', 'commissions.calendar']} />;
+/** "Commissions": the list (with each commission), the calendar and the kanban board. */
+const CommissionsNavItem = (props) => <ListCalendarNavItem {...props} labels={['commissions.list', 'commissions.calendar', 'commissions.board.title']} />;
 
 /** "Social media": the planned posts as a list and as a calendar. */
 const SocialNavItem = (props) => <ListCalendarNavItem {...props} labels={['social.list', 'social.calendar']} />;
