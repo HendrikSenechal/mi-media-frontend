@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 
 // The button, as a form field (full width, like the inputs) or as a round
@@ -38,6 +38,17 @@ export default function Select({ id, value, onChange, options, look = 'field', d
     };
     document.addEventListener('mousedown', onClick);
     return () => document.removeEventListener('mousedown', onClick);
+  }, [open]);
+
+  // Wider than its button and at the edge of the screen: it grows to the left
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!open || !list) return;
+    const box = buttonRef.current.getBoundingClientRect();
+    if (box.left + list.offsetWidth > window.innerWidth - 24 && box.right - list.offsetWidth > 8) {
+      list.style.left = 'auto';
+      list.style.right = '0';
+    }
   }, [open]);
 
   // Keep the active option in view

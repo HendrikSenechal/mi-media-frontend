@@ -36,7 +36,6 @@
     "closeMenu": "Close menu",
     "users": "Users",
     "clients": "Clients",
-    "requests": "Requests",
     "commissions": "Commissions",
     "groups": {
       "start": "Start",
@@ -77,7 +76,7 @@
     "figures": {
       "revenue": "Revenue",
       "toReceive": "To receive",
-      "thisYear": "{{year}}, confirmed, delivered and finished commissions",
+      "thisYear": "{{year}}, all commissions from Confirmed on",
       "example": "Example",
       "exampleHint": "Example figure: payments aren't tracked yet."
     },
@@ -774,7 +773,6 @@
       "email": "This is not a valid email address.",
       "postalCode": "This postal code doesn't match the chosen country."
     },
-    "fromRequest": "New client from {{name}}'s request. Check the details and pick the address from the search list; saving links the request to this client.",
     "photo": {
       "choose": "Choose a profile picture",
       "change": "Change profile picture",
@@ -784,71 +782,11 @@
     "activate": "Set active again"
   },
   "requests": {
-    "title": "Requests",
-    "search": "Search by name, email, company or message",
-    "status": "Status",
-    "statuses": {
-      "new": "New",
-      "handled": "Handled",
-      "all": "All",
-      "converted": "Converted"
-    },
-    "types": {
-      "booking": "Booking",
-      "question": "Question"
-    },
-    "none": {
-      "new": "No new requests.",
-      "handled": "No handled requests yet.",
-      "all": "No requests yet.",
-      "converted": "No converted requests yet."
-    },
-    "noneFound": "No requests found.",
-    "noneForClient": "No requests from this client yet.",
-    "noClient": "No client",
-    "newCount_one": "{{count}} new request",
-    "newCount_other": "{{count}} new requests",
-    "received": "received {{date}}",
-    "markHandled": "Handled",
-    "markNew": "Back to new",
-    "deleteConfirm": "Delete this request? This cannot be undone.",
-    "message": "Message",
-    "contact": "Details",
-    "company": "Company",
-    "vat": "VAT number",
-    "billingAddress": "Billing address",
-    "location": "Shoot location",
-    "days": "Date and time",
-    "page": "Sent from",
-    "client": "Client",
-    "linkedBy": {
-      "vat": "Linked by VAT number",
-      "email": "Linked by email",
-      "manual": "Linked manually",
-      "link": "Sent with the client's link"
-    },
-    "unlink": "Unlink",
-    "createClient": "Create client",
-    "linkExisting": "Or link to an existing client",
     "findClient": "Search a client",
-    "converted": "Converted",
-    "convertedTo": "This request was converted to this commission.",
-    "convert": "Convert to commission",
-    "convertHint": "Turn this request into a commission with a first assignment, filled in with the requested days. The request then shows as converted.",
-    "convertNeedsClient": "Link a client first (above) to convert this request to a commission.",
-    "suggested_one": "This looks like an existing client",
-    "suggested_other": "These look like existing clients",
-    "matchedBy": {
-      "vat": "Company with the same VAT number",
-      "email": "Private client with the same email"
-    },
-    "link": "Link",
-    "newClient": "Or create a new client",
     "requestOf": "Request from {{name}}",
     "read": "Read the message",
     "readHint": "The AI agent reads the message and fills in the title, category, location and jobs",
     "filled": "Filled in from the request. Check everything before you save.",
-    "open": "Open",
     "close": "Close"
   },
   "formLink": {
@@ -862,9 +800,15 @@
     "copyGeneral": "Copy form link"
   },
   "commissions": {
+    "sort": {
+      "label": "Sort",
+      "date": "By date",
+      "status": "By status",
+      "created": "Last added"
+    },
     "title": "Commissions",
     "add": "New commission",
-    "search": "Search by title, client or invoice number",
+    "search": "Search by title or client",
     "allStatuses": "All statuses",
     "none": "No commissions yet.",
     "noneFound": "No commissions found.",
@@ -878,12 +822,16 @@
       "nightlife": "Nightlife",
       "other": "Other"
     },
+    "newCount_one": "{{count}} commission with status Request",
+    "newCount_other": "{{count}} commissions with status Request",
     "statuses": {
-      "new": "New",
+      "new": "Request",
       "offer": "Quote sent",
       "declined": "Quote declined",
       "confirmed": "Confirmed",
       "delivered": "Delivered",
+      "invoiced": "Invoiced",
+      "paid": "Paid",
       "done": "Finished",
       "cancelled": "Cancelled"
     },
@@ -902,7 +850,6 @@
       "category": "Category",
       "status": "Status",
       "description": "Description",
-      "invoicedAt": "Invoiced on",
       "amount": "Price",
       "location": "Location",
       "periods": "Days and periods",
@@ -910,16 +857,12 @@
       "employee": "Employee",
       "assignmentTitle": "Assignment title",
       "step": "Production step",
-      "paidAt": "Paid on",
-      "payment": "Payment",
       "fee": "Fee",
       "feePaidAt": "Fee paid on",
-      "deliveryDue": "Deliver by",
-      "invoiceNumber": "Invoice number",
       "travelFee": "Mileage allowance",
       "feeRate": "Hourly rate",
       "revenue": "Price",
-      "totalFee": "Total fee",
+      "quotePrice": "Quoted price",
       "jobProfit": "Proceeds",
       "profit": "Total proceeds"
     },
@@ -929,7 +872,6 @@
     "assignmentCount_one": "{{count}} assignment",
     "assignmentCount_other": "{{count}} assignments",
     "request": "Request",
-    "viewRequest": "View the request",
     "deleteConfirm": "Delete {{title}} with all its assignments? This cannot be undone.",
     "deleteAssignment": "Delete assignment",
     "deleteAssignmentConfirm": "Delete the assignment {{title}}?",
@@ -954,9 +896,7 @@
       "amount": "Enter an amount of 0 or more, with at most two decimals.",
       "startMissing": "Fill in a start.",
       "endMissing": "Fill in an end.",
-      "paidBeforeInvoiced": "The payment can't be before the invoice.",
-      "paidInFuture": "A payment can't be in the future.",
-      "deliveryBeforeStart": "The delivery can't be before the first day of the job."
+      "paidInFuture": "A payment can't be in the future."
     },
     "assignmentTypes": {
       "photo": "Photo",
@@ -966,18 +906,12 @@
     "noEmployee": "Nobody assigned yet",
     "noEmployeeYet": "Nobody yet",
     "noAssignments": "No assignments yet. Add one: photo, video or clips.",
-    "noAssignmentsFromRequest": "No assignments yet. The first one starts with the days from the request.",
     "lookingUpAddress": "Looking up the address…",
     "assignmentTitleHint": "e.g. Wedding day, Congress day 1, January club night",
     "notSet": "None yet",
     "columns": {
       "dates": "Dates",
       "assignments": "Assignments"
-    },
-    "payments": {
-      "open": "Not invoiced yet",
-      "invoiced": "Invoiced on {{date}}, not paid yet",
-      "paid": "Paid on {{date}}"
     },
     "tracking": "Track and trace",
     "nextStep": "To {{step}}",
@@ -988,7 +922,7 @@
       "title": "Kanban",
       "move": "Move {{title}} to",
       "empty": "Nothing in this column.",
-      "doneHint": "A commission gets here by itself once it's delivered and everyone is paid.",
+      "doneHint": "A commission gets here by itself once it's on Paid and all fees are paid.",
       "noDays": "No days yet",
       "fold": "Collapse {{status}}",
       "unfold": "Show {{status}}",
@@ -1005,8 +939,6 @@
     "feeOnlyManagers": "Only administrators and managers set the fee.",
     "doubleBooked": "{{name}} is also booked at the same time for:",
     "deliverBy": "Deliver by {{date}}",
-    "calendarRequest": "Request",
-    "calendarRequests": "Requests (no commission yet)",
     "calendarLegend": "Who has which colour",
     "newOnDay": "New commission on {{date}}",
     "feeSuggestion": {
@@ -1036,15 +968,14 @@
     "clearEmployee": "Choose someone else",
     "calendarLooks": {
       "confirmed": "Confirmed",
-      "unconfirmed": "New or offer",
+      "unconfirmed": "Request or offer",
       "off": "Declined or cancelled",
       "notSettled": "To be completed"
     },
     "calendarFilters": {
       "all": "All",
       "todo": "To do",
-      "requests": "Requests",
-      "new": "New",
+      "new": "Request",
       "offer": "Offer sent",
       "unstaffed": "Nobody on it",
       "confirmed": "Confirmed",
@@ -1192,13 +1123,11 @@
     "calendar": "Calendar",
     "calendarTitle": "My calendar",
     "calendarSubtitle": "Your jobs on their days, in the colour of the kind of shoot: filled once you confirmed, striped while you are still asked.",
-    "deliver": "Deliver",
     "nothingThisMonth": "No jobs this month.",
     "looks": {
       "waiting": "Requested",
       "planned": "Confirmed",
-      "cancelled": "Cancelled",
-      "delivery": "Delivery date"
+      "cancelled": "Cancelled"
     },
     "travelFee": "Mileage allowance: {{amount}}",
     "none": {
@@ -1270,6 +1199,13 @@
     "link": "Connect calendar"
   },
   "deliveries": {
+    "terms": {
+      "title": "Delivery terms",
+      "subtitle": "How many days after a job's last day it's to be delivered. Deliveries under Follow-up counts with these.",
+      "days": "days",
+      "error": "Enter a whole number of days, 0 to 365.",
+      "save": "Save terms"
+    },
     "title": "Deliveries",
     "window": "Show deliveries within",
     "days_one": "{{count}} day",

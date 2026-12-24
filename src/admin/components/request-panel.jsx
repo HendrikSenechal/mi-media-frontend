@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { CalendarDays, ExternalLink, Inbox, Loader2, Mail, MapPin, Phone, Sparkles, X } from 'lucide-react';
+import { Building2, CalendarDays, Inbox, Loader2, Mail, MapPin, Phone, Sparkles, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
-import { useAdminPath } from '../paths.js';
 import { formatPeriod, requestedPeriods } from '../commissions.js';
-import { requestName } from '../requests.js';
 import ErrorMessage from './error-message.jsx';
+
+// "Lotte Peeters"
+const requestName = (request) => [request.firstName, request.surname].filter(Boolean).join(' ');
 
 const roundClass = 'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 admin-dark:text-neutral-400 admin-dark:hover:bg-white/10';
 const lineClass = 'flex items-start gap-2';
@@ -24,7 +24,6 @@ const linkClass = 'min-w-0 break-words underline-offset-2 hover:underline';
  */
 export default function RequestPanel({ id, onRead }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
-  const adminPath = useAdminPath();
   const { data: request } = useSWR(`requests/${id}`, api.getById);
   const [open, setOpen] = useState(false);
   const [reading, setReading] = useState(false);
@@ -68,9 +67,6 @@ export default function RequestPanel({ id, onRead }) {
           >
             <div className="flex items-center gap-2 border-b border-neutral-100 py-3 pr-3 pl-5 admin-dark:border-white/10">
               <h2 className="min-w-0 flex-1 truncate font-bold">{t('requests.requestOf', { name: requestName(request) })}</h2>
-              <Link to={adminPath(`/aanvragen/${id}`)} target="_blank" aria-label={t('requests.open')} title={t('requests.open')} className={roundClass}>
-                <ExternalLink className="size-4" />
-              </Link>
               <button type="button" onClick={() => setOpen(false)} aria-label={t('requests.close')} title={t('requests.close')} className={roundClass}>
                 <X className="size-4" />
               </button>
@@ -88,6 +84,12 @@ export default function RequestPanel({ id, onRead }) {
                   <li className={lineClass}>
                     <MapPin className={iconClass} />
                     <span className="min-w-0 break-words">{request.location}</span>
+                  </li>
+                )}
+                {request.companyName && (
+                  <li className={lineClass}>
+                    <Building2 className={iconClass} />
+                    <span className="min-w-0 break-words">{[request.companyName, request.vatNumber, request.billingAddress].filter(Boolean).join(' · ')}</span>
                   </li>
                 )}
                 <li className={lineClass}>

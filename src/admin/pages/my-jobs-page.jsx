@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { CalendarCheck, CalendarDays, Check, Clock, MapPin, Package, X } from 'lucide-react';
+import { CalendarCheck, CalendarDays, Check, Clock, MapPin, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -10,7 +10,7 @@ import { ListPager } from '../components/pagination.jsx';
 import { usePagedItems } from '../pagination.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { ASSIGNMENT_TYPE_ICONS, formatDate, formatPeriod } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, formatPeriod } from '../commissions.js';
 import { isPast, useRespond } from '../my-jobs.js';
 
 const goldClass =
@@ -36,8 +36,8 @@ function JobRow({ job, onRespond, busy }) {
           <span className="block truncate font-semibold">
             {job.title} · {job.commission.title}
           </span>
-          {/* When, where and the deadline: columns that line up over the rows, below each other on a phone */}
-          <span className="mt-0.5 grid gap-x-6 gap-y-0.5 text-[15px] leading-5 text-neutral-700 @3xl:grid-cols-[minmax(24rem,1fr)_minmax(0,1fr)_minmax(14rem,1fr)] admin-dark:text-neutral-200">
+          {/* When and where: columns that line up over the rows, below each other on a phone */}
+          <span className="mt-0.5 grid gap-x-6 gap-y-0.5 text-[15px] leading-5 text-neutral-700 @3xl:grid-cols-[minmax(24rem,1fr)_minmax(0,1fr)] admin-dark:text-neutral-200">
             <span className="flex items-center gap-1.5">
               <CalendarDays className="size-4 shrink-0 text-gold-300" />
               {first ? formatPeriod(first, i18n.language) : t('myJobs.noDays')}
@@ -47,12 +47,6 @@ function JobRow({ job, onRespond, busy }) {
               <span className="flex min-w-0 items-center gap-1.5 @3xl:col-start-2">
                 <MapPin className="size-4 shrink-0 text-gold-300" />
                 <span className="truncate">{[job.location.name, job.location.city].filter(Boolean).join(', ')}</span>
-              </span>
-            )}
-            {job.deliveryDue && job.status !== 'delivered' && job.status !== 'cancelled' && (
-              <span className="flex items-center gap-1.5 @3xl:col-start-3">
-                <Package className="size-4 shrink-0 text-gold-300" />
-                {t('commissions.deliverBy', { date: formatDate(job.deliveryDue, i18n.language) })}
               </span>
             )}
           </span>

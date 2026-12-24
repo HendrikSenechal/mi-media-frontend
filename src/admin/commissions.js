@@ -1,13 +1,13 @@
 import { Camera, Clapperboard, Video } from 'lucide-react';
 import { photographerColours } from './calendar.js';
 import { isAmount } from './validation.js';
-import { BLUE, GREEN, GREEN_TEXT } from './tones.js';
+import { GREEN, GREEN_TEXT } from './tones.js';
 
-// Shared by the commission screens (Commissies), the client and the request.
+// Shared by the commission screens (Commissies) and the client.
 
-// The agreement with the client. Delivered is set by hand once the client has
-// the files; done follows by itself once the client and the employees are paid
-export const COMMISSION_STATUSES = ['new', 'offer', 'declined', 'confirmed', 'delivered', 'done', 'cancelled'];
+// The agreement with the client. Delivered, invoiced and paid (by the client)
+// are set by hand; done follows by itself once the employees are paid too
+export const COMMISSION_STATUSES = ['new', 'offer', 'declined', 'confirmed', 'delivered', 'invoiced', 'paid', 'done', 'cancelled'];
 // Each assignment's production steps, per kind of work (photos get their
 // colour in the edit), as the backend has them. Cancelled can come anywhere.
 export const ASSIGNMENT_STEPS = {
@@ -28,39 +28,41 @@ export const CATEGORY_COLOURS = {
 export const ASSIGNMENT_TYPES = ['photo', 'video', 'clips'];
 export const ASSIGNMENT_TYPE_ICONS = { photo: Camera, video: Video, clips: Clapperboard };
 
-// Badge colours per status: outlined while new, grey for an offer or planned, blue confirmed,
-// amber while in production, outlined green delivered (still to be paid), green done, red declined or cancelled
+// Badge colours per status: outlined while new, striped for an offer, light grey planned, full grey confirmed,
+// amber while in production, outlined green delivered, striped green invoiced, green paid, solid green done, red declined, solid red cancelled
 const GREY = 'bg-neutral-100 text-neutral-700 admin-dark:bg-white/10 admin-dark:text-neutral-200';
 const AMBER = 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300';
 const RED = 'bg-red-50 text-red-700 admin-dark:bg-red-950/40 admin-dark:text-red-300';
+// Not settled yet: the calendar's grey stripes, softer to keep small text readable
+const STRIPED = 'text-neutral-800 bg-[image:repeating-linear-gradient(-45deg,#8a8a8a59_0_5px,#8a8a8a2e_5px_10px)] admin-dark:text-neutral-100';
 const STATUS_CLASSES = {
-  new: 'border border-dashed border-neutral-300 text-neutral-600 admin-dark:border-neutral-600 admin-dark:text-neutral-300',
-  offer: GREY,
+  new: 'border border-neutral-500/50 text-neutral-600 admin-dark:border-neutral-300/50 admin-dark:text-white',
+  offer: STRIPED,
   planned: GREY,
-  confirmed: BLUE,
+  confirmed: 'bg-neutral-500 text-white',
   shot: AMBER,
   selected: AMBER,
   edited: AMBER,
   graded: AMBER,
-  done: GREEN,
+  invoiced: 'text-emerald-900 bg-[image:repeating-linear-gradient(-45deg,#10b98159_0_5px,#10b9812e_5px_10px)] admin-dark:text-emerald-100',
+  paid: GREEN,
+  done: 'bg-emerald-600 text-white admin-dark:bg-emerald-700',
   delivered: `border border-emerald-600/50 admin-dark:border-emerald-400/50 ${GREEN_TEXT}`,
   declined: RED,
-  cancelled: RED,
+  // The red of the notification badges and the delete buttons
+  cancelled: 'bg-[#e41e3f] text-white',
 };
 export const statusClass = (status) => STATUS_CLASSES[status] ?? GREY;
 
 /**
  * Whether a commission's status can be changed to `status` by hand, as the
- * backend has it: done follows by itself once everyone is paid (and goes
- * back to delivered only when that's no longer so).
+ * backend has it: done follows by itself from paid once the employees are
+ * paid too (and goes back to paid only when that's no longer so).
  */
 export function canMoveTo(commission, status) {
   if (status === commission.status || status === 'done') return false;
-  return !(status === 'delivered' && commission.status === 'done');
+  return !(status === 'paid' && commission.status === 'done');
 }
-
-/** Where the payment is: open, invoiced or paid. */
-export const paymentOf = (commission) => (commission.paidAt ? 'paid' : commission.invoicedAt ? 'invoiced' : 'open');
 
 /** € 2.450,50 */
 export const formatMoney = (amount, lang) =>
@@ -93,21 +95,41 @@ export function formatPeriod(period, lang) {
   return `${start} – ${end}`;
 }
 
-/** "12 jun. 2027" or "12 jun. – 3 jul. 2027" for a commission's span */
-export function formatSpan(firstStart, lastEnd, lang) {
+/** "09:30 – 12:30", where the day is clear already */
+export const formatHours = (period, lang) => `${formatTime(period.startAt, lang)} – ${formatTime(period.endAt, lang)}`;
+
+/**
+ * Whether one day and the hours say when a commission's jobs are: all start
+ * on the same day and last less than a day (into the night is fine).
+ */
+export function hoursAreEnough(assignments) {
+  const periods = assignments.flatMap((assignment) => assignment.periods);
+  const days = new Set(periods.map((period) => period.startAt.slice(0, 10)));
+  return days.size === 1 && periods.every((period) => asDate(period.endAt) - asDate(period.startAt) < 24 * 60 * 60 * 1000);
+}
+
+/** "12 jun. 2027" or "12 jun. – 3 jul. 2027" for a commission's span; `weekday`: "za 12 jun. 2027" or, without what's the same twice, "za 12 – zo 13 jun. 2027" */
+export function formatSpan(firstStart, lastEnd, lang, weekday = false) {
   if (!firstStart) return '';
-  const options = { day: 'numeric', month: 'short', year: 'numeric' };
+  const options = { ...(weekday && { weekday: 'short' }), day: 'numeric', month: 'short', year: 'numeric' };
+  if (weekday && lastEnd) return new Intl.DateTimeFormat(lang, options).formatRange(asDate(firstStart), asDate(lastEnd));
   const from = asDate(firstStart).toLocaleDateString(lang, options);
   const to = lastEnd ? asDate(lastEnd).toLocaleDateString(lang, options) : from;
   return from === to ? from : `${from} – ${to}`;
 }
 
-/** "Kasteel van Laarne, Eekhoekstraat 7, 9270 Laarne" */
+/**
+ * "Kasteel van Laarne, Eekhoekstraat 7, 9270 Laarne". A place without a name
+ * of its own is called after its street: that shows once.
+ */
 export function formatLocation(location) {
   if (!location) return '';
   const line1 = [location.street, location.houseNumber].filter(Boolean).join(' ');
   const line2 = [location.postalCode, location.city].filter(Boolean).join(' ');
-  return [location.name, line1, line2].filter(Boolean).join(', ');
+  const address = [line1, line2].filter(Boolean).join(', ');
+  const name = location.name?.trim() ?? '';
+  const named = !`${address} `.replace(/,/g, ' ').toLowerCase().startsWith(`${name} `.replace(/,/g, ' ').toLowerCase());
+  return [named && name, address].filter(Boolean).join(', ');
 }
 
 // "2027-06-12T14:00" for <input type="datetime-local">, an hour later, etc.
@@ -176,20 +198,6 @@ export function requestedPeriods(request) {
   });
 }
 
-/** The periods a job made from a request starts with: its days, else an empty one. */
-export function periodsFromRequest(request) {
-  const periods = requestedPeriods(request);
-  return periods.length ? periods : [newPeriod()];
-}
-
-/** The category a website page suggests (/nl/foto/wedding -> wedding). */
-export function categoryFromPage(page) {
-  if (/wedding/.test(page ?? '')) return 'wedding';
-  if (/nightlife/.test(page ?? '')) return 'nightlife';
-  if (/event/.test(page ?? '')) return 'event';
-  return 'other';
-}
-
 /** Period values as the API takes them. */
 export const periodToInput = (period) => ({ startAt: period.startAt, endAt: period.endAt });
 
@@ -211,7 +219,6 @@ export const assignmentToValues = (assignment) => ({
   // Several days: there and back every day, or one trip
   travelPerDay: assignment?.travelPerDay ?? true,
   feePaidAt: assignment?.feePaidAt ?? '',
-  deliveryDue: assignment?.deliveryDue ?? '',
   periods: assignment?.periods ?? [],
 });
 
@@ -242,7 +249,6 @@ export const assignmentToInput = (values) => ({
   travelPerDay: values.travelPerDay,
   // Paid only while there is a fee or a mileage allowance
   feePaidAt: isEmpty(feeOf(values)) && isEmpty(values.travelFee) ? null : values.feePaidAt || null,
-  deliveryDue: values.deliveryDue || null,
   periods: values.periods.map(periodToInput),
 });
 
@@ -263,9 +269,6 @@ export function deliveryUrgency(daysLeft, status) {
   return daysLeft <= 3 ? 'soon' : 'planned';
 }
 
-/** Days from today to a day: negative when it's past. */
-export const daysUntil = (day) => Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 86_400_000);
-
 // Badge colours per urgency of a delivery
 export const URGENCY_CLASSES = { late: RED, soon: AMBER, planned: GREY, done: GREEN };
 
@@ -283,9 +286,6 @@ export function assignmentErrors(values) {
   if (!isEmpty(values.travelFee) && !isAmount(values.travelFee)) errors.travelFee = 'commissions.errors.amount';
   if (!(isEmpty(feeOf(values)) && isEmpty(values.travelFee)) && values.feePaidAt && values.feePaidAt > today()) errors.feePaidAt = 'commissions.errors.paidInFuture';
   // A whole number, 1 to 32767
-  // Not to be delivered before its first day
-  const firstDay = values.periods.map((p) => p.startAt?.slice(0, 10)).filter(Boolean).sort()[0];
-  if (values.deliveryDue && firstDay && values.deliveryDue < firstDay) errors.deliveryDue = 'commissions.errors.deliveryBeforeStart';
   if (!values.periods.length) errors.periods = 'commissions.errors.noPeriods';
   values.periods.forEach((period, i) => {
     if (!period.startAt) errors[`start${i}`] = 'commissions.errors.startMissing';
@@ -300,7 +300,6 @@ export function commissionErrors(values) {
   const errors = {};
   if (!values.client) errors.client = 'commissions.errors.client';
   if (!values.title.trim()) errors.title = 'commissions.errors.title';
-  if (values.paidAt && values.invoicedAt && values.paidAt < values.invoicedAt) errors.paidAt = 'commissions.errors.paidBeforeInvoiced';
   return errors;
 }
 
@@ -347,30 +346,42 @@ export function feeSuggestion({ periods, travelPerDay, meters, hourlyRate, kmRat
   return { hours, km, trips, days: daysOf(periods).length, work, travel, fee: round2(work + travel), hasWork, hasTravel };
 }
 
-/** Cancelled or declined, and not paid: it brings nothing in. */
-const isLost = ({ status, paidAt }) => (status === 'cancelled' || status === 'declined') && !paidAt;
+/** Cancelled or declined: it brings nothing in. */
+const isLost = ({ status }) => status === 'cancelled' || status === 'declined';
 
 /** What a commission brings in: its prices added up. */
 export const revenueOf = (commission) => (isLost(commission) ? 0 : commission.totalAmount);
+
+/** The mileage of a job, which the client always pays back (of a cancelled job only when it was paid). */
+export const chargedTravelOf = (job) => (job.status !== 'cancelled' || job.feePaidAt ? (job.travelFee ?? 0) : 0);
 
 /** What a commission leaves: what it brings in less the fees. */
 export const profitOf = (commission) => round2(revenueOf(commission) - commission.totalFees);
 
 /**
- * What a commission brings in, costs in fees (mileage included) and leaves.
- * Of what's cancelled or declined, a fee counts only when it was paid;
- * `none` when that leaves nothing to show. `open`: jobs whose
- * employee has no fee yet, except those who work without one.
+ * What a commission brings in (`jobs`: per job, none when it's lost), what it costs per person on it (`people`:
+ * their fees and mileage over all their jobs, `open` the jobs without a fee
+ * yet) and what it leaves. Those who work without a fee aren't listed. Of
+ * what's cancelled or declined, a fee counts only when it was paid; `none`
+ * when that leaves nothing to show.
  */
 export function resultOf(commission, employees = []) {
   const { assignments, status } = commission;
   const revenue = revenueOf(commission);
   const off = status === 'cancelled' || status === 'declined';
-  const fees = round2(commission.totalFees);
   const counted = assignments.filter((a) => (a.status !== 'cancelled' && !off) || a.feePaidAt);
-  const travel = round2(counted.reduce((sum, a) => sum + (a.travelFee ?? 0), 0));
-  const open = counted.filter((a) => a.employee && a.fee === null && !employees.find((e) => e.id === a.employee.id)?.unpaid).length;
-  return { revenue, fees, travel, profit: profitOf(commission), open, none: isLost(commission) && !fees };
+  const people = new Map();
+  for (const { employee, fee, travelFee } of counted) {
+    const open = Boolean(employee) && fee === null && !employees.find((e) => e.id === employee.id)?.unpaid;
+    if (!fee && !travelFee && !open) continue;
+    const id = employee?.id ?? null;
+    const person = people.get(id) ?? { id, name: employee && `${employee.name} ${employee.lastname ?? ''}`.trim(), fee: 0, travel: 0, open: 0 };
+    person.fee = round2(person.fee + (fee ?? 0));
+    person.travel = round2(person.travel + (travelFee ?? 0));
+    if (open) person.open += 1;
+    people.set(id, person);
+  }
+  return { revenue, jobs: off ? [] : assignments.map((job) => ({ id: job.id, title: job.title, amount: job.amount, charged: chargedTravelOf(job) })), people: [...people.values()], profit: profitOf(commission), none: isLost(commission) && !commission.totalFees };
 }
 
 /** "23,4 km" */

@@ -11,7 +11,6 @@ import ClientFormLink from '../components/form-link.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { displayWebsite, formatAddress, formatEnterpriseNumber, formatTelephone, routeUrl } from '../clients.js';
-import { formatReceived, requestName } from '../requests.js';
 import { formatMoney, formatSpan, statusClass } from '../commissions.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { dangerClass } from '../buttons.js';
@@ -19,7 +18,7 @@ import Pagination from '../components/pagination.jsx';
 import { usePage } from '../pagination.js';
 import { GREEN } from '../tones.js';
 
-// Leaflet only loads with this screen
+// The map only loads with this screen
 const ClientMap = lazy(() => import('../components/client-map.jsx'));
 
 const secondaryClass =
@@ -67,60 +66,6 @@ function ClientCommissions({ clientId }) {
                     </p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${statusClass(commission.status)}`}>{t(`commissions.statuses.${commission.status}`)}</span>
-                  <ChevronRight className="size-4 shrink-0 text-neutral-400" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {data?.total > pageSize && (
-        <div className="mt-3">
-          <Pagination page={page} total={data.total} setPage={setPage} pageSize={pageSize} />
-        </div>
-      )}
-    </section>
-  );
-}
-
-// The client's requests from the website, newest first
-function ClientRequests({ clientId }) {
-  const { t, i18n } = useTranslation(ADMIN_NS);
-  const adminPath = useAdminPath();
-  const { page, setPage, pageSize, onTotal } = usePage(clientId);
-  const { data, error } = useSWR(`requests?clientId=${clientId}&status=all&page=${page}&limit=${pageSize}`, api.getPage, {
-    keepPreviousData: true,
-    onSuccess: (result) => onTotal(result.total),
-  });
-  const requests = data?.items;
-
-  return (
-    <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
-      <h2 className="mb-3 text-lg font-bold">
-        {t('requests.title')}
-        {data?.total > 0 && <span className="ml-2 text-sm font-normal text-neutral-500 admin-dark:text-neutral-400">{data.total}</span>}
-      </h2>
-      <ErrorMessage error={error} />
-      {!requests && !error && <Loader />}
-      {requests?.length === 0 && <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('requests.noneForClient')}</p>}
-      {requests?.length > 0 && (
-        <ul className="flex flex-col gap-1">
-          {requests.map((request) => {
-            const Icon = request.type === 'booking' ? CalendarClock : MessageSquare;
-            return (
-              <li key={request.id}>
-                <Link to={adminPath(`/aanvragen/${request.id}`)} className="flex items-center gap-3 rounded-item p-3 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
-                  <Icon className="size-4 shrink-0 text-neutral-400" />
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
-                      {formatReceived(request.createdAt, i18n.language)}
-                      <span className="font-normal text-neutral-500 admin-dark:text-neutral-400">· {requestName(request)}</span>
-                    </p>
-                    <p className="truncate text-sm text-neutral-500 admin-dark:text-neutral-400">{request.message}</p>
-                  </div>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${request.status === 'handled' ? GREEN : 'bg-amber-50 text-amber-700 admin-dark:bg-amber-950/40 admin-dark:text-amber-300'}`}>
-                    {t(`requests.statuses.${request.status}`)}
-                  </span>
                   <ChevronRight className="size-4 shrink-0 text-neutral-400" />
                 </Link>
               </li>
@@ -284,11 +229,7 @@ export default function ClientPage() {
       </div>
 
       <ClientFormLink clientId={client.id} inactive={!client.isActive} />
-      {/* Side by side on large screens, like the details and location above */}
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <ClientCommissions clientId={client.id} />
-        <ClientRequests clientId={client.id} />
-      </div>
+      <ClientCommissions clientId={client.id} />
     </div>
   );
 }

@@ -7,7 +7,28 @@ const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
 let sessionToken; // shared across renders, reset after a completed selection
 
-export default function LocationPickerField({ value, onChange, error, placeholder, dark = true, strong = false }) {
+// Google's place in parts, as the webapp saves an address or a location
+function placeParts(place, name) {
+  const part = (type, short = false) => {
+    const found = place.addressComponents?.find((component) => component.types.includes(type));
+    return (short ? found?.shortText : found?.longText) ?? undefined;
+  };
+  const city = part('locality') ?? part('postal_town') ?? part('administrative_area_level_2');
+  return {
+    name: (name || place.formattedAddress || '').slice(0, 255),
+    street: part('route'),
+    houseNumber: part('street_number')?.slice(0, 20),
+    postalCode: part('postal_code'),
+    city,
+    country: part('country', true),
+    latitude: place.location ? Number(place.location.lat().toFixed(6)) : undefined,
+    longitude: place.location ? Number(place.location.lng().toFixed(6)) : undefined,
+    googlePlaceId: place.id,
+  };
+}
+
+/** An address as text; `onPlace` gets the place it was picked from, or null once it's typed over. */
+export default function LocationPickerField({ value, onChange, onPlace, error, placeholder, dark = true, strong = false }) {
   const [query, setQuery] = useState(value || '');
   const [suggestions, setSuggestions] = useState([]);
   const [open, setOpen] = useState(false);
@@ -67,6 +88,7 @@ export default function LocationPickerField({ value, onChange, error, placeholde
     const val = e.target.value;
     setQuery(val);
     onChange?.(val);
+    onPlace?.(null);
     setOpen(true);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => fetchSuggestions(val), 300);
@@ -74,9 +96,10 @@ export default function LocationPickerField({ value, onChange, error, placeholde
 
   const handleSelect = async (suggestion) => {
     const place = suggestion.placePrediction.toPlace();
-    await place.fetchFields({ fields: ['formattedAddress'] });
+    await place.fetchFields({ fields: ['formattedAddress', 'addressComponents', 'location'] });
     setQuery(place.formattedAddress);
     onChange?.(place.formattedAddress);
+    onPlace?.(placeParts(place, suggestion.placePrediction.mainText?.text));
     setSuggestions([]);
     setOpen(false);
     sessionToken = new placesLib.AutocompleteSessionToken(); // new session after each completed pick

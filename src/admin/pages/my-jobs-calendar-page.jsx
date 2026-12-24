@@ -1,24 +1,24 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { CalendarPlus, ChevronLeft, ChevronRight, Package } from 'lucide-react';
+import { CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
-import { ASSIGNMENT_TYPE_ICONS, CATEGORIES, CATEGORY_COLOURS, formatDate, formatTime } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, CATEGORIES, CATEGORY_COLOURS, formatTime } from '../commissions.js';
 import { dayKey, dayLook, daysOf, linesIn, listDayLook, monthFrom, pad, useHeight, weeksOf } from '../calendar.js';
 import HoverCard from '../components/hover-card.jsx';
 
 // How a job looks: its kind of shoot is its colour; confirmed by you it's
 // filled, still asked of you it's striped; cancelled grey and struck
-// through. A delivery deadline is outlined in the colour
+// through
 // Cancelled itself, or its commission cancelled or declined
 const isOff = (job) => job.status === 'cancelled' || job.commission.status === 'cancelled' || job.commission.status === 'declined';
 const lookOf = (job) => (isOff(job) ? 'cancelled' : job.response === 'pending' ? 'waiting' : 'planned');
 
-/** The style of a job's item: its kind's colour, filled, striped or outlined. Grey without a kind (the legend). */
+/** The style of a job's item: its kind's colour, filled or striped. Grey without a kind (the legend). */
 function jobLook(category, look) {
   const colour = CATEGORY_COLOURS[category] ?? '#8a8a8a';
   if (look === 'planned') return { style: { backgroundColor: colour }, className: 'text-white hover:brightness-95' };
@@ -28,7 +28,6 @@ function jobLook(category, look) {
       className: 'text-neutral-900 hover:brightness-95 admin-dark:text-white admin-dark:hover:brightness-110',
     };
   }
-  if (look === 'delivery') return { style: { border: `1px solid ${colour}` }, className: 'text-neutral-700 hover:bg-neutral-100 admin-dark:text-neutral-200 admin-dark:hover:bg-white/5' };
   return { style: {}, className: 'bg-neutral-100 text-neutral-500 line-through hover:bg-neutral-200 admin-dark:bg-white/5 admin-dark:text-neutral-400' };
 }
 
@@ -38,24 +37,21 @@ const Swatch = ({ category = null, look }) => {
   return <span style={style} className={`h-3.5 w-6 rounded ${className}`} aria-hidden="true" />;
 };
 
-/** A job on one of its days (or its delivery deadline): to the job. */
+/** A job on one of its days: to the job. */
 function JobItem({ entry, day, compact = false }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
-  const { job, period, kind } = entry;
-  const look = jobLook(job.commission.category, kind === 'delivery' ? 'delivery' : lookOf(job));
-  const Icon = kind === 'delivery' ? Package : ASSIGNMENT_TYPE_ICONS[job.type];
-  let time = t('myJobs.deliver');
-  if (period) {
-    const days = daysOf(period);
-    time = period.startAt.slice(0, 10) === day ? formatTime(period.startAt, i18n.language) : days.at(-1) === day ? `– ${formatTime(period.endAt, i18n.language)}` : t('commissions.allDay');
-  }
+  const { job, period } = entry;
+  const look = jobLook(job.commission.category, lookOf(job));
+  const Icon = ASSIGNMENT_TYPE_ICONS[job.type];
+  const days = daysOf(period);
+  const time = period.startAt.slice(0, 10) === day ? formatTime(period.startAt, i18n.language) : days.at(-1) === day ? `– ${formatTime(period.endAt, i18n.language)}` : t('commissions.allDay');
   const details = [
     `${job.title} · ${job.commission.title}`,
-    period ? `${formatTime(period.startAt, i18n.language)} – ${formatTime(period.endAt, i18n.language)}` : t('commissions.deliverBy', { date: formatDate(job.deliveryDue, i18n.language) }),
+    `${formatTime(period.startAt, i18n.language)} – ${formatTime(period.endAt, i18n.language)}`,
     [job.location?.name, job.location?.city].filter(Boolean).join(', '),
     t(`commissions.categories.${job.commission.category}`),
-    kind === 'delivery' ? null : t(`myJobs.looks.${lookOf(job)}`),
+    t(`myJobs.looks.${lookOf(job)}`),
   ];
 
   return (
@@ -75,8 +71,7 @@ function JobItem({ entry, day, compact = false }) {
 
 /**
  * Mijn opdrachten > Kalender: your jobs on their days in a month, those
- * waiting for your answer outlined, with their delivery deadlines. A click
- * opens the job. On a phone, a list of the days that have something.
+ * waiting for your answer striped. A click opens the job. On a phone, a list of the days that have something.
  */
 export default function MyJobsCalendarPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
@@ -94,23 +89,18 @@ export default function MyJobsCalendarPage() {
   };
   const today = dayKey(new Date());
 
-  // Each day's jobs by start, then the deadlines
+  // Each day's jobs by start
   const byDay = {};
-  const periods = (jobs ?? []).flatMap((job) => job.periods.map((period) => ({ kind: 'job', job, period })));
+  const periods = (jobs ?? []).flatMap((job) => job.periods.map((period) => ({ job, period })));
   periods.sort((a, b) => a.period.startAt.localeCompare(b.period.startAt));
   for (const entry of periods) {
     for (const day of daysOf(entry.period)) (byDay[day] ??= []).push(entry);
   }
-  for (const job of jobs ?? []) {
-    if (job.deliveryDue && job.status !== 'delivered' && job.status !== 'cancelled') {
-      (byDay[job.deliveryDue] ??= []).push({ kind: 'delivery', job, period: null });
-    }
-  }
-  const keyOf = (entry) => `${entry.kind}-${entry.job.id}-${entry.period?.id ?? ''}`;
+  const keyOf = (entry) => `${entry.job.id}-${entry.period.id}`;
   const inMonth = (date) => date.getMonth() === month.getMonth();
   const monthDays = weeks.flat().filter((date) => inMonth(date) && byDay[dayKey(date)]);
   const monthEntries = weeks.flat().flatMap((date) => byDay[dayKey(date)] ?? []);
-  const shownLooks = new Set(monthEntries.map((entry) => (entry.kind === 'delivery' ? 'delivery' : lookOf(entry.job))));
+  const shownLooks = new Set(monthEntries.map((entry) => lookOf(entry.job)));
   const shownCategories = CATEGORIES.filter((category) => monthEntries.some((entry) => entry.job.commission.category === category));
   const weekdays = weeks[0].map((date) => date.toLocaleDateString(i18n.language, { weekday: 'short' }));
 
@@ -161,7 +151,7 @@ export default function MyJobsCalendarPage() {
             </li>
           ))}
           {/* How far along: the fill, in grey */}
-          {['planned', 'waiting', 'cancelled', 'delivery']
+          {['planned', 'waiting', 'cancelled']
             .filter((look) => shownLooks.has(look))
             .map((look) => (
               <li key={look} className="flex items-center gap-1.5">

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import ApiStatusCard from '../components/api-status-card.jsx';
 import AiStyleCard from '../components/ai-style-card.jsx';
 import BacoSettingsCard from '../components/baco-settings-card.jsx';
+import DeliveryTermsCard from '../components/delivery-terms-card.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 
 /** /instellingen: settings for the whole webapp (administrators). Your own ones are on /account. */
@@ -16,6 +17,7 @@ export default function SettingsPage() {
       </div>
 
       <ApiStatusCard />
+      <DeliveryTermsCard />
       <AiStyleCard />
       <BacoSettingsCard />
     </div>

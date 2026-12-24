@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LoaderCircle, MapPin, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { axios } from '../api/index.js';
+import { placeAsAddress, searchPlaces } from '../google-maps.js';
 import { ADMIN_NS } from '../i18n/index.js';
 
 // Wait for a pause in typing, and a few letters, before asking
@@ -9,17 +9,18 @@ const DEBOUNCE_MS = 350;
 const MIN_LENGTH = 3;
 
 /**
- * Address lookup: suggestions while typing (OpenStreetMap, through the
- * backend); picking one hands its parts and coordinates to `onSelect`.
+ * Address lookup: suggestions while typing (Google Maps, also
+ * by a place's name); picking one hands its parts and coordinates to `onSelect`.
  * With `keepChoice` the picked address stays in the field (one field for
  * the address), and emptying it calls `onClear`.
  */
 export default function AddressSearch({ onSelect, disabled, initialQuery = '', keepChoice = false, onClear, id }) {
-  const { t } = useTranslation(ADMIN_NS);
+  const { t, i18n } = useTranslation(ADMIN_NS);
   const [query, setQuery] = useState(initialQuery);
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(-1);
   const boxRef = useRef(null);
@@ -32,29 +33,30 @@ export default function AddressSearch({ onSelect, disabled, initialQuery = '', k
       setItems([]);
       return undefined;
     }
-    const controller = new AbortController();
+    let cancelled = false;
     const timer = setTimeout(async () => {
       setLoading(true);
       setFailed(false);
       try {
-        const { data } = await axios.get('clients/address-search', { params: { q }, signal: controller.signal });
-        setItems(data.items);
+        const places = await searchPlaces(q, i18n.language);
+        if (cancelled) return;
+        setItems(places);
         setActive(-1);
         setOpen(true);
       } catch {
-        if (!controller.signal.aborted) {
+        if (!cancelled) {
           setFailed(true);
           setItems([]);
         }
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }, DEBOUNCE_MS);
     return () => {
       clearTimeout(timer);
-      controller.abort();
+      cancelled = true;
     };
-  }, [query]);
+  }, [query, i18n.language]);
 
   // Close the list on a click elsewhere
   useEffect(() => {
@@ -65,12 +67,22 @@ export default function AddressSearch({ onSelect, disabled, initialQuery = '', k
     return () => document.removeEventListener('mousedown', onDown);
   }, []);
 
-  const choose = (item) => {
-    onSelect(item);
-    picked.current = keepChoice ? item.label : null;
-    setQuery(keepChoice ? item.label : '');
-    setItems([]);
+  const choose = async (item) => {
+    if (picking) return;
+    setPicking(true);
+    setFailed(false);
     setOpen(false);
+    try {
+      const address = await placeAsAddress(item.placeId, i18n.language);
+      onSelect(address);
+      picked.current = keepChoice ? address.label : null;
+      setQuery(keepChoice ? address.label : '');
+      setItems([]);
+    } catch {
+      setFailed(true);
+    } finally {
+      setPicking(false);
+    }
   };
 
   const onKeyDown = (e) => {
@@ -109,7 +121,7 @@ export default function AddressSearch({ onSelect, disabled, initialQuery = '', k
         }}
         onFocus={() => items.length && setOpen(true)}
         onKeyDown={onKeyDown}
-        disabled={disabled}
+        disabled={disabled || picking}
         placeholder={t('clients.addressSearch')}
         autoComplete="off"
         role="combobox"
@@ -117,7 +129,7 @@ export default function AddressSearch({ onSelect, disabled, initialQuery = '', k
         aria-controls="address-suggestions"
         className="w-full rounded-lg border border-neutral-300 admin-dark:border-neutral-600 bg-transparent py-2 pl-9 pr-9 outline-none transition focus:border-gold-300"
       />
-      {loading && <LoaderCircle className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-neutral-400" />}
+      {(loading || picking) && <LoaderCircle className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-neutral-400" />}
 
       {failed && <p className="mt-1 text-xs text-amber-600 admin-dark:text-amber-400">{t('clients.addressSearchFailed')}</p>}
 
@@ -129,7 +141,7 @@ export default function AddressSearch({ onSelect, disabled, initialQuery = '', k
         >
           {items.length === 0 && <li className="px-3 py-2 text-sm text-neutral-500 admin-dark:text-neutral-400">{t('clients.addressNone')}</li>}
           {items.map((item, i) => (
-            <li key={`${item.label}-${item.latitude}`} role="option" aria-selected={i === active}>
+            <li key={item.placeId} role="option" aria-selected={i === active}>
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
@@ -138,14 +150,14 @@ export default function AddressSearch({ onSelect, disabled, initialQuery = '', k
                 className={`flex w-full cursor-pointer items-start gap-2 px-3 py-2 text-left text-sm ${i === active ? 'bg-neutral-100 admin-dark:bg-white/10' : ''}`}
               >
                 <MapPin className="mt-0.5 size-4 shrink-0 text-neutral-400" />
-                <span>
-                  {item.label}
-                  {item.country !== 'BE' && <span className="ml-1 text-xs text-neutral-500">({item.country})</span>}
+                <span className="min-w-0">
+                  <span className="block font-medium">{item.name}</span>
+                  {item.detail && <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{item.detail}</span>}
                 </span>
               </button>
             </li>
           ))}
-          <li className="px-3 pt-1 text-[10px] text-neutral-400">© OpenStreetMap</li>
+          {items.length > 0 && <li className="px-3 pt-1 text-right text-[10px] text-neutral-400">{t('commissions.poweredByGoogle')}</li>}
         </ul>
       )}
     </div>

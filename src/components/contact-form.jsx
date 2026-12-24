@@ -304,6 +304,8 @@ export default function ContactForm({
 
   // Spam trap: a field people never see, which bots fill in
   const trapRef = useRef(null);
+  // The places picked for the two addresses, for the webapp (the text is what counts)
+  const placesRef = useRef({ billing: null, location: null });
 
   const onSubmit = async (data) => {
     setSubmitStatus(null);
@@ -344,7 +346,8 @@ export default function ContactForm({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             ...payload,
-            ...(data.hasDates && { eventDays: data.eventDays || [] }),
+            ...(data.hasDates && { eventDays: data.eventDays || [], locationPlace: placesRef.current.location ?? undefined }),
+            ...(data.hasCompany && { billingPlace: placesRef.current.billing ?? undefined }),
             website: trapRef.current?.value || undefined,
           }),
         }).then((res) => {
@@ -526,6 +529,7 @@ export default function ContactForm({
                   <LocationPickerField
                     value={field.value}
                     onChange={field.onChange}
+                    onPlace={(place) => (placesRef.current.billing = place)}
                     placeholder={t('contactform.company.address')}
                     dark={dark}
                     strong={strong}
@@ -553,6 +557,7 @@ export default function ContactForm({
                     <LocationPickerField
                       value={field.value}
                       onChange={field.onChange}
+                      onPlace={(place) => (placesRef.current.location = place)}
                       error={errors.location}
                       placeholder={t('contactform.location')}
                       dark={dark}

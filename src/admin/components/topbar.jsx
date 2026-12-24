@@ -22,7 +22,6 @@ const PATH_LABEL_KEYS = {
   paginas: 'nav.pages',
   lijst: 'nav.list',
   baco: 'nav.baco',
-  aanvragen: 'nav.requests',
   klanten: 'nav.clients',
   commissies: 'nav.commissions',
   'sociale-media': 'nav.social',
@@ -82,9 +81,6 @@ export default function Topbar({ onOpenMenu }) {
   // /klanten/<id>: the client's name (already loaded by its screen)
   const clientId = parents[0] === 'klanten' && /^\d+$/.test(parents[1] ?? '') ? parents[1] : null;
   const { data: client } = useSWR(clientId ? `clients/${clientId}` : null, api.getById);
-  // /aanvragen/<id>: the sender's name
-  const requestId = parents[0] === 'aanvragen' && /^\d+$/.test(parents[1] ?? '') ? parents[1] : null;
-  const { data: request } = useSWR(requestId ? `requests/${requestId}` : null, api.getById);
   // /opdrachten/<id>: your job's title
   const myJobId = parents[0] === 'opdrachten' && /^\d+$/.test(parents[1] ?? '') ? parents[1] : null;
   const { data: myJob } = useSWR(myJobId ? `my-assignments/${myJobId}` : null, api.getById);
@@ -103,7 +99,6 @@ export default function Topbar({ onOpenMenu }) {
       return (parts === pathParts ? commission : originCommission)?.assignments.find((a) => String(a.id) === part)?.title ?? '…';
     }
     if (part === clientId && index === 1) return client?.name ?? '…';
-    if (part === requestId && index === 1) return request ? [request.firstName, request.surname].filter(Boolean).join(' ') : '…';
     // "nieuw" names what's being made: a client, a commission or an assignment
     if (part === 'nieuw' && parts[index - 1] === 'commissies') return t('commissions.newTitle');
     if (part === 'nieuw' && parts[index - 1] === 'opdrachten') return t('commissions.newAssignment');

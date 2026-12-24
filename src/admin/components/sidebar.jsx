@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, ClipboardCheck, Images, Inbox, LayoutDashboard, ListChecks, GlassWater, LogOut, Megaphone, PanelLeftClose, Quote, Radar, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
+import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, ClipboardCheck, Images, LayoutDashboard, ListChecks, GlassWater, LogOut, Megaphone, PanelLeftClose, Quote, Radar, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -18,7 +18,7 @@ import SnapLogo from './snap-logo.jsx';
 // `menu`: a menu instead of a link of its own: 'pages' the website pages,
 // 'commissions' and 'social' their list and calendar, 'followUp' its pages.
 // `allow`: only shown to the roles it lets in (admin/roles.js).
-// `badge`: shows a count: 'requests' the new website requests, 'jobs' your
+// `badge`: shows a count: 'commissions' the ones still a request, 'jobs' your
 // jobs waiting for your answer, 'followUp' the fees to pay, late
 // deliveries and double bookings, 'notifications' the unread notifications.
 const groups = [
@@ -33,8 +33,7 @@ const groups = [
   {
     key: 'work',
     links: [
-      { to: '/aanvragen', labelKey: 'nav.requests', Icon: Inbox, allow: canEditSite, badge: 'requests' },
-      { to: '/commissies', labelKey: 'nav.commissions', Icon: Briefcase, menu: 'commissions', allow: canEditSite },
+      { to: '/commissies', labelKey: 'nav.commissions', Icon: Briefcase, menu: 'commissions', allow: canEditSite, badge: 'commissions' },
       { to: '/opvolging', labelKey: 'nav.followUp', Icon: ClipboardCheck, menu: 'followUp', allow: canEditSite, badge: 'followUp' },
       { to: '/klanten', labelKey: 'nav.clients', Icon: Building2, allow: canEditSite },
     ],
@@ -271,9 +270,10 @@ export function NavItems({ collapsed = false, onNavigate }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const { user } = useAuth();
-  // New website requests, checked again every minute
-  const { data: requestCount } = useSWR(canEditSite(user?.role) ? 'requests/count' : null, api.getById, { refreshInterval: 60_000 });
-  const newRequests = requestCount?.new ?? 0;
+  // Commissions that are still a request (those from the website start as
+  // one), checked again every minute
+  const { data: newCommissions } = useSWR(canEditSite(user?.role) ? 'commissions?status=new&page=1&limit=1' : null, api.getPage, { refreshInterval: 60_000 });
+  const requests = newCommissions?.total ?? 0;
   const unreadNotifications = useNotifications().unread;
   // Your jobs waiting for your answer
   const { data: myJobs } = useSWR(isTeam(user?.role) ? 'my-assignments' : null, api.getAll, { refreshInterval: 60_000 });
@@ -291,7 +291,7 @@ export function NavItems({ collapsed = false, onNavigate }) {
   const attention = followUps.fees + followUps.deliveries + followUps.doubleBookings;
   const badges = {
     jobs: { count: waitingJobs, label: t('myJobs.waitingCount', { count: waitingJobs }) },
-    requests: { count: newRequests, label: t('requests.newCount', { count: newRequests }) },
+    commissions: { count: requests, label: t('commissions.newCount', { count: requests }) },
     followUp: { count: attention, label: t('followUp.attentionCount', { count: attention }), counts: followUps },
     notifications: { count: unreadNotifications, label: t('notifications.unreadCount', { count: unreadNotifications }) },
   };

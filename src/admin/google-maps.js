@@ -118,7 +118,7 @@ const BELGIUM = { north: 51.51, south: 49.49, east: 6.41, west: 2.54 };
 let placeSession = null;
 
 /**
- * Google Maps places matching `input` (venues and addresses):
+ * Google Maps places matching `input` (venues and addresses, in every address field of the webapp):
  * [{ placeId, name, detail }], best first.
  */
 export async function searchPlaces(input, language) {
@@ -141,30 +141,76 @@ export async function searchPlaces(input, language) {
     }));
 }
 
-/**
- * A place as a new location (name, address parts, coordinates and its
- * place id), ready to save. Ends the search's session.
- */
-export async function placeAsLocation(placeId, language) {
-  const { Place } = await mapsLibrary('places');
-  const place = new Place({ id: placeId, requestedLanguage: language });
-  await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'addressComponents', 'location'], sessionToken: placeSession ?? undefined });
-  placeSession = null;
+// An address's parts from Google's components, as we save them; `read`
+// gives a component's [long, short] text (it differs per service)
+function addressParts(components, read) {
   const part = (type, short = false) => {
-    const found = place.addressComponents?.find((component) => component.types.includes(type));
-    return found ? (short ? found.shortText : found.longText) : null;
+    const found = components?.find((component) => component.types.includes(type));
+    return found ? read(found)[short ? 1 : 0] : null;
   };
   return {
-    name: place.displayName || place.formattedAddress?.split(',')[0] || '',
     street: part('route'),
     houseNumber: part('street_number'),
     postalCode: part('postal_code'),
     city: part('locality') ?? part('postal_town') ?? part('administrative_area_level_2'),
     country: part('country', true) ?? 'BE',
-    latitude: place.location ? Number(place.location.lat().toFixed(6)) : null,
-    longitude: place.location ? Number(place.location.lng().toFixed(6)) : null,
-    googlePlaceId: placeId,
   };
+}
+
+// "Veldstraat 12, 9000 Gent"
+const addressLabel = ({ street, houseNumber, postalCode, city }) =>
+  [[street, houseNumber], [postalCode, city]].map((line) => line.filter(Boolean).join(' ')).filter(Boolean).join(', ');
+
+// A picked place's fields. Ends the search's session
+async function placeDetails(placeId, language, fields) {
+  const { Place } = await mapsLibrary('places');
+  const place = new Place({ id: placeId, requestedLanguage: language });
+  await place.fetchFields({ fields: ['formattedAddress', 'addressComponents', 'location', ...fields], sessionToken: placeSession ?? undefined });
+  placeSession = null;
+  return {
+    place,
+    address: {
+      ...addressParts(place.addressComponents, (component) => [component.longText, component.shortText]),
+      latitude: place.location ? Number(place.location.lat().toFixed(6)) : null,
+      longitude: place.location ? Number(place.location.lng().toFixed(6)) : null,
+    },
+  };
+}
+
+/**
+ * A place as a new location (name, address parts, coordinates and its
+ * place id), ready to save.
+ */
+export async function placeAsLocation(placeId, language) {
+  const { place, address } = await placeDetails(placeId, language, ['displayName']);
+  return { name: place.displayName || place.formattedAddress?.split(',')[0] || '', ...address, googlePlaceId: placeId };
+}
+
+/** Only a place's address: its parts, coordinates and `label` ("Veldstraat 12, 9000 Gent"). */
+export async function placeAsAddress(placeId, language) {
+  const { place, address } = await placeDetails(placeId, language, []);
+  return { label: addressLabel(address) || place.formattedAddress || '', ...address };
+}
+
+/**
+ * The nearest address to a point ({ latitude, longitude }), keeping the
+ * point itself; null when there's none.
+ */
+export async function addressAt({ latitude, longitude }, language) {
+  const { Geocoder } = await mapsLibrary('geocoding');
+  let results;
+  try {
+    ({ results } = await new Geocoder().geocode({ location: { lat: latitude, lng: longitude }, language }));
+  } catch (error) {
+    if (error?.code === 'ZERO_RESULTS') return null;
+    throw error;
+  }
+  const has = (type) => (result) => result.address_components.some((component) => component.types.includes(type));
+  // With a house number when there is one near, else the street
+  const found = results.find(has('street_number')) ?? results.find(has('route')) ?? results.find(has('locality'));
+  if (!found) return null;
+  const address = addressParts(found.address_components, (component) => [component.long_name, component.short_name]);
+  return { label: addressLabel(address) || found.formatted_address, ...address, latitude, longitude };
 }
 
 /** Whether Google Maps can be used here (a key is set). */

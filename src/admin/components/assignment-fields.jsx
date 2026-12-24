@@ -192,7 +192,7 @@ function FeeByToggle({ values, onChange, hourlyRate, disabled }) {
 }
 
 /**
- * One assignment: what kind, status, price and delivery on the left; who
+ * One assignment: what kind, status and price on the left; who
  * does it and their fee on the right (stacked on a small screen); its days
  * below, across both.
  */
@@ -251,15 +251,12 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
         <Field id={`${idPrefix}-title`} label={t('commissions.fields.assignmentTitle')} error={errors.title}>
           <input id={`${idPrefix}-title`} {...invalidProps(`${idPrefix}-title`, errors.title)} value={values.title} onChange={set('title')} maxLength={255} placeholder={t('commissions.assignmentTitleHint')} className={inputClass} />
         </Field>
-        <Field id={`${idPrefix}-status`} label={t('commissions.fields.step')}>
-          <Select id={`${idPrefix}-status`} value={values.status} onChange={(value) => set('status')({ target: { value } })} options={[...stepsOf(values.type), 'cancelled'].map((status) => ({ value: status, label: t(`commissions.assignmentStatuses.${status}`) }))} />
-        </Field>
         <div className="grid gap-4 sm:grid-cols-2">
+          <Field id={`${idPrefix}-status`} label={t('commissions.fields.step')}>
+            <Select id={`${idPrefix}-status`} value={values.status} onChange={(value) => set('status')({ target: { value } })} options={[...stepsOf(values.type), 'cancelled'].map((status) => ({ value: status, label: t(`commissions.assignmentStatuses.${status}`) }))} />
+          </Field>
           <Field id={`${idPrefix}-amount`} label={t('commissions.fields.amount')} error={errors.amount}>
             <input id={`${idPrefix}-amount`} {...invalidProps(`${idPrefix}-amount`, errors.amount)} type="number" min="0" step="0.01" value={values.amount} onChange={set('amount')} className={inputClass} />
-          </Field>
-          <Field id={`${idPrefix}-delivery`} label={t('commissions.fields.deliveryDue')} error={errors.deliveryDue}>
-            <DateInput id={`${idPrefix}-delivery`} {...invalidProps(`${idPrefix}-delivery`, errors.deliveryDue)} value={values.deliveryDue} onChange={set('deliveryDue')} className={inputClass} />
           </Field>
         </div>
         <Field id={`${idPrefix}-description`} label={t('commissions.fields.description')}>

@@ -21,9 +21,12 @@ const ANSWER_LOOKS = {
 /**
  * Whether the one on the job said yes, no or nothing yet (from what's saved),
  * or what happens on saving when someone new is picked. The
- * line below the title is kept to one: cut off when it doesn't fit.
+ * line below the title is kept to one: cut off when it doesn't fit. As a
+ * `pill` only the title, with that line on hover; of a yes or no answer
+ * yet only the name (the colour says the rest, in words on hover and for
+ * screen readers).
  */
-export default function AnswerCard({ saved, employeeId, employees, me, className = '' }) {
+export default function AnswerCard({ saved, employeeId, employees, me, pill = false, className = '' }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const picked = employees.find((option) => String(option.id) === String(employeeId));
   const same = picked && saved?.employee && picked.id === saved.employee.id;
@@ -54,6 +57,16 @@ export default function AnswerCard({ saved, employeeId, employees, me, className
     text = t('commissions.answer.asked');
   } else return null;
   const { Icon } = ANSWER_LOOKS[look];
+  if (pill) {
+    const named = look === 'accepted' || look === 'pending';
+    return (
+      <span title={[named && title, text].filter(Boolean).join('. ') || undefined} className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-0.5 text-sm font-medium ${ANSWER_LOOKS[look].className} ${className}`}>
+        <Icon className="size-3.5 shrink-0" />
+        <span className="min-w-0 truncate">{named ? full(picked) : title}</span>
+        {named && <span className="sr-only">: {title}</span>}
+      </span>
+    );
+  }
   return (
     <div role="status" className={`flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-sm ${ANSWER_LOOKS[look].className} ${className}`}>
       <Icon className="mt-0.5 size-4 shrink-0" />

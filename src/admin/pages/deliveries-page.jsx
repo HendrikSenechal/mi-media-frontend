@@ -17,7 +17,8 @@ const card = 'overflow-hidden rounded-card bg-white shadow-sm admin-dark:bg-neut
 // The days ahead to look at
 const WINDOWS = [7, 14, 30];
 
-/** /opvolging/leveringen: the deliveries still to make, late ones first, then by deadline. */
+/** /opvolging/leveringen: the deliveries still to make (each its kind's
+ * delivery term from the settings after its last day), late ones first. */
 export default function DeliveriesPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
@@ -71,7 +72,7 @@ export default function DeliveriesPage() {
                         </span>
                       </span>
                       <span className={`mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm ${muted}`}>
-                        <span className="font-medium text-neutral-700 admin-dark:text-neutral-200">{t('commissions.deliverBy', { date: formatDate(item.deliveryDue, i18n.language) })}</span>
+                        <span className="font-medium text-neutral-700 admin-dark:text-neutral-200">{t('commissions.deliverBy', { date: formatDate(item.due, i18n.language) })}</span>
                         <span className="flex items-center gap-1"><Building2 className="size-3.5" />{item.client.name}</span>
                         <span className="flex items-center gap-1">
                           <User className="size-3.5" />

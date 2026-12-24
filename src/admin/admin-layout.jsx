@@ -26,7 +26,7 @@ export default function AdminLayout() {
             {/* Above the scrolling screen too, so its scrollbar starts below it
                 and the bar keeps its width */}
             <Topbar onOpenMenu={() => setMobileNavOpen(true)} />
-            <div className="flex-1 overflow-auto">
+            <div data-work-area className="flex-1 overflow-auto">
               <Outlet />
             </div>
           </div>

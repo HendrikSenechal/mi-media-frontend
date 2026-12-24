@@ -117,6 +117,8 @@ export default function RequestFormPage() {
   const [client, setClient] = useState(token ? 'loading' : null);
   const [status, setStatus] = useState(null);
   const trapRef = useRef(null);
+  // The places picked for the two addresses, for the webapp (the text is what counts)
+  const placesRef = useRef({ billing: null, location: null });
 
   const schema = z
     .object({
@@ -243,6 +245,8 @@ export default function RequestFormPage() {
       body: JSON.stringify({
         ...payload,
         eventDays: data.eventDays,
+        locationPlace: placesRef.current.location ?? undefined,
+        ...(data.hasCompany && { billingPlace: placesRef.current.billing ?? undefined }),
         ...(token && client && typeof client === 'object' && { clientToken: token }),
         website: trapRef.current?.value || undefined,
       }),
@@ -349,7 +353,7 @@ export default function RequestFormPage() {
                       <Controller
                         name="billingAddress"
                         control={control}
-                        render={({ field }) => <LocationPickerField dark={false} value={field.value} onChange={field.onChange} placeholder={t('contactform.company.address')} />}
+                        render={({ field }) => <LocationPickerField dark={false} value={field.value} onChange={field.onChange} onPlace={(place) => (placesRef.current.billing = place)} placeholder={t('contactform.company.address')} />}
                       />
                     </div>
                   )}
@@ -372,7 +376,7 @@ export default function RequestFormPage() {
                     <Controller
                       name="location"
                       control={control}
-                      render={({ field }) => <LocationPickerField dark={false} value={field.value} onChange={field.onChange} error={errors.location} placeholder={t('contactform.location')} />}
+                      render={({ field }) => <LocationPickerField dark={false} value={field.value} onChange={field.onChange} onPlace={(place) => (placesRef.current.location = place)} error={errors.location} placeholder={t('contactform.location')} />}
                     />
                     {dayFields.map((field, index) => (
                       <DayRow key={field.id} index={index} control={control} errors={errors} trigger={trigger} t={t} onRemove={() => removeDay(index)} canRemove={dayFields.length > 1} />

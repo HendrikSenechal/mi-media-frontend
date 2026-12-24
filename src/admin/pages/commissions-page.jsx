@@ -8,6 +8,7 @@ import ErrorMessage from '../components/error-message.jsx';
 import Pagination, { PageSizeSelect } from '../components/pagination.jsx';
 import { usePage } from '../pagination.js';
 import Loader from '../components/loader.jsx';
+import { CopyFormLink } from '../components/form-link.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
 import { ASSIGNMENT_TYPE_ICONS, COMMISSION_STATUSES, formatMoney, formatSpan, profitOf, revenueOf, statusClass } from '../commissions.js';
@@ -20,8 +21,21 @@ import { GREEN_TEXT } from '../tones.js';
 const rowClass =
   'items-center gap-x-4 gap-y-1 px-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_8rem_6rem_minmax(0,1.3fr)_6rem] xl:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_8rem_6rem_minmax(0,1.3fr)_6rem_6rem_9rem]';
 
+// By status and then by day, by day, or the last added first; remembered in this browser
+const SORTS = ['status', 'date', 'created'];
+const SORT_KEY = 'admin.commissionSort';
+function storedSort() {
+  try {
+    const stored = localStorage.getItem(SORT_KEY);
+    return SORTS.includes(stored) ? stored : SORTS[0];
+  } catch {
+    return SORTS[0];
+  }
+}
+
 /**
- * Commissies: every commission, newest first.
+ * Commissies: every commission, per status by day (what's next first, then
+ * what's past); or only by day, or the last added first.
  */
 export default function CommissionsPage() {
   const { t, i18n } = useTranslation(ADMIN_NS);
@@ -31,6 +45,7 @@ export default function CommissionsPage() {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
+  const [sort, setSort] = useState(storedSort);
   // Only commissions with a job for one of these people
   const [photographers, setPhotographers] = useState([]);
   const { data: employees } = useSWR('commissions/employees', api.getAll);
@@ -40,8 +55,17 @@ export default function CommissionsPage() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const params = new URLSearchParams({ ...(query && { search: query }), ...(status && { status }), ...(photographers.length && { employees: photographers.join(',') }) });
-  const { page, setPage, pageSize, setPageSize, onTotal, fitting, fitRef } = usePage(`${query}|${status}|${photographers.join(',')}`);
+  const changeSort = (value) => {
+    setSort(value);
+    try {
+      localStorage.setItem(SORT_KEY, value);
+    } catch {
+      // Not remembered, still sorted now
+    }
+  };
+
+  const params = new URLSearchParams({ ...(sort !== 'created' && { sort }), ...(query && { search: query }), ...(status && { status }), ...(photographers.length && { employees: photographers.join(',') }) });
+  const { page, setPage, pageSize, setPageSize, onTotal, fitting, fitRef } = usePage(`${sort}|${query}|${status}|${photographers.join(',')}`);
   const { data, error, isLoading } = useSWR(`commissions?${params}&page=${page}&limit=${pageSize}`, api.getPage, {
     keepPreviousData: true,
     onSuccess: (result) => onTotal(result.total),
@@ -55,14 +79,17 @@ export default function CommissionsPage() {
           <div>
             <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>
           </div>
-          <Link to={adminPath('/commissies/nieuw')} className="flex items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400">
-            <Plus className="size-4" />
-            {t('commissions.add')}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <CopyFormLink />
+            <Link to={adminPath('/commissies/nieuw')} className="flex items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400">
+              <Plus className="size-4" />
+              {t('commissions.add')}
+            </Link>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-56 flex-1">
+          <div className="relative min-w-48 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
             <input
               type="search"
@@ -76,6 +103,7 @@ export default function CommissionsPage() {
           <Select look="pill" value={status} onChange={setStatus} aria-label={t('commissions.fields.status')} options={[{ value: '', label: t('commissions.allStatuses') }, ...COMMISSION_STATUSES.map((value) => ({ value, label: t(`commissions.statuses.${value}`) }))]} />
           <PhotographerFilter value={photographers} onChange={setPhotographers} employees={employees ?? []} colourOf={photographerColours(employees ?? [])} />
           <PageSizeSelect pageSize={pageSize} setPageSize={setPageSize} fitting={fitting} />
+          <Select look="pill" value={sort} onChange={changeSort} aria-label={t('commissions.sort.label')} options={SORTS.map((value) => ({ value, label: t(`commissions.sort.${value}`) }))} />
         </div>
       </section>
 

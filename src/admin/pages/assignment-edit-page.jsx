@@ -15,22 +15,17 @@ import { useFieldErrors } from '../validation.js';
 import { dangerFilledClass } from '../buttons.js';
 import { useConfirm } from '../contexts/confirm.js';
 import { useUnsavedValues } from '../contexts/unsaved.js';
-import { assignmentErrors, assignmentToInput, assignmentToValues, newPeriod, periodsFromRequest } from '../commissions.js';
+import { assignmentErrors, assignmentToInput, assignmentToValues, newPeriod } from '../commissions.js';
 
 const isAffectedKey = (key) => typeof key === 'string' && ['commissions', 'clients'].some((prefix) => key.startsWith(prefix));
 
-function AssignmentForm({ commission, assignment, request }) {
+function AssignmentForm({ commission, assignment }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const leave = useLeave();
   const { mutate } = useSWRConfig();
   const creating = !assignment;
-  // The commission's first assignment, made from a request: its requested days
-  const [values, setValues] = useState(() =>
-    assignment
-      ? assignmentToValues(assignment)
-      : { ...assignmentToValues(null), periods: request ? periodsFromRequest(request) : [newPeriod()] },
-  );
+  const [values, setValues] = useState(() => (assignment ? assignmentToValues(assignment) : { ...assignmentToValues(null), periods: [newPeriod()] }));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check } = useFieldErrors(assignmentErrors, values);
@@ -111,15 +106,12 @@ export default function AssignmentEditPage() {
   const { id, assignmentId } = useParams();
   const adminPath = useAdminPath();
   const { data: commission, error } = useSWR(`commissions/${id}`, api.getById);
-  // A commission from a request, still without assignments: start from its days
-  const fromRequest = !assignmentId && commission?.requestId && !commission.assignments.length;
-  const { data: request, error: requestError } = useSWR(fromRequest ? `requests/${commission.requestId}` : null, api.getById);
 
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/commissies')} />;
   if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
-  if (!commission || (fromRequest && !request && !requestError)) return <Loader />;
+  if (!commission) return <Loader />;
 
   const assignment = assignmentId ? commission.assignments.find((a) => String(a.id) === assignmentId) : null;
   if (assignmentId && !assignment) return <Navigate replace to={adminPath(`/commissies/${id}`)} />;
-  return <AssignmentForm key={assignment?.id ?? 'new'} commission={commission} assignment={assignment} request={fromRequest ? request : null} />;
+  return <AssignmentForm key={assignment?.id ?? 'new'} commission={commission} assignment={assignment} />;
 }

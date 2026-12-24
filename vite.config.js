@@ -38,16 +38,6 @@ function webappPwa(apiUrl) {
       // from this file inside them, only literal values (the API's address
       // goes in as a regular expression)
       runtimeCaching: [
-        // Map tiles of the locations opened before (before the images rule, which would take them)
-        {
-          urlPattern: ({ url }) => url.hostname === 'tile.openstreetmap.org',
-          handler: 'CacheFirst',
-          options: {
-            cacheName: 'webapp-map-tiles',
-            expiration: { maxEntries: 1000, maxAgeSeconds: 30 * DAY },
-            cacheableResponse: { statuses: [0, 200] },
-          },
-        },
         // Photos and logos, also the ones the API serves
         {
           urlPattern: ({ request }) => request.destination === 'image',

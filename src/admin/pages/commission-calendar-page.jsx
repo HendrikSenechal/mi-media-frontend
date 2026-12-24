@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Inbox, Palette, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Palette, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
@@ -17,12 +17,6 @@ import HoverCard from '../components/hover-card.jsx';
 // A job nobody is on yet: grey stripes, like a commission that isn't
 // confirmed (statusLook)
 const NOBODY = { hex: '#a3a3a3' };
-// A request's wished-for day: a grey dashed outline, no background; not a
-// job yet
-const REQUEST = {
-  item: 'border border-dashed border-neutral-400 bg-transparent text-neutral-700 hover:bg-neutral-100 admin-dark:border-neutral-500 admin-dark:text-neutral-200 admin-dark:hover:bg-white/5',
-  dot: 'border border-dashed border-neutral-400 bg-transparent admin-dark:border-neutral-500',
-};
 
 // How far the commission is: confirmed (or done) in the photographer's
 // colour; not yet (new, or an offer) or nobody on it striped in it; declined or cancelled
@@ -46,48 +40,17 @@ const CONFIRMED_LOOK = { className: 'bg-neutral-300 admin-dark:bg-neutral-500', 
 const OFF_LOOK = { className: 'bg-neutral-100 admin-dark:bg-white/10 border border-neutral-300 admin-dark:border-neutral-600', style: undefined };
 
 // What the calendar shows (?filter=): everything, or what still needs
-// work (requests without a commission, new commissions with no offer yet,
-// jobs nobody is on), or one kind
+// work (new commissions with no offer yet, jobs nobody is on), or one kind
 const FILTERS = {
   all: () => true,
-  todo: ({ kind, item }) => kind === 'request' || item.status === 'new' || (item.employeeId === null && !OFF.includes(item.status)),
-  requests: ({ kind }) => kind === 'request',
-  new: ({ kind, item }) => kind === 'job' && item.status === 'new',
-  offer: ({ kind, item }) => kind === 'job' && item.status === 'offer',
-  unstaffed: ({ kind, item }) => kind === 'job' && item.employeeId === null && !OFF.includes(item.status),
-  confirmed: ({ kind, item }) => kind === 'job' && ['confirmed', 'delivered', 'done'].includes(item.status),
-  off: ({ kind, item }) => kind === 'job' && OFF.includes(item.status),
+  todo: (item) => item.status === 'new' || (item.employeeId === null && !OFF.includes(item.status)),
+  new: (item) => item.status === 'new',
+  offer: (item) => item.status === 'offer',
+  unstaffed: (item) => item.employeeId === null && !OFF.includes(item.status),
+  confirmed: (item) => ['confirmed', 'delivered', 'invoiced', 'paid', 'done'].includes(item.status),
+  off: (item) => OFF.includes(item.status),
 };
 const filterFrom = (value) => (value in FILTERS ? value : 'all');
-
-// What a request is called in the calendar: its company, or who sent it
-const requestLabel = (item) => item.companyName || item.name;
-
-/** A request's day: its time and who asked, to the request. */
-function RequestItem({ item, day, compact = false }) {
-  const { t, i18n } = useTranslation(ADMIN_NS);
-  const adminPath = useAdminPath();
-  const starts = item.startAt.slice(0, 10) === day;
-  const time = starts ? formatTime(item.startAt, i18n.language) : `– ${formatTime(item.endAt, i18n.language)}`;
-  const details = [
-    t('commissions.calendarRequest'),
-    item.companyName ? `${item.companyName} · ${item.name}` : item.name,
-    `${formatTime(item.startAt, i18n.language)} – ${formatTime(item.endAt, i18n.language)}`,
-  ];
-
-  return (
-    <HoverCard lines={details}>
-      <Link
-        to={adminPath(`/aanvragen/${item.requestId}`)}
-        className={`flex min-w-0 items-center gap-1.5 rounded-md px-1.5 transition-colors ${REQUEST.item} ${compact ? 'py-0.5 text-xs' : 'py-1.5 text-sm'}`}
-      >
-        <Inbox className="size-3 shrink-0 opacity-70" />
-        <span className="shrink-0 tabular-nums opacity-75">{time}</span>
-        <span className="truncate font-medium">{requestLabel(item)}</span>
-      </Link>
-    </HoverCard>
-  );
-}
 
 /**
  * One assignment on one day: its time, commission and its photographer's
@@ -154,8 +117,7 @@ function CalendarItem({ item, day, colour, compact = false, edge = 'rounded-md',
 
 /**
  * Commissies > Kalender: every assignment's days in a month, coloured and
- * sorted by who does it, with the days new booking requests ask for. A click
- * on a day starts a new commission on it. On a phone, a list of the days that
+ * sorted by who does it. A click on a day starts a new commission on it. On a phone, a list of the days that
  * have something.
  */
 export default function CommissionCalendarPage() {
@@ -171,7 +133,7 @@ export default function CommissionCalendarPage() {
   // The month and the filters in the address, without the defaults
   const show = (maand, nextFilter = filter, nextChosen = chosen) =>
     setSearchParams({ ...(maand && { maand }), ...(nextFilter !== 'all' && { filter: nextFilter }), ...(nextChosen.length && { fotografen: nextChosen.join(',') }) });
-  const ofPhotographers = ({ kind, item }) => !chosen.length || (kind === 'job' && chosen.includes(item.employeeId));
+  const ofPhotographers = (item) => !chosen.length || chosen.includes(item.employeeId);
   const weeks = weeksOf(month);
   const from = dayKey(weeks[0][0]);
   const to = dayKey(weeks.at(-1)[6]);
@@ -189,32 +151,30 @@ export default function CommissionCalendarPage() {
   // Each photographer's colour (as on the maps); nobody yet: grey
   const hexOf = photographerColours(team ?? [], data?.items ?? []);
   const colourOf = (employeeId) => (employeeId === null ? NOBODY : { hex: hexOf(employeeId) });
-  // Each day's jobs, by photographer (nobody yet last), then by start; then
-  // the requests
+  // Each day's jobs, by photographer (nobody yet last), then by start
   const jobs = [...(data?.items ?? [])].sort(
     (a, b) =>
       (a.employee === null) - (b.employee === null) ||
       (a.employee ?? '').localeCompare(b.employee ?? '', i18n.language) ||
       a.startAt.localeCompare(b.startAt),
   );
-  const entries = [...jobs.map((item) => ({ kind: 'job', item })), ...(data?.requests ?? []).map((item) => ({ kind: 'request', item }))];
   // How many each filter has over all time, whatever month is shown: the
   // calendar of every day there is (until it's loaded, the weeks shown)
   const { data: everything } = useSWR('commissions/calendar?from=1970-01-01&to=2999-12-31', api.getById);
-  const allEntries = everything ? [...everything.items.map((item) => ({ kind: 'job', item })), ...everything.requests.map((item) => ({ kind: 'request', item }))] : entries;
-  const counts = Object.fromEntries(Object.entries(FILTERS).map(([name, test]) => [name, allEntries.filter(ofPhotographers).filter(test).length]));
+  const allItems = everything?.items ?? jobs;
+  const counts = Object.fromEntries(Object.entries(FILTERS).map(([name, test]) => [name, allItems.filter(ofPhotographers).filter(test).length]));
   const byDay = {};
-  for (const entry of entries.filter(ofPhotographers).filter(FILTERS[filter])) {
-    for (const day of daysOf(entry.item)) (byDay[day] ??= []).push(entry);
+  for (const item of jobs.filter(ofPhotographers).filter(FILTERS[filter])) {
+    for (const day of daysOf(item)) (byDay[day] ??= []).push(item);
   }
   // A day's jobs of one commission next to each other (where the first of
   // them is), by start time, so they can touch as one block
   for (const day of Object.keys(byDay)) {
     const list = byDay[day];
     const firstAt = new Map();
-    list.forEach((entry, i) => entry.kind === 'job' && !firstAt.has(entry.item.commissionId) && firstAt.set(entry.item.commissionId, i));
-    const at = (entry, i) => (entry.kind === 'job' ? firstAt.get(entry.item.commissionId) : i);
-    byDay[day] = list.map((entry, i) => [entry, i]).sort(([x, i], [y, j]) => at(x, i) - at(y, j) || x.item.startAt.localeCompare(y.item.startAt) || i - j).map(([entry]) => entry);
+    list.forEach((item, i) => !firstAt.has(item.commissionId) && firstAt.set(item.commissionId, i));
+    const at = (item) => firstAt.get(item.commissionId);
+    byDay[day] = [...list].sort((x, y) => at(x) - at(y) || x.startAt.localeCompare(y.startAt));
   }
   // Commissions with more than one job: hovering one rings all of them
   const jobCount = {};
@@ -222,13 +182,13 @@ export default function CommissionCalendarPage() {
   const [linkedCommission, setLinkedCommission] = useState(null);
   const EDGES = { only: 'rounded-md', first: 'rounded-t-md', middle: '', last: 'rounded-b-md' };
   // A day's entries in runs: a commission's jobs that follow each other
-  // are one run (one block), anything else a run of its own
+  // are one run (one block)
   const runsOf = (list) => {
     const runs = [];
-    for (const entry of list) {
+    for (const item of list) {
       const last = runs.at(-1);
-      if (entry.kind === 'job' && last?.[0].kind === 'job' && last[0].item.commissionId === entry.item.commissionId) last.push(entry);
-      else runs.push([entry]);
+      if (last?.[0].commissionId === item.commissionId) last.push(item);
+      else runs.push([item]);
     }
     return runs;
   };
@@ -250,21 +210,20 @@ export default function CommissionCalendarPage() {
   // bottom of the last; a folded one as one line
   const renderRuns = (runs, day, compact, folded = new Set()) =>
     runs.map((run) => {
-      const [{ kind, item }] = run;
-      if (kind === 'request') return <RequestItem key={`r${item.requestId}-${item.startAt}`} item={item} day={day} compact={compact} />;
+      const [item] = run;
       const linkable = jobCount[item.commissionId] > 1;
       const ring = linkable && linkedCommission === item.commissionId ? 'ring-2 ring-neutral-900 admin-dark:ring-white' : '';
       const onLink = linkable ? setLinkedCommission : null;
       if (folded.has(run)) {
         return (
           <div key={`c${item.commissionId}-${item.id}`} className={`flex min-w-0 flex-col rounded-md ${ring}`}>
-            <CalendarItem item={item} day={day} colour={colourOf(item.employeeId)} compact={compact} onLink={onLink} group={run.map((entry) => entry.item)} colourOf={colourOf} />
+            <CalendarItem item={item} day={day} colour={colourOf(item.employeeId)} compact={compact} onLink={onLink} group={run} colourOf={colourOf} />
           </div>
         );
       }
       return (
         <div key={`c${item.commissionId}-${item.id}`} className={`flex min-w-0 flex-col rounded-md ${ring}`}>
-          {run.map(({ item: job }, i) => (
+          {run.map((job, i) => (
             <CalendarItem
               key={job.id}
               item={job}
@@ -278,7 +237,6 @@ export default function CommissionCalendarPage() {
         </div>
       );
     });
-  const nameOf = ({ kind, item }) => (kind === 'request' ? requestLabel(item) : item.commissionTitle);
   // The legend's dropdown: closes on a click elsewhere or Escape
   const [legendOpen, setLegendOpen] = useState(false);
   const legendRef = useRef(null);
@@ -298,7 +256,6 @@ export default function CommissionCalendarPage() {
   // The photographers this month, for the legend
   const photographers = [...new Map(jobs.filter((item) => item.employeeId !== null).map((item) => [item.employeeId, item.employee])).entries()];
   const hasNobody = jobs.some((item) => item.employeeId === null);
-  const hasRequests = (data?.requests ?? []).length > 0;
   // Which of the three looks this month has, for the legend
   const shownLooks = new Set(jobs.map((item) => (OFF.includes(item.status) ? 'off' : UNCONFIRMED.includes(item.status) ? 'unconfirmed' : 'confirmed')));
   const newOn = (day) => adminPath(`/commissies/nieuw?dag=${day}`);
@@ -376,12 +333,6 @@ export default function CommissionCalendarPage() {
                       {t('commissions.calendarLooks.off')}
                     </li>
                   )}
-                  {hasRequests && (
-                    <li className="flex items-center gap-1.5">
-                      <span className={`h-3.5 w-6 shrink-0 rounded ${REQUEST.dot}`} aria-hidden="true" />
-                      {t('commissions.calendarRequests')}
-                    </li>
-                  )}
                   {/* The photographers, their dot centred under the bars above */}
                   {photographers.map(([id, name]) => (
                     <li key={id} className="flex items-center gap-1.5">
@@ -391,7 +342,7 @@ export default function CommissionCalendarPage() {
                       {name}
                     </li>
                   ))}
-                  {!photographers.length && !hasNobody && !hasRequests && <li className="text-neutral-500 admin-dark:text-neutral-400">{t('commissions.nothingThisMonth')}</li>}
+                  {!photographers.length && !hasNobody && <li className="text-neutral-500 admin-dark:text-neutral-400">{t('commissions.nothingThisMonth')}</li>}
                 </ul>
               )}
             </div>
@@ -446,7 +397,7 @@ export default function CommissionCalendarPage() {
                       </div>
                       {renderRuns(shown, key, true, folded)}
                       {hidden.length > 0 && (
-                        <p className="px-1.5 text-xs text-neutral-500 admin-dark:text-neutral-400" title={hidden.map((run) => nameOf(run[0])).join('\n')}>
+                        <p className="px-1.5 text-xs text-neutral-500 admin-dark:text-neutral-400" title={hidden.map((run) => run[0].commissionTitle).join('\n')}>
                           {t('commissions.more', { count: hidden.length })}
                         </p>
                       )}

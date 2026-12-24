@@ -36,7 +36,6 @@
     "closeMenu": "Menu sluiten",
     "users": "Gebruikers",
     "clients": "Klanten",
-    "requests": "Aanvragen",
     "commissions": "Commissies",
     "groups": {
       "start": "Start",
@@ -77,7 +76,7 @@
     "figures": {
       "revenue": "Omzet",
       "toReceive": "Te ontvangen",
-      "thisYear": "{{year}}, bevestigde, afgeleverde en afgeronde commissies",
+      "thisYear": "{{year}}, alle commissies vanaf Bevestigd",
       "example": "Voorbeeld",
       "exampleHint": "Voorbeeldcijfer: betalingen worden nog niet bijgehouden."
     },
@@ -774,7 +773,6 @@
       "email": "Dit is geen geldig e-mailadres.",
       "postalCode": "Deze postcode past niet bij het gekozen land."
     },
-    "fromRequest": "Nieuwe klant uit de aanvraag van {{name}}. Controleer de gegevens en kies het adres uit de zoeklijst; bij het opslaan wordt de aanvraag aan deze klant gekoppeld.",
     "photo": {
       "choose": "Profielfoto kiezen",
       "change": "Profielfoto wijzigen",
@@ -784,71 +782,11 @@
     "activate": "Weer actief zetten"
   },
   "requests": {
-    "title": "Aanvragen",
-    "search": "Zoek op naam, e-mail, bedrijf of bericht",
-    "status": "Status",
-    "statuses": {
-      "new": "Nieuw",
-      "handled": "Afgehandeld",
-      "all": "Alle",
-      "converted": "Omgezet"
-    },
-    "types": {
-      "booking": "Boeking",
-      "question": "Vraag"
-    },
-    "none": {
-      "new": "Geen nieuwe aanvragen.",
-      "handled": "Nog geen afgehandelde aanvragen.",
-      "all": "Nog geen aanvragen.",
-      "converted": "Nog geen omgezette aanvragen."
-    },
-    "noneFound": "Geen aanvragen gevonden.",
-    "noneForClient": "Nog geen aanvragen van deze klant.",
-    "noClient": "Geen klant",
-    "newCount_one": "{{count}} nieuwe aanvraag",
-    "newCount_other": "{{count}} nieuwe aanvragen",
-    "received": "ontvangen {{date}}",
-    "markHandled": "Afgehandeld",
-    "markNew": "Terug naar nieuw",
-    "deleteConfirm": "Deze aanvraag verwijderen? Dit kan niet ongedaan worden.",
-    "message": "Bericht",
-    "contact": "Gegevens",
-    "company": "Bedrijf",
-    "vat": "Btw-nummer",
-    "billingAddress": "Facturatieadres",
-    "location": "Locatie shoot",
-    "days": "Datum en uur",
-    "page": "Verstuurd vanaf",
-    "client": "Klant",
-    "linkedBy": {
-      "vat": "Gekoppeld via het btw-nummer",
-      "email": "Gekoppeld via het e-mailadres",
-      "manual": "Handmatig gekoppeld",
-      "link": "Verstuurd met de link van de klant"
-    },
-    "unlink": "Ontkoppelen",
-    "createClient": "Klant aanmaken",
-    "linkExisting": "Of koppel aan een bestaande klant",
     "findClient": "Zoek een klant",
-    "converted": "Omgezet",
-    "convertedTo": "Deze aanvraag werd omgezet naar deze commissie.",
-    "convert": "Omzetten naar commissie",
-    "convertHint": "Maak van deze aanvraag een commissie met een eerste opdracht, ingevuld met de gevraagde dagen. De aanvraag wordt dan als omgezet getoond.",
-    "convertNeedsClient": "Koppel eerst een klant (hierboven) om deze aanvraag om te zetten naar een commissie.",
-    "suggested_one": "Dit lijkt een bestaande klant",
-    "suggested_other": "Dit lijken bestaande klanten",
-    "matchedBy": {
-      "vat": "Bedrijf met hetzelfde btw-nummer",
-      "email": "Particulier met hetzelfde e-mailadres"
-    },
-    "link": "Koppelen",
-    "newClient": "Of maak een nieuwe klant",
     "requestOf": "Aanvraag van {{name}}",
     "read": "Bericht lezen",
     "readHint": "De AI-agent leest het bericht en vult titel, categorie, locatie en opdrachten in",
     "filled": "Ingevuld vanuit de aanvraag. Kijk alles na voor je bewaart.",
-    "open": "Openen",
     "close": "Sluiten"
   },
   "formLink": {
@@ -862,9 +800,15 @@
     "copyGeneral": "Formulierlink kopiëren"
   },
   "commissions": {
+    "sort": {
+      "label": "Sorteren",
+      "date": "Op datum",
+      "status": "Op status",
+      "created": "Laatst toegevoegd"
+    },
     "title": "Commissies",
     "add": "Nieuwe commissie",
-    "search": "Zoek op titel, klant of factuurnummer",
+    "search": "Zoek op titel of klant",
     "allStatuses": "Alle statussen",
     "none": "Nog geen commissies.",
     "noneFound": "Geen commissies gevonden.",
@@ -878,12 +822,16 @@
       "nightlife": "Nightlife",
       "other": "Andere"
     },
+    "newCount_one": "{{count}} commissie met status Aanvraag",
+    "newCount_other": "{{count}} commissies met status Aanvraag",
     "statuses": {
-      "new": "Nieuw",
+      "new": "Aanvraag",
       "offer": "Offerte verstuurd",
       "declined": "Offerte afgewezen",
       "confirmed": "Bevestigd",
-      "delivered": "Afgeleverd",
+      "delivered": "Geleverd",
+      "invoiced": "Gefactureerd",
+      "paid": "Betaald",
       "done": "Afgerond",
       "cancelled": "Geannuleerd"
     },
@@ -893,7 +841,7 @@
       "selected": "Geselecteerd",
       "edited": "Bewerkt",
       "graded": "Color grade",
-      "delivered": "Afgeleverd",
+      "delivered": "Geleverd",
       "cancelled": "Geannuleerd"
     },
     "fields": {
@@ -902,7 +850,6 @@
       "category": "Categorie",
       "status": "Status",
       "description": "Beschrijving",
-      "invoicedAt": "Gefactureerd op",
       "amount": "Prijs",
       "location": "Locatie",
       "periods": "Dagen en periodes",
@@ -910,16 +857,12 @@
       "employee": "Werknemer",
       "assignmentTitle": "Titel van de opdracht",
       "step": "Productiestap",
-      "paidAt": "Betaald op",
-      "payment": "Betaling",
       "fee": "Vergoeding",
       "feePaidAt": "Vergoeding betaald op",
-      "deliveryDue": "Leveren tegen",
-      "invoiceNumber": "Factuurnummer",
       "travelFee": "Kilometervergoeding",
       "feeRate": "Uurtarief",
       "revenue": "Kostprijs",
-      "totalFee": "Totale vergoeding",
+      "quotePrice": "Offerteprijs",
       "jobProfit": "Opbrengst",
       "profit": "Totale opbrengst"
     },
@@ -929,7 +872,6 @@
     "assignmentCount_one": "{{count}} opdracht",
     "assignmentCount_other": "{{count}} opdrachten",
     "request": "Aanvraag",
-    "viewRequest": "Bekijk de aanvraag",
     "deleteConfirm": "{{title}} verwijderen, met al zijn opdrachten? Dit kan niet ongedaan worden.",
     "deleteAssignment": "Opdracht verwijderen",
     "deleteAssignmentConfirm": "De opdracht {{title}} verwijderen?",
@@ -954,9 +896,7 @@
       "amount": "Vul een bedrag in van 0 of meer, met hoogstens twee cijfers na de komma.",
       "startMissing": "Vul een begin in.",
       "endMissing": "Vul een einde in.",
-      "paidBeforeInvoiced": "De betaling kan niet voor de factuur liggen.",
-      "paidInFuture": "Een betaling kan niet in de toekomst liggen.",
-      "deliveryBeforeStart": "De levering kan niet voor de eerste dag van de opdracht liggen."
+      "paidInFuture": "Een betaling kan niet in de toekomst liggen."
     },
     "assignmentTypes": {
       "photo": "Foto",
@@ -966,18 +906,12 @@
     "noEmployee": "Nog niemand toegewezen",
     "noEmployeeYet": "Nog niemand",
     "noAssignments": "Nog geen opdrachten. Voeg er een toe: foto, video of clips.",
-    "noAssignmentsFromRequest": "Nog geen opdrachten. De eerste opdracht krijgt de gevraagde dagen van de aanvraag mee.",
     "lookingUpAddress": "Adres opzoeken…",
     "assignmentTitleHint": "bv. Trouwdag, Congres dag 1, Clubnacht januari",
     "notSet": "Nog geen",
     "columns": {
       "dates": "Data",
       "assignments": "Opdrachten"
-    },
-    "payments": {
-      "open": "Nog niet gefactureerd",
-      "invoiced": "Gefactureerd op {{date}}, nog niet betaald",
-      "paid": "Betaald op {{date}}"
     },
     "tracking": "Track and trace",
     "nextStep": "Naar {{step}}",
@@ -988,7 +922,7 @@
       "title": "Kanban",
       "move": "{{title}} verplaatsen naar",
       "empty": "Niets in deze kolom.",
-      "doneHint": "Een commissie komt hier vanzelf zodra ze afgeleverd is en iedereen betaald is.",
+      "doneHint": "Een commissie komt hier vanzelf zodra ze op Betaald staat en alle vergoedingen betaald zijn.",
       "noDays": "Nog geen dagen",
       "fold": "{{status}} inklappen",
       "unfold": "{{status}} tonen",
@@ -1005,8 +939,6 @@
     "feeOnlyManagers": "Alleen beheerders en managers stellen de vergoeding in.",
     "doubleBooked": "{{name}} is op hetzelfde moment ook geboekt voor:",
     "deliverBy": "Leveren tegen {{date}}",
-    "calendarRequest": "Aanvraag",
-    "calendarRequests": "Aanvragen (nog geen commissie)",
     "calendarLegend": "Wie welke kleur heeft",
     "newOnDay": "Nieuwe commissie op {{date}}",
     "feeSuggestion": {
@@ -1036,15 +968,14 @@
     "clearEmployee": "Iemand anders kiezen",
     "calendarLooks": {
       "confirmed": "Bevestigd",
-      "unconfirmed": "Nieuw of offerte",
+      "unconfirmed": "Aanvraag of offerte",
       "off": "Afgewezen of geannuleerd",
       "notSettled": "Te vervolledigen"
     },
     "calendarFilters": {
       "all": "Alles",
       "todo": "Te doen",
-      "requests": "Aanvragen",
-      "new": "Nieuw",
+      "new": "Aanvraag",
       "offer": "Offerte verstuurd",
       "unstaffed": "Nog niemand op",
       "confirmed": "Bevestigd",
@@ -1192,13 +1123,11 @@
     "calendar": "Kalender",
     "calendarTitle": "Mijn kalender",
     "calendarSubtitle": "Je opdrachten op hun dagen, in de kleur van de soort shoot: vol als je bevestigd hebt, gestreept als je nog gevraagd bent.",
-    "deliver": "Leveren",
     "nothingThisMonth": "Geen opdrachten deze maand.",
     "looks": {
       "waiting": "Aangevraagd",
       "planned": "Bevestigd",
-      "cancelled": "Geannuleerd",
-      "delivery": "Leverdatum"
+      "cancelled": "Geannuleerd"
     },
     "travelFee": "Kilometervergoeding: {{amount}}",
     "none": {
@@ -1270,6 +1199,13 @@
     "link": "Agenda koppelen"
   },
   "deliveries": {
+    "terms": {
+      "title": "Levertermijnen",
+      "subtitle": "Hoeveel dagen na de laatste dag van een opdracht er geleverd moet worden. De Leveringen onder Opvolging rekenen hiermee.",
+      "days": "dagen",
+      "error": "Vul een heel aantal dagen in, van 0 tot 365.",
+      "save": "Termijnen opslaan"
+    },
     "title": "Leveringen",
     "window": "Toon leveringen binnen",
     "days_one": "{{count}} dag",

@@ -8,10 +8,12 @@ import * as api from '../api/index.js';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import PhotographerFilter from '../components/photographer-filter.jsx';
+import SideScroller from '../components/side-scroller.jsx';
 import { photographerColours } from '../calendar.js';
 import { ASSIGNMENT_TYPE_ICONS, canMoveTo, COMMISSION_STATUSES, formatMoney, formatSpan, revenueOf, statusClass } from '../commissions.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
+import { revealItem } from '../side-scroll.js';
 
 // From left to right; what fell through stands at the end, folded at first
 const LOST = ['declined', 'cancelled'];
@@ -123,6 +125,8 @@ function Column({ status, commissions, dragged, onDrag, onMove, folded, onFold }
   const { t, i18n } = useTranslation(ADMIN_NS);
   const [over, setOver] = useState(false);
   const [shown, setShown] = useState(STEP);
+  const sectionRef = useRef(null);
+  const wasFolded = useRef(folded);
   const allowed = Boolean(dragged) && canMoveTo(dragged, status);
   const total = commissions.reduce((sum, commission) => sum + revenueOf(commission), 0);
   const label = t(`commissions.statuses.${status}`);
@@ -131,6 +135,12 @@ function Column({ status, commissions, dragged, onDrag, onMove, folded, onFold }
   useEffect(() => {
     if (!dragged) setOver(false);
   }, [dragged]);
+
+  // Just unfolded: all of it in view
+  useEffect(() => {
+    if (wasFolded.current && !folded) revealItem(sectionRef.current);
+    wasFolded.current = folded;
+  }, [folded]);
 
   const dropProps = {
     onDragOver: (e) => {
@@ -154,7 +164,7 @@ function Column({ status, commissions, dragged, onDrag, onMove, folded, onFold }
 
   if (folded) {
     return (
-      <section {...dropProps} className={`${look} shrink-0`}>
+      <section {...dropProps} className={`${look} shrink-0 snap-start`}>
         <button type="button" onClick={onFold} aria-expanded={false} title={t('commissions.board.unfold', { status: label })} className="flex h-full w-12 cursor-pointer flex-col items-center gap-3 rounded-card py-3 transition hover:bg-neutral-200 admin-dark:hover:bg-white/5">
           <ChevronsRight className="size-4 shrink-0 text-neutral-500" />
           {count}
@@ -165,7 +175,7 @@ function Column({ status, commissions, dragged, onDrag, onMove, folded, onFold }
   }
 
   return (
-    <section {...dropProps} aria-label={label} className={`${look} flex w-[80vw] max-w-80 shrink-0 snap-start flex-col sm:w-80 md:min-h-0`}>
+    <section ref={sectionRef} {...dropProps} aria-label={label} className={`${look} flex w-[80vw] max-w-80 shrink-0 snap-start flex-col sm:w-80 md:min-h-0`}>
       <header className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-2 pt-3">
         <h2 className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(status)}`}>{label}</h2>
         {count}
@@ -249,16 +259,11 @@ export default function CommissionBoardPage() {
 
   return (
     <div className="flex flex-col gap-4 p-6 md:h-full">
-      <section className="flex min-h-18 shrink-0 flex-col justify-center gap-3 rounded-card bg-white px-6 py-3 shadow-sm admin-dark:bg-neutral-800">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>
-          <Link to={adminPath('/commissies/nieuw')} className="flex items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400">
-            <Plus className="size-4" />
-            {t('commissions.add')}
-          </Link>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-56 flex-1">
+      {/* All on one line; the search goes below when there's no room */}
+      <section className="flex min-h-18 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-card bg-white px-6 py-3 shadow-sm admin-dark:bg-neutral-800">
+        <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>
+        <div className="flex flex-wrap items-center gap-3 max-xl:order-last max-xl:w-full xl:min-w-0 xl:flex-1 xl:flex-nowrap">
+          <div className="relative min-w-56 flex-1 xl:min-w-48">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
             <input
               type="search"
@@ -271,6 +276,10 @@ export default function CommissionBoardPage() {
           </div>
           <PhotographerFilter value={photographers} onChange={setPhotographers} employees={employees ?? []} colourOf={photographerColours(employees ?? [])} />
         </div>
+        <Link to={adminPath('/commissies/nieuw')} className="flex items-center gap-2 rounded-full border border-transparent bg-linear-to-r from-gold-100 via-gold-200 to-gold-300 px-4 py-1.5 text-sm font-bold text-(color:--admin-on-accent) transition hover:from-gold-200 hover:via-gold-300 hover:to-gold-400">
+          <Plus className="size-4" />
+          {t('commissions.add')}
+        </Link>
       </section>
 
       <ErrorMessage error={error ?? moveError} />
@@ -279,7 +288,7 @@ export default function CommissionBoardPage() {
         <Loader />
       ) : (
         commissions && (
-          <div className="-mx-6 flex snap-x scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 md:min-h-80 md:flex-1">
+          <SideScroller dragging={Boolean(dragged)}>
             {COLUMNS.map((status) => (
               <Column
                 key={status}
@@ -292,7 +301,7 @@ export default function CommissionBoardPage() {
                 onFold={() => toggle(status)}
               />
             ))}
-          </div>
+          </SideScroller>
         )
       )}
     </div>

@@ -3,10 +3,11 @@ import useSWR, { useSWRConfig } from 'swr';
 import { LoaderCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
+import { addressAt } from '../google-maps.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import LocationPicker, { NewLocation } from './location-picker.jsx';
 
-// Leaflet only loads with this form
+// The map only loads with this form
 const LocationMap = lazy(() => import('./location-map.jsx'));
 
 const isLocationsKey = (key) => typeof key === 'string' && key.startsWith('locations');
@@ -32,7 +33,7 @@ const suggestedName = (address) => [address.street, address.houseNumber].filter(
  * location. `initialSearch`: the place a request names, to search for.
  */
 export default function CommissionLocation({ value, onChange, initialSearch }) {
-  const { t } = useTranslation(ADMIN_NS);
+  const { t, i18n } = useTranslation(ADMIN_NS);
   const { mutate } = useSWRConfig();
   const { data: locations } = useSWR('locations', api.getAll);
   // A spot clicked on the map: { latitude, longitude, address, loading }
@@ -42,8 +43,7 @@ export default function CommissionLocation({ value, onChange, initialSearch }) {
     setDraft({ ...point, address: null, loading: true });
     let address = null;
     try {
-      const { data } = await api.axios.get('clients/address-reverse', { params: { lat: point.latitude, lon: point.longitude } });
-      address = data || null;
+      address = await addressAt(point, i18n.language);
     } catch {
       // Without the lookup the spot is still usable
     }

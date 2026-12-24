@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
 import { Building2, MapPin, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +14,6 @@ import { useAdminPath } from '../paths.js';
 import { useUnsavedValues } from '../contexts/unsaved.js';
 import { clientErrors, clientFieldError, formatEnterpriseNumber, formatTelephone } from '../clients.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
-import { clientFromRequest, requestName } from '../requests.js';
 import Select from '../components/select.jsx';
 import { GREEN_TEXT } from '../tones.js';
 
@@ -54,13 +53,13 @@ const toValues = (client) =>
     }),
   );
 
-function ClientForm({ client, fromRequest }) {
+function ClientForm({ client }) {
   const { t } = useTranslation(ADMIN_NS);
   const adminPath = useAdminPath();
   const navigate = useNavigate();
   const { mutate } = useSWRConfig();
   const creating = !client;
-  const [values, setValues] = useState(client ? toValues(client) : { ...EMPTY, ...(fromRequest && clientFromRequest(fromRequest)) });
+  const [values, setValues] = useState(client ? toValues(client) : EMPTY);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const { errors, check, setServerError } = useFieldErrors(clientErrors, values);
@@ -102,9 +101,9 @@ function ClientForm({ client, fromRequest }) {
     );
     try {
       const saved = creating
-        ? await api.post('clients', { arg: { ...body, ...(fromRequest && { requestId: fromRequest.id }) } })
+        ? await api.post('clients', { arg: body })
         : await api.patch('clients', { arg: { id: client.id, ...body } });
-      await mutate((key) => typeof key === 'string' && (key.startsWith('clients') || key.startsWith('requests')), undefined, { revalidate: true });
+      await mutate((key) => typeof key === 'string' && key.startsWith('clients'), undefined, { revalidate: true });
       allowLeave();
       navigate(adminPath(`/klanten/${saved.id}`), { replace: true });
     } catch (err) {
@@ -116,7 +115,7 @@ function ClientForm({ client, fromRequest }) {
     }
   };
 
-  const backTo = adminPath(fromRequest ? `/aanvragen/${fromRequest.id}` : creating ? '/klanten' : `/klanten/${client.id}`);
+  const backTo = adminPath(creating ? '/klanten' : `/klanten/${client.id}`);
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
@@ -141,12 +140,6 @@ function ClientForm({ client, fromRequest }) {
       </div>
 
       {error && <ErrorMessage error={error} />}
-
-      {fromRequest && (
-        <p className="rounded-item border border-gold-200/60 bg-gold-50/40 admin-dark:bg-white/5 px-4 py-3 text-sm">
-          {t('clients.fromRequest', { name: requestName(fromRequest) })}
-        </p>
-      )}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
@@ -206,7 +199,7 @@ function ClientForm({ client, fromRequest }) {
 
         <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="text-lg font-bold">{t('clients.fields.address')}</h2>
-          <AddressSearch onSelect={pickAddress} disabled={saving} initialQuery={fromRequest?.billingAddress ?? ''} />
+          <AddressSearch onSelect={pickAddress} disabled={saving} />
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]">
             <Field id="client-street" label={t('clients.fields.street')}>
               <input id="client-street" value={values.street} onChange={setAddress('street')} maxLength={255} className={inputClass} />
@@ -239,17 +232,9 @@ function ClientForm({ client, fromRequest }) {
 /** A new client (/klanten/nieuw) or an existing one (/klanten/:id/bewerken). */
 export default function ClientEditPage() {
   const { id } = useParams();
-  const [searchParams] = useSearchParams();
-  const requestId = !id && /^\d+$/.test(searchParams.get('aanvraag') ?? '') ? searchParams.get('aanvraag') : null;
   const adminPath = useAdminPath();
   const { data: client, error } = useSWR(id ? `clients/${id}` : null, api.getById);
-  const { data: request, error: requestError } = useSWR(requestId ? `requests/${requestId}` : null, api.getById);
 
-  if (requestId) {
-    if (requestError) return <div className="p-6"><ErrorMessage error={requestError} /></div>;
-    if (!request) return <Loader />;
-    return <ClientForm key={`request-${request.id}`} fromRequest={request} />;
-  }
   if (!id) return <ClientForm />;
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/klanten')} />;
   if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
