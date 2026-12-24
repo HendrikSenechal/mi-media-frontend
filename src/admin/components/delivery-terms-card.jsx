@@ -5,8 +5,9 @@ import * as api from '../api/index.js';
 import { useAuth } from '../contexts/auth.js';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useUnsavedValues } from '../contexts/unsaved.js';
-import { ASSIGNMENT_TYPE_ICONS } from '../commissions.js';
+import { SCOPES, ASSIGNMENT_TYPE_ICONS } from '../commissions.js';
 import { invalidProps, useFieldErrors } from '../validation.js';
+import CategoryTabs from './category-tabs.jsx';
 import ErrorMessage from './error-message.jsx';
 import Field from './field.jsx';
 import Loader from './loader.jsx';
@@ -17,27 +18,37 @@ const inputClass =
 // From the shortest term to the longest
 const TYPES = ['photo', 'clips', 'video'];
 
+const FIELDS = SCOPES.flatMap((scope) => TYPES.map((type) => ({ scope, type, key: `${scope}.${type}` })));
+const setOf = (terms, scope) => (scope === 'general' ? terms : terms.categories[scope]);
+
 const isDays = (value) => /^\d{1,3}$/.test(value.trim()) && Number(value) <= 365;
-const termErrors = (values) => Object.fromEntries(TYPES.filter((type) => !isDays(values[type])).map((type) => [type, 'deliveries.terms.error']));
+// A category may leave them empty: then the general term counts
+const termErrors = (values) =>
+  Object.fromEntries(FIELDS.filter(({ scope, key }) => !isDays(values[key]) && (scope === 'general' || values[key].trim() !== '')).map(({ key }) => [key, 'deliveries.terms.error']));
 const isDeliveryKey = (key) => typeof key === 'string' && key.startsWith('commissions/deliver');
 
 function TermsForm({ terms }) {
   const { t } = useTranslation(ADMIN_NS);
   const { mutate } = useSWRConfig();
-  const [values, setValues] = useState(() => Object.fromEntries(TYPES.map((type) => [type, String(terms[type])])));
+  const [values, setValues] = useState(() => Object.fromEntries(FIELDS.map(({ scope, type, key }) => [key, String(setOf(terms, scope)[type] ?? '')])));
   const { errors, check } = useFieldErrors(termErrors, values);
   const { rebase } = useUnsavedValues(values);
+  const [scope, setScope] = useState('general');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
 
   const save = async (e) => {
     e.preventDefault();
+    // To the tab with the first mistake
+    const wrong = Object.keys(termErrors(values))[0];
+    if (wrong) setScope(wrong.split('.')[0]);
     if (!check()) return;
     setBusy(true);
     setError(null);
     try {
-      await api.put('commissions/delivery-terms', { arg: Object.fromEntries(TYPES.map((type) => [type, Number(values[type])])) });
+      const termsOf = (of) => Object.fromEntries(TYPES.map((type) => [type, values[`${of}.${type}`].trim() === '' ? null : Number(values[`${of}.${type}`])]));
+      await api.put('commissions/delivery-terms', { arg: { ...termsOf('general'), categories: Object.fromEntries(SCOPES.slice(1).map((of) => [of, termsOf(of)])) } });
       // The deliveries are due on other days now
       await mutate(isDeliveryKey);
       setSaved(true);
@@ -51,26 +62,30 @@ function TermsForm({ terms }) {
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-4">
+      <CategoryTabs value={scope} onChange={setScope} label={t('deliveries.terms.title')} />
+      {scope !== 'general' && <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('deliveries.terms.categoryHint')}</p>}
       <div className="grid gap-4 sm:grid-cols-3">
         {TYPES.map((type) => {
           const Icon = ASSIGNMENT_TYPE_ICONS[type];
           const id = `delivery-term-${type}`;
+          const key = `${scope}.${type}`;
           return (
             <Field
               key={type}
               id={id}
               label={<span className="inline-flex items-center gap-1.5"><Icon className="size-4" />{t(`commissions.assignmentTypes.${type}`)}</span>}
-              error={errors[type]}
+              error={errors[key]}
             >
               <div className="relative">
                 <input
                   id={id}
-                  {...invalidProps(id, errors[type])}
+                  {...invalidProps(id, errors[key])}
                   type="text"
                   inputMode="numeric"
-                  value={values[type]}
+                  placeholder={scope === 'general' ? undefined : values[`general.${type}`]}
+                  value={values[key]}
                   onChange={(e) => {
-                    setValues((v) => ({ ...v, [type]: e.target.value }));
+                    setValues((v) => ({ ...v, [key]: e.target.value }));
                     setSaved(false);
                   }}
                   disabled={busy}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import HomeAddressField from '../components/home-address-field.jsx';
-import { formatMoney } from '../commissions.js';
+import { ASSIGNMENT_TYPE_ICONS, SKILLS, formatMoney } from '../commissions.js';
 import useSWR, { useSWRConfig } from 'swr';
 import { Check, KeyRound, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +34,7 @@ const addClass =
 const secondaryClass =
   'cursor-pointer rounded-full border border-neutral-300 admin-dark:border-neutral-600 px-5 py-2 font-semibold transition hover:bg-neutral-100 admin-dark:hover:bg-white/10';
 const actionClass =
-  'flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-neutral-500 admin-dark:text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-900 admin-dark:hover:bg-white/10 admin-dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
+  'flex size-8 cursor-pointer items-center justify-center rounded-full text-neutral-500 admin-dark:text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-900 admin-dark:hover:bg-white/10 admin-dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
 
 // What's wrong with an account's details, by field (translation keys)
 function userErrors(values, creating) {
@@ -56,6 +56,36 @@ function passwordErrors({ password, repeat }) {
   if (password.length < MIN_PASSWORD) errors.password = ['users.errors.passwordLength', { count: MIN_PASSWORD }];
   if (repeat !== password) errors.repeat = 'users.errors.passwordMatch';
   return errors;
+}
+
+// Which kinds of work someone does, to tick: one, some or all
+function SkillPicker({ value, onChange, disabled = false, title }) {
+  const { t } = useTranslation(ADMIN_NS);
+  return (
+    <div role="group" aria-label={t('users.skills')} title={title} className="flex flex-wrap gap-1.5">
+      {SKILLS.map((skill) => {
+        const Icon = ASSIGNMENT_TYPE_ICONS[skill];
+        const on = value.includes(skill);
+        return (
+          <button
+            key={skill}
+            type="button"
+            aria-pressed={on}
+            disabled={disabled}
+            onClick={() => onChange(on ? value.filter((one) => one !== skill) : [...value, skill])}
+            className={`flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
+              on
+                ? 'border-neutral-900 bg-neutral-900 text-white admin-dark:border-white admin-dark:bg-white admin-dark:text-neutral-900'
+                : 'border-neutral-200 text-neutral-500 hover:bg-neutral-100 admin-dark:border-neutral-700 admin-dark:text-neutral-400 admin-dark:hover:bg-white/10'
+            }`}
+          >
+            <Icon className="size-3.5" />
+            {t(`commissions.assignmentTypes.${skill}`)}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 /**
@@ -117,6 +147,7 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
     kmRate: user?.kmRate ?? '',
     unpaid: user?.unpaid ?? false,
     calendarColour: user?.calendarColour ?? null,
+    skills: user?.skills ?? [],
   });
   // A colour of their own: one not in the list; refused when it's greyish
   const custom = Boolean(values.calendarColour) && !CALENDAR_COLOURS.some((colour) => colour.hex === values.calendarColour?.toLowerCase());
@@ -145,6 +176,7 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
         hourlyRate: hourlyRate === '' ? null : Number(hourlyRate),
         kmRate: kmRate === '' ? null : Number(kmRate),
         unpaid: isTeam(rest.role) && rest.unpaid,
+        skills: isTeam(rest.role) ? rest.skills : [],
       };
       if (creating) await api.post('users', { arg: { ...details, active: undefined, password } });
       else await api.patch('users', { arg: { id: user.id, ...details } });
@@ -173,6 +205,12 @@ function UserDialog({ user, self, manager, onClose, onSaved }) {
       <Field id="user-role" label={t('users.role')} hint={self && t('users.selfRole')}>
         <Select id="user-role" value={values.role} onChange={(value) => set('role')({ target: { value } })} disabled={self} options={roles.map((role) => ({ value: role, label: t(`roles.${role}`) }))} />
       </Field>
+      {isTeam(values.role) && (
+        <div>
+          <p className="mb-1.5 text-sm font-semibold">{t('users.skills')}</p>
+          <SkillPicker value={values.skills} onChange={(skills) => setValues((v) => ({ ...v, skills }))} disabled={saving} />
+        </div>
+      )}
       <HomeAddressField id="user-address" value={values.home} onChange={(home) => setValues((v) => ({ ...v, home }))} disabled={saving} />
       {/* Works without pay (the owner, a volunteer): no fee on their jobs, no rates */}
       {isTeam(values.role) && (
@@ -348,11 +386,30 @@ export default function UsersPage() {
   const saved = async (user) => {
     await mutate();
     if (user?.id === me?.id) await mutateKey('users/me');
+    // The ranking and the suggestions follow what they can do
+    await mutateKey((key) => typeof key === 'string' && (key === 'users/ranking' || key.startsWith('commissions')));
+  };
+
+  // Ticked in the list itself: saved straight away
+  const saveSkills = async (user, skills) => {
+    setActionError(null);
+    try {
+      await mutate(
+        async (list) => {
+          await api.patch('users', { arg: { id: user.id, skills } });
+          return list.map((one) => (one.id === user.id ? { ...one, skills } : one));
+        },
+        { optimisticData: (list) => list.map((one) => (one.id === user.id ? { ...one, skills } : one)), rollbackOnError: true, revalidate: false },
+      );
+      await saved(user);
+    } catch (err) {
+      setActionError(err);
+    }
   };
 
   if (me && !isAdmin) {
     return (
-      <div className="p-6">
+      <div className="p-4">
         <div className="flex min-h-18 flex-col justify-center rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
           <h1 className="text-2xl font-bold">{t('users.title')}</h1>
           <p className="text-sm text-neutral-500 admin-dark:text-neutral-400">{t('users.adminOnly')}</p>
@@ -362,7 +419,7 @@ export default function UsersPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-3 p-4">
       {/* Like the clients' first card: the title, and the button beside it */}
       <section className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <h1 className="text-2xl font-bold">{t('users.title')}</h1>
@@ -390,7 +447,7 @@ export default function UsersPage() {
               return (
                 <li key={user.id} className="flex flex-wrap items-center gap-4 rounded-item p-4 transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
                   <UserAvatar user={user} className={`size-11 text-sm ${user.active ? '' : 'opacity-50 grayscale'}`} />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-48 flex-1">
                     <p className="flex flex-wrap items-center gap-2 font-semibold">
                       <span className="truncate">{user.name} {user.lastname}</span>
                       {self && <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2 py-0.5 text-[11px] font-medium">{t('users.you')}</span>}
@@ -409,6 +466,7 @@ export default function UsersPage() {
                       </p>
                     )}
                   </div>
+                  {isTeam(user.role) && <SkillPicker value={user.skills} onChange={(skills) => saveSkills(user, skills)} disabled={lockedAdmin} title={lockedAdmin ? t('users.managerAdmin') : undefined} />}
                   <span className="rounded-full bg-neutral-100 admin-dark:bg-white/10 px-2.5 py-1 text-xs font-semibold">{t(`roles.${user.role}`, { defaultValue: user.role })}</span>
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -424,31 +482,31 @@ export default function UsersPage() {
                       type="button"
                       onClick={() => setDialog({ type: 'edit', user })}
                       disabled={lockedAdmin}
-                      title={lockedAdmin ? t('users.managerAdmin') : undefined}
+                      aria-label={t('users.edit')}
+                      title={t(lockedAdmin ? 'users.managerAdmin' : 'users.edit')}
                       className={actionClass}
                     >
-                      <Pencil className="size-3.5" />
-                      {t('users.edit')}
+                      <Pencil className="size-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setDialog({ type: 'password', user })}
                       disabled={lockedAdmin}
-                      title={lockedAdmin ? t('users.managerAdmin') : undefined}
+                      aria-label={t('users.passwordAction')}
+                      title={t(lockedAdmin ? 'users.managerAdmin' : 'users.passwordAction')}
                       className={actionClass}
                     >
-                      <KeyRound className="size-3.5" />
-                      {t('users.passwordAction')}
+                      <KeyRound className="size-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => remove(user)}
                       disabled={self || noDelete || deleting === user.id}
-                      title={self ? t('users.selfDelete') : noDelete ? t('users.managerDelete') : undefined}
+                      aria-label={t('users.delete')}
+                      title={t(self ? 'users.selfDelete' : noDelete ? 'users.managerDelete' : 'users.delete')}
                       className={`${actionClass} ${dangerClass} disabled:text-neutral-400!`}
                     >
-                      <Trash2 className="size-3.5" />
-                      {t('users.delete')}
+                      <Trash2 className="size-4" />
                     </button>
                   </div>
                 </li>

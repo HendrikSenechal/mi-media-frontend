@@ -87,7 +87,7 @@ export default function CalendarFeeds() {
   const local = /^https?:\/\/(localhost|127\.0\.0\.1)/.test(base);
 
   return (
-    <section id="agenda" ref={ref} className="scroll-mt-6 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
+    <section id="agenda" ref={ref} className="scroll-mt-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{t('calendarFeeds.title')}</h2>

@@ -3,8 +3,9 @@ import { GREEN } from './tones.js';
 // The social media context (Marketing > Context): what the AI agents found,
 // the fixed calendar and the team's own items. Mirrors the backend's lists.
 export const AGENT_SOURCES = ['news', 'events', 'platforms'];
-// The page's tabs, in order: the agents, the calendar, your own items
-export const TABS = [...AGENT_SOURCES, 'calendar', 'manual'];
+// The page's tabs, in order: the agents, your own items (the calendar has
+// its own page, under Beheer)
+export const TABS = [...AGENT_SOURCES, 'manual'];
 export const NICHES = ['event', 'corporate', 'nightlife', 'wedding', 'general'];
 
 // From here on a find goes into the planning (the backend's USEFUL)

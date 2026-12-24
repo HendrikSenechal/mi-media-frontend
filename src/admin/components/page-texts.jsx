@@ -169,7 +169,7 @@ export default function PageTexts({ page, texts, exclude = [], only, previewTarg
   if (texts.missing || (!texts.error && groups.length === 0)) return null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {texts.error && <ErrorMessage error={texts.error} />}
 
       {groups.map((group) => (

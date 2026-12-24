@@ -59,7 +59,7 @@ function FilterCard({ filters, setFilters, shown, total }) {
   const isFiltered = filters.search || filters.status !== DEFAULT_FILTERS.status || filters.sort !== DEFAULT_FILTERS.sort;
 
   return (
-    <aside className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:sticky lg:top-6">
+    <aside className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm lg:sticky lg:top-4">
       <h2 className="mb-4 text-lg font-bold">{t('list.filterTitle')}</h2>
 
       <div className="relative mb-5">
@@ -180,9 +180,9 @@ export default function ListPage() {
   const emptyText = (key) => t(query ? 'list.noResults' : key);
 
   return (
-    <div className="p-6">
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-6">
+    <div className="p-4">
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-3">
           {showTodo && (
             <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm md:p-8">
               <div className="mb-6 flex items-baseline justify-between gap-4">

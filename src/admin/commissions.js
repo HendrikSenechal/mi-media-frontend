@@ -17,6 +17,10 @@ export const ASSIGNMENT_STEPS = {
 };
 export const stepsOf = (type) => ASSIGNMENT_STEPS[type] ?? ASSIGNMENT_STEPS.photo;
 export const CATEGORIES = ['corporate', 'event', 'wedding', 'nightlife', 'other'];
+
+// The settings that can differ per category: the general ones, then each
+// category's ('other' always follows the general ones)
+export const SCOPES = ['general', ...CATEGORIES.filter((category) => category !== 'other')];
 // Each kind of shoot its colour (the calendar of your jobs)
 export const CATEGORY_COLOURS = {
   corporate: '#0ea5e9',
@@ -202,6 +206,9 @@ export function requestedPeriods(request) {
 export const periodToInput = (period) => ({ startAt: period.startAt, endAt: period.endAt });
 
 /** An assignment's form values from the API's assignment (or empty). */
+// The kinds of work someone can do, in the order of the accounts' screens
+export const SKILLS = ['photo', 'clips', 'video'];
+
 export const assignmentToValues = (assignment) => ({
   type: assignment?.type ?? 'photo',
   employeeId: assignment?.employee ? String(assignment.employee.id) : '',
@@ -221,6 +228,9 @@ export const assignmentToValues = (assignment) => ({
   feePaidAt: assignment?.feePaidAt ?? '',
   periods: assignment?.periods ?? [],
 });
+
+/** Whether a form's value still is what the agent filled in (`saved.auto`). */
+export const isAuto = (saved, field, value) => Boolean(saved?.auto?.includes(field)) && String(saved[field] ?? '') === String(value ?? '');
 
 const isEmpty = (value) => value === '' || value === null || value === undefined;
 const numberOrNull = (value) => (isEmpty(value) ? null : Number(value));

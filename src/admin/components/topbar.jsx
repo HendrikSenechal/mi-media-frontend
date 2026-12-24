@@ -33,6 +33,8 @@ const PATH_LABEL_KEYS = {
   nieuw: 'clients.newTitle',
   bewerken: 'clients.edit',
   gebruikers: 'nav.users',
+  rangorde: 'ranking.title',
+  feestdagen: 'holidays.title',
   instellingen: 'nav.settings',
   account: 'nav.account',
   meldingen: 'nav.notifications',

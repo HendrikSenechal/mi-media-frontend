@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
 import { Building2, CalendarDays, Inbox, Loader2, Mail, MapPin, Phone, Sparkles, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
@@ -9,6 +9,24 @@ import ErrorMessage from './error-message.jsx';
 
 // "Lotte Peeters"
 const requestName = (request) => [request.firstName, request.surname].filter(Boolean).join(' ');
+
+/** The message, with the passages the agent read something from marked (hover: what). */
+function Message({ text, sources }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const parts = [];
+  let from = 0;
+  for (const { start, end, about } of sources) {
+    parts.push(text.slice(from, start));
+    parts.push(
+      <mark key={start} title={t(`requests.sources.${about}`)} className="rounded-sm bg-gold-300/25 box-decoration-clone px-0.5 text-inherit">
+        {text.slice(start, end)}
+      </mark>,
+    );
+    from = end;
+  }
+  parts.push(text.slice(from));
+  return <p className="border-t border-neutral-100 pt-4 text-sm leading-relaxed break-words whitespace-pre-line admin-dark:border-white/10">{parts}</p>;
+}
 
 const roundClass = 'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-500 transition hover:bg-neutral-100 admin-dark:text-neutral-400 admin-dark:hover:bg-white/10';
 const lineClass = 'flex items-start gap-2';
@@ -25,6 +43,7 @@ const linkClass = 'min-w-0 break-words underline-offset-2 hover:underline';
 export default function RequestPanel({ id, onRead }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const { data: request } = useSWR(`requests/${id}`, api.getById);
+  const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState(null);
@@ -46,6 +65,8 @@ export default function RequestPanel({ id, onRead }) {
     setError(null);
     try {
       await onRead(await api.post(`commissions/extract/request/${id}`, { arg: {} }));
+      // Its marked passages
+      await mutate(`requests/${id}`);
     } catch (err) {
       setError(err);
     } finally {
@@ -103,7 +124,7 @@ export default function RequestPanel({ id, onRead }) {
                   </li>
                 )}
               </ul>
-              <p className="border-t border-neutral-100 pt-4 text-sm leading-relaxed break-words whitespace-pre-line admin-dark:border-white/10">{request.message}</p>
+              <Message text={request.message} sources={request.sources} />
             </div>
             {onRead && (
               <div className="border-t border-neutral-100 px-5 py-3 admin-dark:border-white/10">

@@ -107,7 +107,7 @@ export default function ClientPage() {
   const [photoError, setPhotoError] = useState(null);
 
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/klanten')} />;
-  if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
+  if (error) return <div className="p-4"><ErrorMessage error={error} /></div>;
   if (!client) return <Loader />;
 
   const company = client.type === 'company';
@@ -147,7 +147,7 @@ export default function ClientPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-3 p-4">
       <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex min-w-0 items-center gap-4">
           <ClientPhotoEditor client={client} onError={setPhotoError} />
@@ -181,7 +181,7 @@ export default function ClientPage() {
       <ErrorMessage error={deleteError} />
       <ErrorMessage error={photoError} />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="mb-2 text-lg font-bold">{t('clients.details')}</h2>
           <dl className="divide-y divide-neutral-100 admin-dark:divide-neutral-700">

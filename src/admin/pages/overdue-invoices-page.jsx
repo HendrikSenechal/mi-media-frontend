@@ -9,7 +9,7 @@ export default function OverdueInvoicesPage() {
   const { t } = useTranslation(ADMIN_NS);
 
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-3 p-4">
       <section className="flex min-h-18 items-center rounded-card bg-white px-6 py-3 shadow-sm admin-dark:bg-neutral-800">
         <h1 className="text-2xl font-bold">{t('overdueInvoices.title')}</h1>
       </section>

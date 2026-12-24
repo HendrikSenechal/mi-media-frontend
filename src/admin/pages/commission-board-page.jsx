@@ -258,7 +258,7 @@ export default function CommissionBoardPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-6 md:h-full">
+    <div className="flex flex-col gap-3 p-4 md:h-full">
       {/* All on one line; the search goes below when there's no room */}
       <section className="flex min-h-18 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-card bg-white px-6 py-3 shadow-sm admin-dark:bg-neutral-800">
         <h1 className="text-2xl font-bold">{t('commissions.title')}</h1>

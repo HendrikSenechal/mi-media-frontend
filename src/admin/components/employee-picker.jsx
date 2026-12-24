@@ -21,9 +21,10 @@ const matches = (employee, query) => {
 /**
  * Who does a job, picked by searching the team (like the location search).
  * `value` is an employee id ('' for nobody), `onChange` gets the new one;
+ * With the job's `type`, who does that kind of work comes first, by rank.
  * `disabled` shows who's on it without changing it.
  */
-export default function EmployeePicker({ id, value, onChange, employees = [], disabled = false }) {
+export default function EmployeePicker({ id, value, onChange, employees = [], type = null, disabled = false }) {
   const { t } = useTranslation(ADMIN_NS);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -31,7 +32,9 @@ export default function EmployeePicker({ id, value, onChange, employees = [], di
   const boxRef = useRef(null);
   const inputRef = useRef(null);
   const chosen = employees.find((employee) => String(employee.id) === String(value));
-  const found = employees.filter((employee) => matches(employee, query));
+  // Who does this kind of work first, by rank
+  const rankOf = (employee) => employee.ranks?.[type] ?? null;
+  const found = employees.filter((employee) => matches(employee, query)).sort((a, b) => (rankOf(a) ?? Infinity) - (rankOf(b) ?? Infinity) || 0);
 
   // Closes on a click elsewhere
   useEffect(() => {
@@ -125,7 +128,7 @@ export default function EmployeePicker({ id, value, onChange, employees = [], di
                 <User className="mt-0.5 size-4 shrink-0 text-neutral-400" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{fullName(employee)}</span>
-                  <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{t(`roles.${employee.role}`)}</span>
+                  <span className="block text-xs text-neutral-500 admin-dark:text-neutral-400">{rankOf(employee) ? t('commissions.rankInType', { rank: rankOf(employee), type: t(`commissions.assignmentTypes.${type}`) }) : t(`roles.${employee.role}`)}</span>
                 </span>
               </button>
             </li>

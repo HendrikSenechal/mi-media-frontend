@@ -222,7 +222,7 @@ export default function SectionNav({ editorRef }) {
     <>
       <nav
         aria-label={t('pages.nav.label')}
-        className="hidden max-h-[calc(100vh-6.5rem)] shrink-0 overflow-y-auto rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm xl:sticky xl:top-6 xl:block"
+        className="hidden max-h-[calc(100vh-2rem-50px)] shrink-0 overflow-y-auto rounded-card bg-white admin-dark:bg-neutral-800 p-2 shadow-sm xl:sticky xl:top-4 xl:block"
       >
         <ul className="flex flex-col gap-1.5">
           {keys.map((key) => (

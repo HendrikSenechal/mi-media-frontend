@@ -329,7 +329,7 @@ export default function BacoPage() {
   // Raised on every click: restarts the glass's squish
   const [clicks, setClicks] = useState(0);
 
-  if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
+  if (error) return <div className="p-4"><ErrorMessage error={error} /></div>;
   if (!data) return <Loader />;
 
   const click = async (e) => {
@@ -409,8 +409,8 @@ export default function BacoPage() {
     // On a desktop it fills the screen exactly: both rows share what's left
     // over, or the chart and the list give way. Smaller, the rows dissolve
     // into one column: the trends after the chart, then the list
-    <div className="flex flex-col gap-4 p-6 lg:h-full">
-      <div className="contents lg:grid shrink-0 gap-4 lg:grow lg:grid-cols-[minmax(0,1fr)_14rem_14rem] xl:grid-cols-[minmax(0,1fr)_18rem_18rem]">
+    <div className="flex flex-col gap-3 p-4 lg:h-full">
+      <div className="contents lg:grid shrink-0 gap-3 lg:grow lg:grid-cols-[minmax(0,1fr)_14rem_14rem] xl:grid-cols-[minmax(0,1fr)_18rem_18rem]">
         {/* The glass on the page itself, no card behind it */}
         <section className="flex flex-col items-center justify-center gap-6 p-6 text-center lg:gap-4 lg:p-0">
           {/* The title and the count above the glass's glow */}
@@ -470,12 +470,12 @@ export default function BacoPage() {
 
         {/* Next to it on a wide screen, as high as it (so the space below them
           is the same as between them); below it otherwise */}
-        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 lg:grid-rows-3">
+        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 lg:grid-rows-3">
           <Figure compact label={t('baco.stats.todaySpent')} value={money(data.today)} Icon={Wallet} />
           <Figure compact label={t('baco.stats.yearCount')} value={data.yearCount.toLocaleString(i18n.language)} Icon={CalendarDays} />
           <Figure compact label={t('baco.stats.yearSpent')} value={money(data.yearCount)} Icon={GlassWater} />
         </div>
-        <div className="order-1 grid gap-4 sm:grid-cols-3 lg:order-none lg:grid-cols-1 lg:grid-rows-3">
+        <div className="order-1 grid gap-3 sm:grid-cols-3 lg:order-none lg:grid-cols-1 lg:grid-rows-3">
           <TrendFigure
             label={t('baco.trend.spent')}
             now={weekCount}
@@ -487,7 +487,7 @@ export default function BacoPage() {
         </div>
       </div>
 
-      <div className="contents lg:grid items-start gap-4 lg:min-h-0 lg:flex-[1_1_18rem] lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
+      <div className="contents lg:grid items-start gap-3 lg:min-h-0 lg:flex-[1_1_18rem] lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
         <DailyBacos from={data.dailyFrom} daily={data.daily} price={data.price} />
 
         {/* No higher than the chart next to it; the rows scroll */}

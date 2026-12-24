@@ -1,16 +1,19 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
-import { AlertTriangle, Ban, Building2, CalendarDays, ChevronDown, ChevronsRight, MapPin, Pencil, Plus, Tag, User, UserX } from 'lucide-react';
+import { AlertTriangle, Ban, Building2, CalendarDays, ChevronDown, ChevronsRight, MapPin, Loader2, Pencil, Plus, Sparkles, Tag, User, UserSearch, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
 import AnswerCard from '../components/answer-card.jsx';
+import AutoMark from '../components/auto-mark.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import Loader from '../components/loader.jsx';
 import RequestPanel from '../components/request-panel.jsx';
 import { ADMIN_NS } from '../i18n/index.js';
 import { useAdminPath } from '../paths.js';
+import { useAuth } from '../contexts/auth.js';
+import { canAssign } from '../roles.js';
 import { useConfirmLeave, useUnsavedValues } from '../contexts/unsaved.js';
 import {
   ASSIGNMENT_TYPE_ICONS,
@@ -95,9 +98,10 @@ function Facts({ rows, shortWidth }) {
  * A settlement, of the commission or one job: the quoted price (null: not set
  * yet) or, with `jobs`, each job's price by its title, less what each person on it gets (their mileage below their fee), and
  * what's left. With `when` (a job's
- * hours) only those and what's left show, the rest opens below on a click.
+ * hours) only those and what's left show, the rest opens below on a click,
+ * with a `note` under it. `auto`: the jobs whose price is the agent's.
  */
-function Settlement({ revenue, charged = 0, jobs = [], people, profit, profitLabel, when = null }) {
+function Settlement({ revenue, charged = 0, jobs = [], people, profit, profitLabel, when = null, note = null, auto = [] }) {
   const { t, i18n } = useTranslation(ADMIN_NS);
   const linesId = useId();
   const [open, setOpen] = useState(false);
@@ -115,7 +119,7 @@ function Settlement({ revenue, charged = 0, jobs = [], people, profit, profitLab
     <>
       {(jobs.length ? jobs : [{ id: 'quote', title: t('commissions.fields.quotePrice'), amount: revenue, charged }]).map(({ id, title, amount, charged }) => (
         <div key={id} className="flex flex-col gap-0.5">
-          {amount === null ? row(title, t('commissions.notSet'), missing) : row(title, money(amount), 'font-semibold')}
+          {amount === null ? row(title, t('commissions.notSet'), missing) : row(title, <><AutoMark show={auto.includes(id)} className="mr-1.5" />{money(amount)}</>, 'font-semibold')}
           {/* Its mileage, paid back by the client */}
           {charged > 0 && row(t('commissions.fields.travelFee'), `+ ${money(charged)}`, 'text-xs', `pl-3 text-xs ${muted}`)}
         </div>
@@ -152,9 +156,10 @@ function Settlement({ revenue, charged = 0, jobs = [], people, profit, profitLab
             {profit === null ? '—' : money(profit)}
           </span>
         </button>
-        <dl id={linesId} hidden={!open} className="mt-2 flex-col gap-2 not-[[hidden]]:flex">
-          {lines}
-        </dl>
+        <div id={linesId} hidden={!open} className="mt-2 flex-col gap-2 not-[[hidden]]:flex">
+          <dl className="flex flex-col gap-2">{lines}</dl>
+          {note && <div className={`text-xs ${muted}`}>{note}</div>}
+        </div>
       </div>
     );
   }
@@ -328,11 +333,102 @@ function JobMoney({ assignment, commission, unpaid, when }) {
   const people = fees || open ? [{ id: employee?.id ?? null, name: employee && `${employee.name} ${employee.lastname ?? ''}`.trim(), fee: fee ?? 0, travel: travelFee ?? 0, open }] : [];
   const profit = revenue === null ? null : Math.round((revenue + charged - fees) * 100) / 100;
 
-  return <Settlement revenue={revenue} charged={charged} people={people} profit={profit} profitLabel={t('commissions.fields.jobProfit')} when={when} />;
+  return <Settlement revenue={revenue} charged={charged} people={people} profit={profit} profitLabel={t('commissions.fields.jobProfit')} when={when} auto={assignment.auto.includes('amount') ? ['quote'] : []} note={assignment.priceBasis && <PriceNote basis={assignment.priceBasis} />} />;
+}
+
+/** Where the price the agent set comes from, and what holidays made of it. */
+function PriceNote({ basis }) {
+  const { t } = useTranslation(ADMIN_NS);
+  return (
+    <>
+      <p>
+        {basis.source === 'rates' ? t('commissions.price.rates') : t('commissions.price.history', { count: basis.jobs })}
+        {basis.reason && ` ${basis.reason}`}
+      </p>
+      {basis.holidays.length > 0 && (
+        <p>
+          {t('commissions.price.holidays', { days: basis.holidays.map((day) => `${day.title} ${day.percentage}%`).join(', '), percentage: basis.percentage })}
+        </p>
+      )}
+    </>
+  );
+}
+
+/**
+ * Who to ask for a job nobody is on yet: the highest in rank who is free.
+ * Asked by itself once the client confirms, or now with the button.
+ */
+function SuggestedEmployee({ assignment, commission, onAsk, busy }) {
+  const { t } = useTranslation(ADMIN_NS);
+  const { user } = useAuth();
+  const { suggested } = assignment;
+  const name = `${suggested.name} ${suggested.lastname}`.trim();
+  const hint = [
+    t(commission.status === 'confirmed' ? 'commissions.suggested.free' : 'commissions.suggested.onConfirm', { name: suggested.name }),
+    ...suggested.passed.map((one) => t(`commissions.suggested.${one.reason}`, { name: one.name })),
+  ].join(' ');
+  return (
+    <>
+      <span title={hint} className="flex max-w-full items-center gap-1.5 rounded-full border border-dashed border-neutral-300 px-3 py-0.5 text-sm font-medium admin-dark:border-neutral-600">
+        <UserSearch className="size-3.5 shrink-0" />
+        <span className="min-w-0 truncate">{t('commissions.suggested.label', { name })}</span>
+        <span className="sr-only">. {hint}</span>
+      </span>
+      {canAssign(user?.role) && (
+        <button type="button" onClick={() => onAsk(assignment, suggested)} disabled={busy} className="cursor-pointer rounded-full px-2 py-0.5 text-sm font-semibold underline-offset-2 transition hover:underline disabled:opacity-60">
+          {t(suggested.id === user?.id ? 'commissions.suggested.self' : 'commissions.suggested.ask')}
+        </button>
+      )}
+    </>
+  );
+}
+
+/**
+ * What the agent did with a website request: still at it, or what is left to
+ * ask and what else is worth offering, until the client confirms.
+ */
+function AgentReport({ commission, onAdd, busy }) {
+  const { t, i18n } = useTranslation(ADMIN_NS);
+  const { agent } = commission;
+  if (!agent || !['new', 'offer'].includes(commission.status)) return null;
+  if (agent.status === 'done' && !agent.notes && !agent.upsell.length) return null;
+  const muted = 'text-neutral-500 admin-dark:text-neutral-400';
+
+  return (
+    <div role="status" className="flex items-start gap-3 rounded-item border border-neutral-200 px-4 py-3 text-sm admin-dark:border-neutral-700">
+      {agent.status === 'pending' ? <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-gold-300" /> : <Sparkles className="mt-0.5 size-4 shrink-0 text-gold-300" />}
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        {agent.status !== 'done' && <p>{t(`commissions.agent.${agent.status}`)}</p>}
+        {agent.notes && (
+          <p>
+            <span className="font-semibold">{t('commissions.agent.toAsk')}</span> {agent.notes}
+          </p>
+        )}
+        {agent.upsell.map((extra) => {
+          const Icon = ASSIGNMENT_TYPE_ICONS[extra.type];
+          return (
+            <div key={extra.type} className="flex items-start gap-2">
+              <Icon className="mt-0.5 size-4 shrink-0" aria-label={t(`commissions.assignmentTypes.${extra.type}`)} role="img" />
+              <p className="min-w-0 flex-1">
+                <span className="font-semibold">{t('commissions.agent.offer', { title: extra.title })}</span>
+                {extra.amount !== null && <span className="font-semibold tabular-nums"> · {formatMoney(extra.amount, i18n.language)}</span>}
+                <span className={`block ${muted}`}>{extra.reason}</span>
+              </p>
+              {onAdd && (
+                <button type="button" onClick={() => onAdd(extra)} disabled={busy} aria-label={t('commissions.agent.add', { title: extra.title })} title={t('commissions.agent.add', { title: extra.title })} className={iconClass}>
+                  <Plus className="size-4" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 // One assignment: what, who, price, its track and trace (its step) and its days
-function AssignmentCard({ assignment, commission, employees, onStep, busy }) {
+function AssignmentCard({ assignment, commission, employees, onStep, onAsk, busy }) {
   // The day is with the commission above already when the hours say enough
   const formatWhen = hoursAreEnough(commission.assignments) ? formatHours : formatPeriod;
   const { t, i18n } = useTranslation(ADMIN_NS);
@@ -341,7 +437,7 @@ function AssignmentCard({ assignment, commission, employees, onStep, busy }) {
   const steps = stepsOf(assignment.type);
   const when = (
     <span className="flex min-w-0 flex-col gap-1">
-      {assignment.periods.length ? assignment.periods.map((period) => <span key={period.id}>{formatWhen(period, i18n.language)}</span>) : t('myJobs.noDays')}
+      {assignment.periods.length ? assignment.periods.map((period, i) => <span key={period.id}>{formatWhen(period, i18n.language)}<AutoMark show={i === 0 && assignment.auto.includes('periods')} /></span>) : t('myJobs.noDays')}
     </span>
   );
   // Until it's shot: whether they can come; from then on: how far it is (a
@@ -357,7 +453,7 @@ function AssignmentCard({ assignment, commission, employees, onStep, busy }) {
           <div className="flex min-h-8.5 flex-wrap items-center gap-2">
             <h3 className="flex min-w-0 items-center gap-2 text-lg font-bold">
               <TypeIcon className="size-5 shrink-0" aria-label={t(`commissions.assignmentTypes.${assignment.type}`)} role="img" />
-              <span className="break-words">{assignment.title}</span>
+              <span className="break-words">{assignment.title}<AutoMark show={assignment.auto.includes('title')} /></span>
             </h3>
             {/* Who: until it's shot coloured by their answer */}
             {planned && <AnswerCard pill saved={assignment} employeeId={assignment.employee?.id ?? ''} employees={assignment.employee ? [assignment.employee] : []} />}
@@ -367,7 +463,8 @@ function AssignmentCard({ assignment, commission, employees, onStep, busy }) {
                 {`${assignment.employee.name} ${assignment.employee.lastname ?? ''}`.trim()}
               </Pill>
             )}
-            {!assignment.employee && (
+            {!assignment.employee && assignment.suggested && <SuggestedEmployee assignment={assignment} commission={commission} onAsk={onAsk} busy={busy} />}
+            {!assignment.employee && !assignment.suggested && (
               <Pill className={PILL_MISSING}>
                 <UserX className="size-3.5" />
                 {t('commissions.noEmployee')}
@@ -408,7 +505,7 @@ function AssignmentCard({ assignment, commission, employees, onStep, busy }) {
           <div>
             <JobMoney assignment={assignment} commission={commission} unpaid={employees?.find((e) => e.id === assignment.employee?.id)?.unpaid} when={when} />
           </div>
-          {assignment.description && <p className="whitespace-pre-line text-sm leading-relaxed text-neutral-600 admin-dark:text-neutral-300">{assignment.description}</p>}
+          {assignment.description && <p className="whitespace-pre-line text-sm leading-relaxed text-neutral-600 admin-dark:text-neutral-300">{assignment.description}<AutoMark show={assignment.auto.includes('description')} /></p>}
         </div>
         {!planned && (
           <div className="rounded-item bg-white px-3 py-2.5 @[26rem]:px-1 @lg:px-3 admin-dark:bg-neutral-800">
@@ -453,7 +550,7 @@ function NewAssignmentCard({ commission, onDone }) {
   };
 
   return (
-    <form ref={ref} onSubmit={submit} noValidate className={`flex scroll-mt-6 flex-col gap-4 ${jobClass}`}>
+    <form ref={ref} onSubmit={submit} noValidate className={`flex scroll-mt-4 flex-col gap-4 ${jobClass}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">{t('commissions.newAssignment')}</h2>
         <div className="flex gap-2">
@@ -501,7 +598,8 @@ export default function CommissionPage() {
   const { id } = useParams();
   const adminPath = useAdminPath();
   const { mutate } = useSWRConfig();
-  const { data: commission, error } = useSWR(`commissions/${id}`, api.getById);
+  // While the agent is at work on it: looked at again until it's done
+  const { data: commission, error } = useSWR(`commissions/${id}`, api.getById, { refreshInterval: (latest) => (latest?.agent?.status === 'pending' ? 3000 : 0) });
   // With their addresses and rates for administrators and managers: the routes
   const { data: employees } = useSWR('commissions/employees', api.getAll);
   const [busy, setBusy] = useState(false);
@@ -510,7 +608,7 @@ export default function CommissionPage() {
   const [adding, setAdding] = useState(false);
 
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/commissies')} />;
-  if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
+  if (error) return <div className="p-4"><ErrorMessage error={error} /></div>;
   if (!commission) return <Loader />;
 
   const run = async (action) => {
@@ -527,12 +625,17 @@ export default function CommissionPage() {
   };
 
   const toStep = (assignment, status) => run(() => api.patch('commissions/assignments', { arg: { id: assignment.id, status } }));
+  const ask = (assignment, person) => run(() => api.post(`commissions/assignments/${assignment.id}/ask`, { arg: { employeeId: person.id } }));
+  // Extra work the agent suggests: on the same days as the first job
+  const datedJob = commission.assignments.find((job) => job.periods.length > 0);
+  const addExtra = ({ type, title, amount }) =>
+    run(() => api.post(`commissions/${commission.id}/assignments`, { arg: { type, title, amount, periods: datedJob.periods.map(({ startAt, endAt }) => ({ startAt, endAt })) } }));
 
   const result = resultOf(commission, employees);
   const dates = formatSpan(commission.firstStart, hoursAreEnough(commission.assignments) ? null : commission.lastEnd, i18n.language, true);
 
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-3 p-4">
       <section className="flex flex-col gap-6 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
         {/* The title with its buttons, below it who, when, where and what beside
             the settlement (narrower). The map of the place (when it has one)
@@ -541,7 +644,7 @@ export default function CommissionPage() {
           <div className={`flex items-start justify-between gap-4 ${result.none ? '' : 'lg:col-span-2'}`}>
             <div className="flex min-w-0 items-start gap-4">
               <div className="flex min-h-8.5 min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-                <h1 className="min-w-0 break-words text-xl font-bold hyphens-auto sm:text-2xl">{commission.title}</h1>
+                <h1 className="min-w-0 break-words text-xl font-bold hyphens-auto sm:text-2xl">{commission.title}<AutoMark show={commission.auto.includes('title')} /></h1>
                 <span className={`rounded-full px-3 py-0.5 text-sm font-medium ${statusClass(commission.status)}`}>{t(`commissions.statuses.${commission.status}`)}</span>
               </div>
             </div>
@@ -562,22 +665,22 @@ export default function CommissionPage() {
               rows={[
                 [
                   [t('commissions.fields.client'), Building2, <Link key="client" to={adminPath(`/klanten/${commission.client.id}`)} className={linkClass}>{commission.client.name}</Link>],
-                  [t('commissions.fields.category'), Tag, t(`commissions.categories.${commission.category}`)],
+                  [t('commissions.fields.category'), Tag, <Fragment key="category">{t(`commissions.categories.${commission.category}`)}<AutoMark show={commission.auto.includes('category')} /></Fragment>],
                 ],
                 [
-                  [t('commissions.fields.location'), MapPin, commission.location && <Place key="location" location={commission.location} />, true],
+                  [t('commissions.fields.location'), MapPin, commission.location && <Fragment key="location"><Place location={commission.location} /><AutoMark show={commission.auto.includes('location')} /></Fragment>, true],
                   [t('commissions.columns.dates'), CalendarDays, dates],
                 ],
               ]}
             />
-            {commission.description && <p className="whitespace-pre-line border-t border-neutral-100 pt-3 text-sm leading-relaxed break-words admin-dark:border-neutral-700">{commission.description}</p>}
+            {commission.description && <p className="whitespace-pre-line border-t border-neutral-100 pt-3 text-sm leading-relaxed break-words admin-dark:border-neutral-700">{commission.description}<AutoMark show={commission.auto.includes('description')} /></p>}
             {/* Left out for now: who added it and when (clients.createdBy, from
               commission.createdBy and createdAt) */}
           </div>
           {/* Below the map while everything is in one column */}
           {!result.none && (
             <div className="min-w-0 max-lg:order-last">
-              <Settlement revenue={result.revenue} jobs={result.jobs} people={result.people} profit={result.profit} profitLabel={t('commissions.fields.profit')} />
+              <Settlement revenue={result.revenue} jobs={result.jobs} people={result.people} profit={result.profit} profitLabel={t('commissions.fields.profit')} auto={commission.assignments.filter((job) => job.auto.includes('amount')).map((job) => job.id)} />
             </div>
           )}
           {hasPoint(commission.location) && (
@@ -591,11 +694,13 @@ export default function CommissionPage() {
 
         <ErrorMessage error={actionError} />
 
+        <AgentReport commission={commission} onAdd={datedJob && addExtra} busy={busy} />
+
         {/* Its jobs, two by two on a wide screen */}
         {commission.assignments.length > 0 && (
           <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
             {commission.assignments.map((assignment) => (
-              <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} employees={employees} onStep={toStep} busy={busy} />
+              <AssignmentCard key={assignment.id} assignment={assignment} commission={commission} employees={employees} onStep={toStep} onAsk={ask} busy={busy} />
             ))}
           </div>
         )}
@@ -614,7 +719,8 @@ export default function CommissionPage() {
       </section>
 
       {/* What the client asked for, to look up while filling in the jobs */}
-      {commission.requestId && <RequestPanel id={commission.requestId} />}
+      {/* Mounted anew once the agent is done: its passages are marked then */}
+      {commission.requestId && <RequestPanel key={commission.agent?.status} id={commission.requestId} />}
     </div>
   );
 }

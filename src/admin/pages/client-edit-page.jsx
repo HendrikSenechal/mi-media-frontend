@@ -118,7 +118,7 @@ function ClientForm({ client }) {
   const backTo = adminPath(creating ? '/klanten' : `/klanten/${client.id}`);
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 p-4">
       <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex min-w-0 items-center gap-4">
           {/* The photo saves on its own, like on the client's page */}
@@ -141,7 +141,7 @@ function ClientForm({ client }) {
 
       {error && <ErrorMessage error={error} />}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="flex flex-col gap-4 rounded-card bg-white admin-dark:bg-neutral-800 p-6 shadow-sm">
           <h2 className="text-lg font-bold">{t('clients.details')}</h2>
 
@@ -237,7 +237,7 @@ export default function ClientEditPage() {
 
   if (!id) return <ClientForm />;
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/klanten')} />;
-  if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
+  if (error) return <div className="p-4"><ErrorMessage error={error} /></div>;
   if (!client) return <Loader />;
   return <ClientForm key={client.id} client={client} />;
 }

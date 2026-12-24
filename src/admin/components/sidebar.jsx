@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Bell, Briefcase, Building2, CalendarCheck, ChevronDown, ClipboardCheck, Images, LayoutDashboard, ListChecks, GlassWater, LogOut, Megaphone, PanelLeftClose, Quote, Radar, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
+import { Bell, Briefcase, Building2, CalendarCheck, CalendarHeart, ChevronDown, ClipboardCheck, Images, LayoutDashboard, ListChecks, GlassWater, LogOut, Megaphone, PanelLeftClose, Quote, Radar, PanelLeftOpen, Settings, UserRound, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/index.js';
 import { ADMIN_NS } from '../i18n/index.js';
@@ -16,7 +16,8 @@ import SnapLogo from './snap-logo.jsx';
 // in their group (a heading, or a line when the menu is collapsed; a group
 // without visible links doesn't show).
 // `menu`: a menu instead of a link of its own: 'pages' the website pages,
-// 'commissions' and 'social' their list and calendar, 'followUp' its pages.
+// 'commissions' and 'social' their list and calendar, 'followUp' its pages,
+// 'users' the accounts and their ranking.
 // `allow`: only shown to the roles it lets in (admin/roles.js).
 // `badge`: shows a count: 'commissions' the ones still a request, 'jobs' your
 // jobs waiting for your answer, 'followUp' the fees to pay, late
@@ -62,7 +63,8 @@ const groups = [
   {
     key: 'manage',
     links: [
-      { to: '/gebruikers', labelKey: 'nav.users', Icon: UsersRound, allow: canManageUsers },
+      { to: '/gebruikers', labelKey: 'nav.users', Icon: UsersRound, menu: 'users', allow: canManageUsers },
+      { to: '/feestdagen', labelKey: 'holidays.title', Icon: CalendarHeart, allow: canManageUsers },
       { to: '/instellingen', labelKey: 'nav.settings', Icon: Settings, allow: isAdministrator },
       { to: '/account', labelKey: 'nav.account', Icon: UserRound },
     ],
@@ -244,6 +246,19 @@ const SocialNavItem = (props) => <ListCalendarNavItem {...props} labels={['socia
 /** "My jobs": yours as a list and as a calendar. */
 const MyJobsNavItem = (props) => <ListCalendarNavItem {...props} labels={['myJobs.list', 'myJobs.calendar']} />;
 
+/** "Users": every account, and who is asked first for what. */
+function UsersNavItem(props) {
+  const { t } = useTranslation(ADMIN_NS);
+  const adminPath = useAdminPath();
+  const { pathname } = useLocation();
+  const ranking = `${props.to}/rangorde`;
+  const items = [
+    { to: props.to, label: t('users.all'), active: pathname === adminPath(props.to) },
+    { to: ranking, label: t('ranking.title'), active: pathname === adminPath(ranking) },
+  ];
+  return <MenuNavItem {...props} items={items} />;
+}
+
 /** "Follow-up": a page for each kind of thing that needs attention. */
 function FollowUpNavItem(props) {
   const { t } = useTranslation(ADMIN_NS);
@@ -263,7 +278,7 @@ function FollowUpNavItem(props) {
   return <MenuNavItem {...props} items={items} />;
 }
 
-const MENUS = { followUp: FollowUpNavItem, pages: PagesNavItem, commissions: CommissionsNavItem, social: SocialNavItem, myJobs: MyJobsNavItem };
+const MENUS = { users: UsersNavItem, followUp: FollowUpNavItem, pages: PagesNavItem, commissions: CommissionsNavItem, social: SocialNavItem, myJobs: MyJobsNavItem };
 
 /** The menu links; shared by the desktop sidebar and the mobile menu. */
 export function NavItems({ collapsed = false, onNavigate }) {

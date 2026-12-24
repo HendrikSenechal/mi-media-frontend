@@ -205,6 +205,14 @@ const router = createBrowserRouter([
                     path: 'gebruikers',
                     lazy: async () => ({ Component: (await import('./admin/pages/users-page.jsx')).default }),
                   },
+                  {
+                    path: 'gebruikers/rangorde',
+                    lazy: async () => ({ Component: (await import('./admin/pages/user-ranking-page.jsx')).default }),
+                  },
+                  {
+                    path: 'feestdagen',
+                    lazy: async () => ({ Component: (await import('./admin/pages/holidays-page.jsx')).default }),
+                  },
                 ],
               },
               {

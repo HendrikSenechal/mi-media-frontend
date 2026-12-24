@@ -73,7 +73,7 @@ export default function CommissionsPage() {
   const commissions = data?.items;
 
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-3 p-4">
       <section className="flex min-h-18 flex-col justify-center gap-3 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>

@@ -49,7 +49,7 @@ export default function MyJobPage() {
 
   if (error) {
     return (
-      <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-col gap-3 p-4">
         <ErrorMessage error={error.response?.status === 404 ? t('myJobs.notYours') : error} />
         <Link to={adminPath('/opdrachten')} className={`self-start ${secondaryClass}`}>
           <ArrowLeft className="size-4" />
@@ -72,7 +72,7 @@ export default function MyJobPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-3 p-4">
       <section className={`${card} flex flex-col gap-4`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
@@ -113,7 +113,7 @@ export default function MyJobPage() {
         <ErrorMessage error={respondError} />
       </section>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-3 lg:grid-cols-2">
         <section className={card}>
           <h2 className="mb-3 font-bold">{t('myJobs.when')}</h2>
           <ul className="flex flex-col gap-2">

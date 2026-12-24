@@ -7,6 +7,7 @@ import * as api from '../api/index.js';
 import AssignmentFields from '../components/assignment-fields.jsx';
 import ClientSelect from '../components/client-select.jsx';
 import CommissionLocation from '../components/commission-location.jsx';
+import AutoMark from '../components/auto-mark.jsx';
 import ErrorMessage from '../components/error-message.jsx';
 import Field from '../components/field.jsx';
 import Loader from '../components/loader.jsx';
@@ -15,6 +16,7 @@ import { useAdminPath } from '../paths.js';
 import { useLeave } from '../trail.js';
 import {
   CATEGORIES,
+  isAuto,
   COMMISSION_STATUSES,
   assignmentErrors,
   assignmentToInput,
@@ -50,6 +52,7 @@ const readJob = (job) =>
     ...assignmentToValues(null),
     type: job.type,
     title: job.title ?? '',
+    description: job.description ?? '',
     amount: job.amount ?? '',
     periods: job.periods.length ? job.periods : [newPeriod()],
   });
@@ -160,12 +163,15 @@ function CommissionForm({ commission, request, client, day }) {
     if (!check()) return;
     setSaving(true);
     setError(null);
+    // Confirming asks whoever is suggested for the jobs nobody is on: only
+    // once the jobs are saved, or the form would take them off again
+    const confirms = values.status === 'confirmed' && commission?.status !== 'confirmed';
     const bodyWith = (location) => ({
       clientId: values.client.id,
       title: values.title.trim(),
       description: values.description.trim() || null,
       category: values.category,
-      status: values.status,
+      status: confirms ? undefined : values.status,
       locationId: location?.id ?? null,
     });
     try {
@@ -188,6 +194,7 @@ function CommissionForm({ commission, request, client, day }) {
           await api.patch('commissions/assignments', { arg: { id: job.id, ...input } });
         }
       }
+      if (confirms) await api.patch('commissions', { arg: { id: saved.id, status: 'confirmed' } });
       await mutate(isAffectedKey, undefined, { revalidate: true });
       allowLeave();
       leave.finish(adminPath(`/commissies/${saved.id}`));
@@ -219,7 +226,7 @@ function CommissionForm({ commission, request, client, day }) {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 p-4">
       <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex items-center gap-4">
           <h1 className="text-2xl font-bold">{creating ? t('commissions.newTitle') : t('clients.editTitle', { name: commission.title })}</h1>
@@ -250,24 +257,24 @@ function CommissionForm({ commission, request, client, day }) {
             <ClientSelect id="commission-client" invalid={invalidProps('commission-client', errors.client)} value={values.client} onChange={(c) => setValues((v) => ({ ...v, client: c }))} />
           </Field>
 
-          <Field id="commission-title" label={t('commissions.fields.title')} error={errors.title}>
+          <Field id="commission-title" label={t('commissions.fields.title')} auto={isAuto(commission, 'title', values.title)} error={errors.title}>
             <input id="commission-title" {...invalidProps('commission-title', errors.title)} value={values.title} onChange={set('title')} maxLength={255} className={inputClass} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="commission-category" label={t('commissions.fields.category')}>
+            <Field id="commission-category" label={t('commissions.fields.category')} auto={isAuto(commission, 'category', values.category)}>
               <Select id="commission-category" value={values.category} onChange={(value) => set('category')({ target: { value } })} options={CATEGORIES.map((category) => ({ value: category, label: t(`commissions.categories.${category}`) }))} />
             </Field>
             <Field id="commission-status" label={t('commissions.fields.status')}>
               <Select id="commission-status" value={values.status} onChange={(value) => set('status')({ target: { value } })} options={statuses.map((status) => ({ value: status, label: t(`commissions.statuses.${status}`) }))} />
             </Field>
           </div>
-          <Field id="commission-description" label={t('commissions.fields.description')}>
+          <Field id="commission-description" label={t('commissions.fields.description')} auto={isAuto(commission, 'description', values.description)}>
             <textarea id="commission-description" rows={4} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
           </Field>
         </div>
 
         <div className="flex min-w-0 flex-col">
-          <h2 className="mb-1 text-sm font-semibold">{t('commissions.fields.location')}</h2>
+          <h2 className="mb-1 text-sm font-semibold">{t('commissions.fields.location')}<AutoMark show={commission?.auto.includes('location') && values.location?.id === commission.location?.id} /></h2>
           <CommissionLocation value={values.location} onChange={(location) => setValues((v) => ({ ...v, location }))} initialSearch={request?.location ?? ''} />
         </div>
       </section>
@@ -397,7 +404,7 @@ export default function CommissionEditPage() {
 
   const failed = error || requestError || clientError;
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/commissies')} />;
-  if (failed) return <div className="p-6"><ErrorMessage error={failed} /></div>;
+  if (failed) return <div className="p-4"><ErrorMessage error={failed} /></div>;
   if ((id && !commission) || (requestId && !request) || (clientId && !client)) return <Loader />;
   return (
     <CommissionForm

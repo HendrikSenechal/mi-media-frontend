@@ -143,9 +143,9 @@ export default function FeesPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-3 p-4">
       {/* The totals next to the title on a wide screen, below it otherwise */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_13rem_13rem]">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_13rem_13rem]">
         <section className="flex min-h-18 items-center rounded-card bg-white px-6 py-3 shadow-sm sm:col-span-2 lg:col-span-1 admin-dark:bg-neutral-800">
           <h1 className="text-2xl font-bold">{t('fees.title')}</h1>
         </section>

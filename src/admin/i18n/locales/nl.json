@@ -467,6 +467,7 @@
     }
   },
   "settings": {
+    "general": "Algemeen",
     "title": "Instellingen",
     "subtitle": "Instellingen voor de hele webapp.",
     "account": {
@@ -563,7 +564,58 @@
     "refresh": "Vernieuwen",
     "openInTab": "Open de pagina in een nieuw tabblad"
   },
+  "ranking": {
+    "title": "Rangorde",
+    "subtitle": "Wie bovenaan staat, wordt eerst gevraagd. Sleep om de volgorde te wijzigen.",
+    "empty": "Nog niemand voor {{type}}. Duid het aan bij Alle accounts.",
+    "inactive": "Inactief: wordt niet voorgesteld",
+    "up": "{{name}} hoger",
+    "down": "{{name}} lager"
+  },
+  "holidays": {
+    "title": "Feestdagen",
+    "subtitle": "Hoeveel een opdracht op die dag kost tegenover de gewone prijs.",
+    "add": "Dag toevoegen",
+    "createTitle": "Dag toevoegen",
+    "editTitle": "Dag wijzigen",
+    "fixedDate": "Valt eerstvolgend op {{date}}, elk jaar opnieuw berekend.",
+    "reset": "Terug naar standaard",
+    "removed": "Verwijderde dagen",
+    "restore": "{{title}} terugzetten",
+    "deleteConfirm": "\"{{title}}\" verwijderen?",
+    "hideConfirm": "\"{{title}}\" uit de kalender halen? Je kan die dag onderaan terugzetten.",
+    "fields": {
+      "title": "Naam",
+      "date": "Datum",
+      "kind": "Soort",
+      "percentage": "Prijspercentage",
+      "percentageHint": "100% is de gewone prijs, 150% anderhalve keer.",
+      "relevance": "Belang voor sociale media",
+      "relevanceHint": "Vanaf 40 gaat de dag mee in de planning.",
+      "summary": "Beschrijving"
+    },
+    "errors": {
+      "title": "Geef de dag een naam.",
+      "date": "Kies een datum.",
+      "percentage": "Vul een heel percentage in, van 0 tot 1000."
+    }
+  },
+  "standardRates": {
+    "title": "Standaardtarieven",
+    "subtitle": "Voor soorten opdrachten waarvoor er nog geen eerdere prijs is. De vaste prijs geldt tot het max. aantal uren, elk uur daarboven komt er aan het uurtarief bij. Zonder max. tellen alle uren mee.",
+    "perJob": "Vaste prijs",
+    "maxHours": "Max. uren",
+    "hours": "uur",
+    "hoursError": "Vul een aantal uren in, van 0 tot 999.",
+    "hoursAlone": "Vul ook een vaste prijs in.",
+    "perHour": "Per uur",
+    "error": "Vul een bedrag van 0 of meer in, of laat het leeg.",
+    "categoryHint": "Leeg volgt het algemene tarief. Vul je hier een bedrag in, dan geldt voor dat soort werk enkel wat hier staat.",
+    "save": "Tarieven opslaan"
+  },
   "users": {
+    "all": "Alle accounts",
+    "skills": "Kan dit doen",
     "title": "Gebruikers",
     "add": "Gebruiker toevoegen",
     "you": "Jij",
@@ -782,6 +834,14 @@
     "activate": "Weer actief zetten"
   },
   "requests": {
+    "sources": {
+      "occasion": "Gelegenheid",
+      "work": "Soort werk",
+      "date": "Datum en uren",
+      "place": "Locatie",
+      "budget": "Budget",
+      "details": "Details"
+    },
     "findClient": "Zoek een klant",
     "requestOf": "Aanvraag van {{name}}",
     "read": "Bericht lezen",
@@ -898,14 +958,38 @@
       "endMissing": "Vul een einde in.",
       "paidInFuture": "Een betaling kan niet in de toekomst liggen."
     },
+    "autoFilled": "Automatisch ingevuld",
+    "rankInType": "Nummer {{rank}} voor {{type}}",
+    "suggested": {
+      "label": "Voorstel: {{name}}",
+      "ask": "Vragen",
+      "self": "Zelf doen",
+      "onConfirm": "{{name}} is vrij en krijgt de vraag zodra de commissie bevestigd is.",
+      "free": "{{name}} is vrij.",
+      "busy": "{{name}} heeft dan al een opdracht.",
+      "declined": "{{name}} zei dat het niet past."
+    },
+    "price": {
+      "history_one": "Afgewogen tegen {{count}} eerdere opdracht.",
+      "history_other": "Afgewogen tegen {{count}} eerdere opdrachten.",
+      "rates": "Volgens je standaardtarieven.",
+      "holidays": "{{days}}: samen {{percentage}}% van de gewone prijs."
+    },
+    "agent": {
+      "pending": "De AI-agent werkt deze aanvraag uit…",
+      "failed": "De AI-agent kon deze aanvraag niet uitwerken. Vul ze zelf aan.",
+      "toAsk": "Nog te vragen:",
+      "offer": "Ook aanbieden: {{title}}",
+      "add": "{{title}} toevoegen"
+    },
     "assignmentTypes": {
-      "photo": "Foto",
+      "photo": "Foto's",
       "video": "Video",
-      "clips": "Clips"
+      "clips": "Short-form"
     },
     "noEmployee": "Nog niemand toegewezen",
     "noEmployeeYet": "Nog niemand",
-    "noAssignments": "Nog geen opdrachten. Voeg er een toe: foto, video of clips.",
+    "noAssignments": "Nog geen opdrachten. Voeg er een toe: foto's, video of short-form.",
     "lookingUpAddress": "Adres opzoeken…",
     "assignmentTitleHint": "bv. Trouwdag, Congres dag 1, Clubnacht januari",
     "notSet": "Nog geen",
@@ -1204,6 +1288,7 @@
       "subtitle": "Hoeveel dagen na de laatste dag van een opdracht er geleverd moet worden. De Leveringen onder Opvolging rekenen hiermee.",
       "days": "dagen",
       "error": "Vul een heel aantal dagen in, van 0 tot 365.",
+      "categoryHint": "Leeg volgt de algemene termijn.",
       "save": "Termijnen opslaan"
     },
     "title": "Leveringen",
@@ -1331,7 +1416,7 @@
   },
   "context": {
     "pageTitle": "Context",
-    "subtitle": "Wat de planner weet: AI-agents zoeken geregeld naar actua, evenementen en wat de algoritmes van de platformen belonen, en scoren hoe belangrijk het voor ons is. Met de vaste kalender en je eigen items is dit de basis voor een voorgestelde planning.",
+    "subtitle": "Wat de planner weet: AI-agents zoeken geregeld naar actua, evenementen en wat de algoritmes van de platformen belonen, en scoren hoe belangrijk het voor ons is. Met de feestdagen (onder Beheer) en je eigen items is dit de basis voor een voorgestelde planning.",
     "add": "Eigen item",
     "createTitle": "Eigen context toevoegen",
     "editTitle": "Eigen context wijzigen",
@@ -1341,7 +1426,6 @@
       "news": "Actua",
       "events": "Evenementen",
       "platforms": "Algoritmes",
-      "calendar": "Kalender",
       "manual": "Eigen items"
     },
     "agents": {
@@ -1407,8 +1491,6 @@
       "platforms": "Nog geen tips over de algoritmes. Klik op \"Nu zoeken\" of wacht tot de agent zelf zoekt.",
       "manual": "Nog geen eigen items. Voeg toe wat de agents niet kunnen weten."
     },
-    "calendarHint": "Belgische en Vlaamse feestdagen, themadagen en seizoenen voor het komende jaar, elk jaar opnieuw berekend, met je eigen items die een datum hebben.",
-    "undated": "Zonder datum",
     "fields": {
       "title": "Titel",
       "titlePlaceholder": "bv. 10 jaar Club Vaag",

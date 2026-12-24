@@ -67,7 +67,7 @@ function AssignmentForm({ commission, assignment }) {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-6">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 p-4">
       <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex min-w-0 items-center gap-4">
           <div className="min-w-0">
@@ -108,7 +108,7 @@ export default function AssignmentEditPage() {
   const { data: commission, error } = useSWR(`commissions/${id}`, api.getById);
 
   if (error?.response?.status === 404) return <Navigate replace to={adminPath('/commissies')} />;
-  if (error) return <div className="p-6"><ErrorMessage error={error} /></div>;
+  if (error) return <div className="p-4"><ErrorMessage error={error} /></div>;
   if (!commission) return <Loader />;
 
   const assignment = assignmentId ? commission.assignments.find((a) => String(a.id) === assignmentId) : null;

@@ -8,9 +8,10 @@ import { ADMIN_NS } from '../i18n/index.js';
 import { invalidProps } from '../validation.js';
 import AnswerCard from './answer-card.jsx';
 import EmployeePicker from './employee-picker.jsx';
+import AutoMark from './auto-mark.jsx';
 import Field from './field.jsx';
 import PeriodsEditor from './periods-editor.jsx';
-import { ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS, feeOf, feeSuggestion, formatKm, formatMoney, hoursOf, stepsOf, today } from '../commissions.js';
+import { ASSIGNMENT_TYPES, ASSIGNMENT_TYPE_ICONS, feeOf, feeSuggestion, formatKm, formatMoney, hoursOf, isAuto, stepsOf, today } from '../commissions.js';
 import { hasPoint, useRoute } from '../google-maps.js';
 import Select from './select.jsx';
 import DateInput from './date-input.jsx';
@@ -248,18 +249,18 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
         <AnswerCard saved={saved} employeeId={values.employeeId} employees={employees ?? []} me={user?.id} />
       </div>
       <div className="flex flex-col gap-4">
-        <Field id={`${idPrefix}-title`} label={t('commissions.fields.assignmentTitle')} error={errors.title}>
+        <Field id={`${idPrefix}-title`} label={t('commissions.fields.assignmentTitle')} auto={isAuto(saved, 'title', values.title)} error={errors.title}>
           <input id={`${idPrefix}-title`} {...invalidProps(`${idPrefix}-title`, errors.title)} value={values.title} onChange={set('title')} maxLength={255} placeholder={t('commissions.assignmentTitleHint')} className={inputClass} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id={`${idPrefix}-status`} label={t('commissions.fields.step')}>
             <Select id={`${idPrefix}-status`} value={values.status} onChange={(value) => set('status')({ target: { value } })} options={[...stepsOf(values.type), 'cancelled'].map((status) => ({ value: status, label: t(`commissions.assignmentStatuses.${status}`) }))} />
           </Field>
-          <Field id={`${idPrefix}-amount`} label={t('commissions.fields.amount')} error={errors.amount}>
+          <Field id={`${idPrefix}-amount`} label={t('commissions.fields.amount')} auto={isAuto(saved, 'amount', values.amount)} error={errors.amount}>
             <input id={`${idPrefix}-amount`} {...invalidProps(`${idPrefix}-amount`, errors.amount)} type="number" min="0" step="0.01" value={values.amount} onChange={set('amount')} className={inputClass} />
           </Field>
         </div>
-        <Field id={`${idPrefix}-description`} label={t('commissions.fields.description')}>
+        <Field id={`${idPrefix}-description`} label={t('commissions.fields.description')} auto={isAuto(saved, 'description', values.description)}>
           <textarea id={`${idPrefix}-description`} rows={3} value={values.description} onChange={set('description')} maxLength={5000} className={`${inputClass} resize-y`} />
         </Field>
       </div>
@@ -268,7 +269,7 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
         <div className="@container flex flex-col gap-4">
           <div className="flex flex-col gap-3 @sm:flex-row">
             <Field id={`${idPrefix}-employee`} label={t('commissions.fields.employee')} hint={assigns ? undefined : t('commissions.employeeOnlyManagers')} className="min-w-0 flex-1">
-              <EmployeePicker id={`${idPrefix}-employee`} value={values.employeeId} onChange={pick} employees={employees ?? []} disabled={!assigns} />
+              <EmployeePicker id={`${idPrefix}-employee`} value={values.employeeId} onChange={pick} employees={employees ?? []} type={values.type} disabled={!assigns} />
             </Field>
             {/* How they're paid, level with the field itself (below its label) */}
             {!unpaid && (
@@ -322,7 +323,7 @@ export default function AssignmentFields({ values, onChange, errors = {}, idPref
       </div>
       {/* The days: a row of their own across both columns, two by two */}
       <div className="border-t border-neutral-200 pt-6 max-lg:order-1 lg:col-span-2 lg:mt-4 admin-dark:border-neutral-700">
-        <p className="mb-3 text-sm font-semibold">{t('commissions.fields.periods')}</p>
+        <p className="mb-3 text-sm font-semibold">{t('commissions.fields.periods')}<AutoMark show={saved?.auto?.includes('periods') && values.periods === saved.periods} /></p>
         <PeriodsEditor periods={values.periods} onChange={(periods) => onChange({ ...values, periods })} errors={errors} idPrefix={idPrefix} />
       </div>
     </div>

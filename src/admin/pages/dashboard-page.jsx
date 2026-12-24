@@ -22,7 +22,7 @@ function Figures({ figures }) {
   const revenue = figures?.revenue ?? 0;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       <Figure label={t('dashboard.figures.revenue')} value={money(revenue)} Icon={ChartColumn} />
       <Figure label={t('dashboard.figures.toReceive')} value={money(Math.round(revenue * EXAMPLE_TO_RECEIVE))} Icon={HandCoins} example />
     </div>
@@ -87,7 +87,7 @@ function MonthlyIncome({ figures }) {
               {/* The month's amounts on hover; the last months open to the left */}
               <div
                 className={`pointer-events-none absolute top-6 z-10 min-w-44 overflow-hidden rounded-item bg-white text-xs whitespace-nowrap opacity-0 shadow-lg ring-1 ring-black/5 transition group-hover:opacity-100 admin-dark:bg-neutral-700 admin-dark:ring-white/10 ${
-                  i < 8 ? 'left-1/2 ml-2' : 'right-1/2 mr-2'
+                  i < 7 ? 'left-1/2 ml-2' : 'right-1/2 mr-2'
                 }`}
               >
                 <p className="bg-neutral-100 px-3 py-2 text-neutral-600 admin-dark:bg-white/5 admin-dark:text-neutral-300">
@@ -224,17 +224,17 @@ export default function DashboardPage() {
 
   if (!withFigures) {
     return (
-      <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-col gap-3 p-4">
         <Upcoming items={data?.upcoming} />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-3 p-4">
       <Figures figures={data?.figures} />
       {/* Side by side on large screens */}
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="grid items-start gap-3 xl:grid-cols-2">
         <Upcoming items={data?.upcoming} />
         <MonthlyIncome figures={data?.figures} />
       </div>

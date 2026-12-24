@@ -94,7 +94,7 @@ export default function SocialCalendarPage() {
   const dayLabel = (date) => t('social.newOnDay', { date: date.toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' }) });
 
   return (
-    <div className="flex flex-col gap-4 p-6 lg:h-full">
+    <div className="flex flex-col gap-3 p-4 lg:h-full">
       <section className="flex min-h-18 shrink-0 flex-col justify-center gap-3 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>

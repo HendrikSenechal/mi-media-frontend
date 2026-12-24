@@ -235,68 +235,9 @@ function ItemList({ source, onEdit }) {
 }
 
 /**
- * The fixed calendar (holidays, days and seasons, worked out per year) with
- * your own dated items, for the coming year, by month.
- */
-function CalendarList({ onEdit }) {
-  const { t, i18n } = useTranslation(ADMIN_NS);
-  const { data, error, isLoading } = useSWR('context/calendar?days=365', api.getById);
-  if (isLoading) return <Loader />;
-  if (error) return <ErrorMessage error={error} />;
-
-  const months = [];
-  for (const entry of data?.items ?? []) {
-    const month = entry.date ? entry.date.slice(0, 7) : '';
-    if (months.at(-1)?.month !== month) months.push({ month, entries: [] });
-    months.at(-1).entries.push(entry);
-  }
-
-  return (
-    <div className="flex flex-col gap-5">
-      <p className={`text-sm ${muted}`}>{t('context.calendarHint')}</p>
-      {months.map(({ month, entries }) => (
-        <section key={month || 'undated'}>
-          <h3 className="mb-1 text-sm font-bold capitalize">{month ? formatDay(`${month}-01`, i18n.language, { month: 'long', year: 'numeric' }) : t('context.undated')}</h3>
-          <ul className="-mx-3 flex flex-col">
-            {entries.map((entry) => {
-              const content = (
-                <>
-                  <span className={`w-16 shrink-0 text-sm tabular-nums ${muted}`}>{entry.date ? formatDay(entry.date, i18n.language, { weekday: 'short', day: 'numeric' }) : '—'}</span>
-                  <Relevance value={entry.relevance} />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{entry.title}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${entry.kind === 'own' ? 'bg-gold-100 text-(color:--admin-on-accent)' : 'bg-neutral-100 text-neutral-600 admin-dark:bg-white/10 admin-dark:text-neutral-300'}`}>
-                        {t(`context.kinds.${entry.kind}`)}
-                      </span>
-                    </span>
-                    {entry.summary && <span className={`block text-sm ${muted}`}>{entry.summary}</span>}
-                  </span>
-                </>
-              );
-              return (
-                <li key={entry.key}>
-                  {entry.itemId ? (
-                    <button type="button" onClick={() => onEdit(entry.itemId)} className="flex w-full cursor-pointer items-start gap-3 rounded-item px-3 py-2 text-left transition hover:bg-neutral-50 admin-dark:hover:bg-white/5">
-                      {content}
-                    </button>
-                  ) : (
-                    <div className={`flex items-start gap-3 px-3 py-2 ${entry.relevance < USEFUL ? 'opacity-60' : ''}`}>{content}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-/**
  * Marketing > Context: what the planner will know. Three AI agents look on
  * their own schedule for news, events and what the platforms' algorithms
- * favour, and score each find for us; with the fixed calendar and your own
+ * favour, and score each find for us; with the calendar (Beheer) and your own
  * items, that's the context for a suggested social media planning.
  */
 export default function ContextPage() {
@@ -307,11 +248,8 @@ export default function ContextPage() {
   const [dialog, setDialog] = useState(null);
   const agent = AGENT_SOURCES.includes(tab);
 
-  // An own item from the calendar: by its id
-  const editById = async (id) => setDialog({ item: await api.getById(`context/items/${id}`) });
-
   return (
-    <div className="flex flex-col gap-4 p-6">
+    <div className="flex flex-col gap-3 p-4">
       <section className="flex min-h-18 flex-col justify-center gap-3 rounded-card bg-white admin-dark:bg-neutral-800 px-6 py-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -342,7 +280,7 @@ export default function ContextPage() {
         </div>
 
         {agent && <AgentStatus source={tab} />}
-        {tab === 'calendar' ? <CalendarList onEdit={editById} /> : <ItemList key={tab} source={tab} onEdit={(item) => setDialog({ item })} />}
+        <ItemList key={tab} source={tab} onEdit={(item) => setDialog({ item })} />
       </section>
 
       {dialog && <ContextItemDialog item={dialog.item} onClose={() => setDialog(null)} />}

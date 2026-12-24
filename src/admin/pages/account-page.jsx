@@ -61,7 +61,7 @@ function AppSection() {
     return () => clearTimeout(later);
   }, []);
   return (
-    <section id="app" ref={ref} className="flex scroll-mt-6 flex-col gap-6 divide-y divide-neutral-200 rounded-card bg-white p-6 shadow-sm admin-dark:divide-neutral-700 admin-dark:bg-neutral-800 [&>*:not(:first-child)]:pt-6">
+    <section id="app" ref={ref} className="flex scroll-mt-4 flex-col gap-6 divide-y divide-neutral-200 rounded-card bg-white p-6 shadow-sm admin-dark:divide-neutral-700 admin-dark:bg-neutral-800 [&>*:not(:first-child)]:pt-6">
       <InstallCard />
       <PushCard />
     </section>
@@ -98,7 +98,7 @@ export default function AccountPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-3 p-4">
       <AccountSettings user={user} />
 
       {/* Clients have no jobs */}

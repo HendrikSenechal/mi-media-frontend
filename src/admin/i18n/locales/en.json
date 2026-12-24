@@ -467,6 +467,7 @@
     }
   },
   "settings": {
+    "general": "General",
     "title": "Settings",
     "subtitle": "Settings for the whole webapp.",
     "account": {
@@ -563,7 +564,58 @@
     "refresh": "Refresh",
     "openInTab": "Open the page in a new tab"
   },
+  "ranking": {
+    "title": "Ranking",
+    "subtitle": "Whoever is at the top is asked first. Drag to change the order.",
+    "empty": "Nobody for {{type}} yet. Tick it under All accounts.",
+    "inactive": "Inactive: not suggested",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down"
+  },
+  "holidays": {
+    "title": "Holidays",
+    "subtitle": "What a job on that day costs compared to the normal price.",
+    "add": "Add day",
+    "createTitle": "Add day",
+    "editTitle": "Change day",
+    "fixedDate": "Next on {{date}}, worked out again every year.",
+    "reset": "Back to default",
+    "removed": "Removed days",
+    "restore": "Put {{title}} back",
+    "deleteConfirm": "Delete \"{{title}}\"?",
+    "hideConfirm": "Take \"{{title}}\" out of the calendar? You can put it back at the bottom.",
+    "fields": {
+      "title": "Name",
+      "date": "Date",
+      "kind": "Kind",
+      "percentage": "Price percentage",
+      "percentageHint": "100% is the normal price, 150% one and a half times.",
+      "relevance": "Importance for social media",
+      "relevanceHint": "From 40 on the day goes into the planning.",
+      "summary": "Description"
+    },
+    "errors": {
+      "title": "Give the day a name.",
+      "date": "Pick a date.",
+      "percentage": "Enter a whole percentage, from 0 to 1000."
+    }
+  },
+  "standardRates": {
+    "title": "Standard rates",
+    "subtitle": "For kinds of jobs without an earlier price. The fixed price covers up to the max. hours, every hour above is added at the hourly rate. Without a max. all hours count.",
+    "perJob": "Fixed price",
+    "maxHours": "Max. hours",
+    "hours": "hrs",
+    "hoursError": "Enter a number of hours, 0 to 999.",
+    "hoursAlone": "Enter a fixed price too.",
+    "perHour": "Per hour",
+    "error": "Enter an amount of 0 or more, or leave it empty.",
+    "categoryHint": "Empty follows the general rate. Once you enter an amount here, only what's here counts for that kind of work.",
+    "save": "Save rates"
+  },
   "users": {
+    "all": "All accounts",
+    "skills": "Can do",
     "title": "Users",
     "add": "Add user",
     "you": "You",
@@ -782,6 +834,14 @@
     "activate": "Set active again"
   },
   "requests": {
+    "sources": {
+      "occasion": "Occasion",
+      "work": "Kind of work",
+      "date": "Date and hours",
+      "place": "Location",
+      "budget": "Budget",
+      "details": "Details"
+    },
     "findClient": "Search a client",
     "requestOf": "Request from {{name}}",
     "read": "Read the message",
@@ -898,14 +958,38 @@
       "endMissing": "Fill in an end.",
       "paidInFuture": "A payment can't be in the future."
     },
+    "autoFilled": "Filled in automatically",
+    "rankInType": "Number {{rank}} for {{type}}",
+    "suggested": {
+      "label": "Suggested: {{name}}",
+      "ask": "Ask",
+      "self": "Do it myself",
+      "onConfirm": "{{name}} is free and is asked once the commission is confirmed.",
+      "free": "{{name}} is free.",
+      "busy": "{{name}} already has a job then.",
+      "declined": "{{name}} said it doesn't suit them."
+    },
+    "price": {
+      "history_one": "Weighed against {{count}} earlier job.",
+      "history_other": "Weighed against {{count}} earlier jobs.",
+      "rates": "By your standard rates.",
+      "holidays": "{{days}}: together {{percentage}}% of the normal price."
+    },
+    "agent": {
+      "pending": "The AI agent is working out this request…",
+      "failed": "The AI agent couldn't work out this request. Fill it in yourself.",
+      "toAsk": "Still to ask:",
+      "offer": "Also offer: {{title}}",
+      "add": "Add {{title}}"
+    },
     "assignmentTypes": {
-      "photo": "Photo",
+      "photo": "Photos",
       "video": "Video",
-      "clips": "Clips"
+      "clips": "Short-form"
     },
     "noEmployee": "Nobody assigned yet",
     "noEmployeeYet": "Nobody yet",
-    "noAssignments": "No assignments yet. Add one: photo, video or clips.",
+    "noAssignments": "No assignments yet. Add one: photos, video or short-form.",
     "lookingUpAddress": "Looking up the address…",
     "assignmentTitleHint": "e.g. Wedding day, Congress day 1, January club night",
     "notSet": "None yet",
@@ -1204,6 +1288,7 @@
       "subtitle": "How many days after a job's last day it's to be delivered. Deliveries under Follow-up counts with these.",
       "days": "days",
       "error": "Enter a whole number of days, 0 to 365.",
+      "categoryHint": "Empty follows the general term.",
       "save": "Save terms"
     },
     "title": "Deliveries",
@@ -1331,7 +1416,7 @@
   },
   "context": {
     "pageTitle": "Context",
-    "subtitle": "What the planner knows: AI agents regularly look for news, events and what the platforms' algorithms reward, and score how much it matters to us. With the fixed calendar and your own items, this is the basis for a suggested planning.",
+    "subtitle": "What the planner knows: AI agents regularly look for news, events and what the platforms' algorithms reward, and score how much it matters to us. With the holidays (under Manage) and your own items, this is the basis for a suggested planning.",
     "add": "Own item",
     "createTitle": "Add your own context",
     "editTitle": "Change your own context",
@@ -1341,7 +1426,6 @@
       "news": "News",
       "events": "Events",
       "platforms": "Algorithms",
-      "calendar": "Calendar",
       "manual": "Own items"
     },
     "agents": {
@@ -1407,8 +1491,6 @@
       "platforms": "No algorithm tips yet. Click \"Search now\" or wait for the agent to search on its own.",
       "manual": "No own items yet. Add what the agents can't know."
     },
-    "calendarHint": "Belgian and Flemish holidays, theme days and seasons for the coming year, worked out again every year, with your own items that have a date.",
-    "undated": "Without a date",
     "fields": {
       "title": "Title",
       "titlePlaceholder": "e.g. Club Vaag turns 10",
